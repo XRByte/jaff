@@ -19,7 +19,7 @@ JAFF can currently parse five file formats that are standard in the astrochemica
 | Format      | Origin                                     | Paper                                                               |
 | ----------- | ------------------------------------------ | ------------------------------------------------------------------- |
 | [**KIDA**](formats/kida.md) | Kinetic Database for Astrochemistry | [A&A 689, A63 (2024)](https://doi.org/10.1051/0004-6361/202450606)  |
-| **UDFA**    | UMIST Database for Astrochemistry (Rate22) | [A&A 682, A109 (2024)](https://doi.org/10.1051/0004-6361/202346908) |
+| [**UDFA**](formats/udfa.md) | UMIST Database for Astrochemistry (Rate22) | [A&A 682, A109 (2024)](https://doi.org/10.1051/0004-6361/202346908) |
 | [**PRIZMO**](formats/prizmo.md) | Protoplanetary disk photochemistry code | [MNRAS 494, 4471 (2020)](https://doi.org/10.1093/mnras/staa971)     |
 | **KROME**   | Astrophysical chemistry & microphysics lib | [MNRAS 439, 2386 (2014)](https://doi.org/10.1093/mnras/stu114)      |
 | **UCLCHEM** | Gas-grain astrochemical Python code        | [AJ 154, 38 (2017)](https://doi.org/10.3847/1538-3881/aa773f)       |
@@ -68,49 +68,10 @@ is checked against Nautilus, the code kida.uva.2024 was released with).
 
 ## UDFA Format
 
-**Source:** [umistdatabase.uk](https://umistdatabase.uk/)
-
-The UMIST Database for Astrochemistry (Rate22) uses a **colon-delimited format** with a leading integer ID and reaction-type tag. Up to two reactants and four products are supported; unused slots are left empty between consecutive colons.
-
-### Column layout
-
-```text
-ID:type:R1:R2:P1:P2:P3:P4:NTR:α:β:γ:Tmin:Tmax:<extra>...[:α:β:γ:Tmin:Tmax:<extra>...]
-```
-
-| Field       | Description                                                   |
-| ----------- | ------------------------------------------------------------- |
-| `ID`        | Integer reaction index                                        |
-| `type`      | Reaction class code (e.g. `AD`, `IN`, `RA`, `DR`, `CP`, `CR`, `PH`) |
-| `R1–R2`     | Reactants (empty if fewer than 2)                             |
-| `P1–P4`     | Products (empty if fewer than 4)                              |
-| `NTR`       | Number of temperature ranges (parameter blocks) that follow   |
-| `α β γ`     | Arrhenius parameters of one block                             |
-| `Tmin Tmax` | Valid temperature range (K) of one block                      |
-| `<extra>`   | Per-block metadata (accuracy, references, …); ignored         |
-
-Each of the `NTR` parameter blocks becomes one temperature segment of the reaction, so
-a reaction with several ranges is **written on a single line**. All blocks must have the
-same number of fields; double-quoted metadata may contain `:`.
-
-The rate expression depends on `type`: `CP` (direct cosmic-ray ionisation) gives
-`α/ζ₀ · crate`, `CR` (cosmic-ray-induced photoreaction) gives
-`α γ/(1−ω) (tgas/300)^β / ζ₀ · crate` with `ζ₀ = 1.36×10⁻¹⁷ s⁻¹` and `ω = 0.5`, `PH`
-gives `α exp(−γ · av)`, and every other type uses **the Kooij form**
-`α (tgas/300)^β exp(−γ/tgas)`.
-
-A `Tmin` of zero or below means **no lower bound**, and a `Tmax` of `41000` K or
-above (UMIST's upper limit) means **no upper bound**; both become `None`.
-
-### Example
-
-A comprehensive example of the UDFA format implementation can be found in `networks/rate22_final/rate22_final.rates.jet` (that file currently fails to load as a whole; see [Predefined Networks](predefined-networks.md)). In the lines below the `1` after the products is `NTR`.
-
-```text
-1:AD:C-:C:C2:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"10.1086/190665":"Prasad and Huntress 1980":
-2:AD:C-:CH2:C2H2:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"10.1086/190665":"Prasad and Huntress 1980":
-3:AD:C-:CH:C2H:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"10.1086/190665":"Prasad and Huntress 1980":
-```
+UMIST rate files (e.g. Rate22) are **colon-delimited lines**, one reaction per line with
+all its temperature ranges. They have their own page: [UDFA Format](formats/udfa.md)
+(columns, rate laws, temperature ranges, sums of fits, and how JAFF is checked against
+the codes that read these files).
 
 ---
 

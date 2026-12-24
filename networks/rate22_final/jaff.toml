@@ -1,0 +1,38 @@
+# ABOUTME: Network settings for the UMIST RATE22 database (rate22_final.rates.jet)
+# ABOUTME: Sums of fits: lines of one reaction over one temperature range add up
+
+# RATE22 lists some rate coefficients as a sum of Kooij-Arrhenius fits over the same
+# temperature range, one fit per line (Millar et al. 2024, A&A 682, A109, sect. 2.2).
+# These reactions add their lines instead of keeping the first (duplicate_policy).
+
+# UMIST 7343, 7344
+[network.reactions.reaction."CH2.H__CH.H2"]
+duplicate_policy = "sum"
+
+# UMIST 7741, 7742
+[network.reactions.reaction."H2O.SiH__H2.SiOH"]
+duplicate_policy = "sum"
+
+# UMIST 7743, 7744
+[network.reactions.reaction."H2O.SiH__H2.HSiO"]
+duplicate_policy = "sum"
+
+# UMIST 7745, 7746
+[network.reactions.reaction."H2O.SiH__H.H2SiO"]
+duplicate_policy = "sum"
+
+# UMIST 7754, 7755
+[network.reactions.reaction."Al.H2O__AlOH.H"]
+duplicate_policy = "sum"
+
+# UMIST 8053, 8054 (Cheikh Sid Ely et al. 2013)
+[network.reactions.reaction."CN.HC3N__H.NC4N"]
+duplicate_policy = "sum"
+
+# UMIST 8601-8604
+[network.reactions.reaction."C.S__CS._PHOTON"]
+duplicate_policy = "sum"
+
+# UMIST 8666, 8667
+[network.reactions.reaction."O.Si__SiO._PHOTON"]
+duplicate_policy = "sum"

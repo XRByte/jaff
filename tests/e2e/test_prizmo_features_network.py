@@ -2,7 +2,6 @@
 # ABOUTME: every PRIZMO feature JAFF reads: species, types, symbols, warnings, rates
 
 import collections
-import logging
 import math
 
 import pytest
@@ -10,6 +9,7 @@ import pytest
 from jaff import Network
 from jaff.errors import ParserError
 from tests._paths import FIXTURES_DIR
+from tests.helpers.jaff_logs import jaff_records
 
 FEATURES = str(FIXTURES_DIR / "prizmo" / "features.dat")
 
@@ -70,14 +70,10 @@ def test_duplicates_add_up_with_sum():
 
 
 def test_unsupported_parts_are_warned_about_once_each(caplog):
-    logging.disable(logging.NOTSET)  # conftest globally disables logging
-    try:
-        with caplog.at_level(logging.WARNING, logger="JAFF"):
-            _load()
-    finally:
-        logging.disable(logging.CRITICAL)
+    with jaff_records(caplog) as records:
+        _load()
 
-    messages = [r.message for r in caplog.records]
+    messages = [r.message for r in records]
     for part in ("FUNCTION{}", "COOLING{}", "PROTOTYPE", "dust reactions"):
         assert sum(part in m for m in messages) == 1, part
 

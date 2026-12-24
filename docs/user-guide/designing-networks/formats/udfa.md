@@ -1,0 +1,111 @@
+---
+tags:
+    - User-guide
+    - Network
+---
+
+# UDFA Format
+
+**Source:** [The UMIST Database for Astrochemistry](https://umistdatabase.uk/).
+**Reference:** Millar et al. [2024, A&A 682, A109](https://doi.org/10.1051/0004-6361/202346908)
+(Rate22, bundled as `networks/rate22_final`).
+
+The UMIST Database for Astrochemistry (UDFA) publishes its rate files and the paper
+that defines them, **no code**. JAFF reads a rate file as the paper describes it, and
+is checked against two codes that read the same files: the UMIST converter of
+[KROME-X](https://github.com/alupi24/krome-x) (`umist2krome`) and the reaction reader
+of [UCLCHEM](https://github.com/uclchem/UCLCHEM) (`makerates`).
+
+## Column layout
+
+A rate file is **colon-delimited**: a leading integer ID and a reaction-type code, then
+up to two reactants and four products, with unused slots left empty between
+consecutive colons.
+
+```text
+ID:type:R1:R2:P1:P2:P3:P4:NTR:α:β:γ:Tmin:Tmax:<extra>...[:α:β:γ:Tmin:Tmax:<extra>...]
+```
+
+| Field       | Description                                                         |
+| ----------- | ------------------------------------------------------------------- |
+| `ID`        | Integer reaction index                                              |
+| `type`      | Reaction class code (e.g. `AD`, `IN`, `RA`, `DR`, `CP`, `CR`, `PH`) |
+| `R1–R2`     | Reactants (empty if fewer than 2)                                   |
+| `P1–P4`     | Products (empty if fewer than 4)                                    |
+| `NTR`       | Number of temperature ranges (parameter blocks) that follow         |
+| `α β γ`     | Arrhenius parameters of one block                                   |
+| `Tmin Tmax` | Valid temperature range (K) of one block                            |
+| `<extra>`   | Per-block metadata (accuracy, references, …); ignored               |
+
+Each of the `NTR` parameter blocks becomes one temperature segment of the reaction, so
+a reaction with several ranges is **written on a single line**. All blocks must have the
+same number of fields; double-quoted metadata may contain `:`.
+
+```text
+1:AD:C-:C:C2:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"10.1086/190665":"Prasad and Huntress 1980":
+2:AD:C-:CH2:C2H2:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"10.1086/190665":"Prasad and Huntress 1980":
+3:AD:C-:CH:C2H:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"10.1086/190665":"Prasad and Huntress 1980":
+```
+
+In these lines the `1` after the products is `NTR`.
+
+## Rate coefficients
+
+The rate expression depends on `type`:
+
+| Type          | Rate coefficient                          |
+| ------------- | ----------------------------------------- |
+| `CP`          | `α/ζ₀ · crate`                            |
+| `CR`          | `α γ/(1−ω) (tgas/300)^β / ζ₀ · crate`     |
+| `PH`          | `α exp(−γ · av)`                          |
+| anything else | `α (tgas/300)^β exp(−γ/tgas)` (Kooij)     |
+
+- **Cosmic-ray ionisation** (`CP`) and **cosmic-ray-induced photoreactions** (`CR`) are
+  tabulated for `ζ₀ = 1.36×10⁻¹⁷ s⁻¹` and scale with `crate / ζ₀`; `ω = 0.5` is the grain
+  albedo of the database's own models.
+- **Photoreactions** (`PH`) are tabulated for the unshielded interstellar field.
+
+## Temperature ranges
+
+A `Tmin` of zero or below means **no lower bound**, and a `Tmax` of `41000` K or above
+(UMIST's upper limit) means **no upper bound**; both become `None`. Outside a range the
+rate follows the [`t_cutoff`](../../configuration/reference.md) setting. The paper
+leaves extrapolation to the user ("it is unlikely that any one prescription works for
+all reactions"), and the codes differ: KROME-X and UCLCHEM give zero outside a range by
+default.
+
+**A gap between two ranges of one line is interpolated**, as the paper recommends, so
+the rate has no jump.
+
+**A range repeated on one line counts once.** UMIST 7244 (`CH4 + CN`) and 7246
+(`CH4 + OH`) give the same range with the same parameters twice; JAFF keeps one copy
+and warns, as KROME-X does.
+
+## Sums of fits
+
+Some rate coefficients are **a sum of Kooij fits over the same temperature range**,
+one fit per line (Millar et al. 2024, sect. 2.2): their lines must be added. Every other
+reaction listed twice over the same range is a duplicate, resolved by
+`duplicate_policy` (default `preserve-first`, keeping the first line). Set the policy
+to `"sum"` **for the summed reactions only**, in the `jaff.toml` next to the network,
+keyed by each reaction's serialized form:
+
+```toml
+[network.reactions.reaction."O.Si__SiO._PHOTON"]
+duplicate_policy = "sum"
+```
+
+A global `duplicate_policy = "sum"` would also add genuine duplicates. The bundled
+Rate22 network ships this `jaff.toml` for its eight sums of fits
+([`rate22_final`](../predefined-networks.md#rate22_final)).
+
+## Checked against the reference codes
+
+| Point                      | Paper                         | KROME-X                | UCLCHEM                   | JAFF                       |
+| -------------------------- | ----------------------------- | ---------------------- | ------------------------- | -------------------------- |
+| `CP`, `CR` formulas        | eqs. 2 and 4, `ζ₀`, `ω = 0.5` | same                   | same                      | same                       |
+| Several ranges on one line | piecewise                     | piecewise              | first range only          | piecewise                  |
+| Gap between ranges         | interpolate                   | closed by the lower    | —                         | interpolated               |
+| Repeated range on a line   | —                             | kept once              | —                         | kept once, warned          |
+| Sums of fits               | added                         | added                  | added                     | added where configured     |
+| Outside a range            | no prescription               | zero below the range   | zero, unless unique       | `t_cutoff` (default clip)  |

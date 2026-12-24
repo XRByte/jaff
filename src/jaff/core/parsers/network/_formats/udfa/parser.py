@@ -1,7 +1,9 @@
 # ABOUTME: UDFA parser: processes the bucket of colon-delimited reaction lines
-# ABOUTME: Registered with the format-parser registry
+# ABOUTME: Registered with the format-parser registry; warns about repeated ranges
 
 """UDFA parser: a single colon-delimited reaction line-type."""
+
+from __future__ import annotations
 
 from .._parser import Parser, register
 from .._record import ParsedRecord, ParseResult
@@ -17,6 +19,7 @@ class UdfaParser(Parser):
 
     def __init__(self):
         self.handlers = [UdfaReaction(), UdfaReactionFallback()]
+        self._repeated_ranges: list[int] = []
 
     def process(self, records) -> ParseResult:
         """Parse each UDFA reaction record into a :class:`ParsedRecord`."""
@@ -37,8 +40,16 @@ class UdfaParser(Parser):
                     )
                 )
 
+        self._repeated_ranges = state.get("repeated_ranges", [])
+
         return ParseResult(reactions, {})
 
     def post_process(self, network) -> None:
-        """No post-processing needed for this format."""
-        return
+        """Warn once about lines that repeat a temperature range (kept once)."""
+        if not self._repeated_ranges:
+            return
+        lines = ", ".join(str(n) for n in sorted(set(self._repeated_ranges)))
+        network.logger.warning(
+            f"UDFA lines that repeat a temperature range with the same parameters "
+            f"(lines {lines}): each range is kept once"
+        )

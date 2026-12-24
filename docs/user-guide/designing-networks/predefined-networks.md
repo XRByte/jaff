@@ -26,7 +26,7 @@ same directory are **picked up automatically**.
 | [`popsicle`](#popsicle)                   | KROME       | 205       | 219       | Primordial + metal chemistry for POPSICLE |
 | [`uclchem_small_gas`](#uclchem_small_gas) | UCLCHEM     | 562       | 563       | Small gas-phase network from UCLCHEM      |
 | [`kida_uva_2024`](#kida_uva_2024)         | KIDA        | 7 646     | 8 275     | Full KIDA UVA 2024 gas-phase database     |
-| [`rate22_final`](#rate22_final)           | UDFA        | —         | 8 767     | Full UMIST Rate22 database (does not load) |
+| [`rate22_final`](#rate22_final)           | UDFA        | —         | 8 767     | Full UMIST Rate22 database (one line to comment out) |
 
 **Reactions** is `len(net.reactions)` after loading: rows describing the same reaction
 over different temperature ranges are merged into one reaction with a piecewise rate
@@ -240,15 +240,38 @@ The complete KIDA UVA 2024 gas-phase reaction database in KIDA format. It covers
 
 ## rate22_final
 
-**File:** `networks/rate22_final/rate22_final.rates.jet`
+**Files:** `networks/rate22_final/rate22_final.rates.jet`, `networks/rate22_final/jaff.toml`
 
-The complete UMIST Database for Astrochemistry Rate22 release in UDFA format. It is **the largest network included** and covers gas-phase reactions for over 500 species across a wide temperature range.
+The complete UMIST Database for Astrochemistry Rate22 release in UDFA format, as
+published (8767 rate coefficients, 737 species). It is **the largest network
+included**. Its format and rates are described on [UDFA Format](formats/udfa.md).
 
 <!-- prettier-ignore -->
-!!! warning "Currently fails to load"
-    `Network("rate22_final")` raises a `ValueError` because some reactions are
-    listed over **overlapping temperature ranges** (e.g. `H2CCO+ + e- -> CO + CH2`),
-    which JAFF rejects. The file is kept as a UDFA format reference.
+!!! warning "Comment out one line before loading"
+    Lines 1452 and 2061 give `H2CCO+ + e- -> CO + CH2` the same rate from two sources,
+    over overlapping ranges (10–300 K and 10–41000 K). The reaction has one rate:
+    **comment out the line you do not want** (start it with `#`). As published,
+    `Network("rate22_final")` raises a `ValueError` for the overlapping ranges.
+
+**Sums of fits.** Eight rate coefficients are a sum of fits written on several lines
+over one range (Millar et al. 2024, sect. 2.2). The `jaff.toml` next to the network
+sets `duplicate_policy = "sum"` for exactly these reactions, so their lines add up;
+every other duplicate keeps the first line.
+
+| Reaction                 | UMIST lines |
+| ------------------------ | ----------- |
+| `H + CH2 -> CH + H2`     | 7343, 7344  |
+| `SiH + H2O -> SiOH + H2` | 7741, 7742  |
+| `SiH + H2O -> HSiO + H2` | 7743, 7744  |
+| `SiH + H2O -> H2SiO + H` | 7745, 7746  |
+| `Al + H2O -> AlOH + H`   | 7754, 7755  |
+| `CN + HC3N -> NC4N + H`  | 8053, 8054  |
+| `C + S -> CS + PHOTON`   | 8601–8604   |
+| `O + Si -> SiO + PHOTON` | 8666, 8667  |
+
+Rate22 has **no H2 formation on grains**: the database's own models add it to their
+equations (Millar et al. 2024, sect. 2.3), so a model that needs it adds the reaction
+`H + H -> H2` with its own rate to the network.
 
 **Reference:** [Millar et al., A&A 682, A109 (2024)](https://doi.org/10.1051/0004-6361/202346908)
 

@@ -3,6 +3,8 @@
 
 """UDFA (UMIST) format: colon-delimited fixed-column reaction handler."""
 
+from __future__ import annotations
+
 import re
 
 from ......errors import ParserError
@@ -47,6 +49,9 @@ class UdfaReaction:
         number of temperature ranges.  One parameter block (rate coefficients
         ``ka``, ``kb``, ``kc`` and temperature bounds) follows per range; each
         becomes its own segment record with shared participants and provenance.
+        A block repeating an earlier block of the same line (same range and
+        parameters, as UMIST 7244 and 7246 do) is one range: it is kept once and
+        the line number is added to ``state["repeated_ranges"]`` for a warning.
         A rate expression is built per block based on the reaction type:
         direct cosmic-ray ionisation (``"CP"``), cosmic-ray-induced
         photoreaction (``"CR"``), UV photoreaction (``"PH"``), or standard
@@ -124,6 +129,7 @@ class UdfaReaction:
         string = line.strip()
 
         segments: list[dict] = []
+        seen: set[tuple[float, ...]] = set()
         for i in range(nranges):
             base = i * fields_per_range
             try:
@@ -139,6 +145,12 @@ class UdfaReaction:
                     nline,
                     file,
                 )
+
+            block = (ka, kb, kc, tmin, tmax)
+            if block in seen:
+                state.setdefault("repeated_ranges", []).append(nline)
+                continue
+            seen.add(block)
 
             segments.append(
                 {
