@@ -53,7 +53,9 @@ def test_continued_line_and_shortcuts():
     tgas = 1000.0
     expected = 3.7e-14 * math.exp(-35.0 * 300.0 / tgas)
 
-    assert _value(_load(), "H2 + He+ -> He + H + H+", tgas) == pytest.approx(expected)
+    assert _value(_load(), "H2 + He+ -> He + H + H+", tgas) == pytest.approx(
+        expected, rel=1e-12, abs=0
+    )
 
 
 def test_prototype_reactions_keep_their_limits():
@@ -66,7 +68,7 @@ def test_duplicates_add_up_with_sum():
     net = _load(reactions={"duplicate_policy": "sum"})
 
     value = _value(net, "He+ + e- -> He", 100.0)
-    assert value == pytest.approx(1.2e-11 / math.sqrt(100.0))
+    assert value == pytest.approx(1.2e-11 / math.sqrt(100.0), rel=1e-12, abs=0)
 
 
 def test_unsupported_parts_are_warned_about_once_each(caplog):

@@ -32,4 +32,6 @@ def test_fortran_exponent_rate_evaluates(make_network):
     net = make_network("H + H + H -> H2 + H [] 5.5d-29 / Tgas\n")
 
     rate = net.reactions[0].rate.coefficient
-    assert float(rate.subs(NetworkSymbols.tgas, 100)) == pytest.approx(5.5e-31)
+    assert float(rate.subs(NetworkSymbols.tgas, 100)) == pytest.approx(
+        5.5e-31, rel=1e-12, abs=0
+    )

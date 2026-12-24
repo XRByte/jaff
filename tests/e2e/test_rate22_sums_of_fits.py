@@ -55,11 +55,11 @@ def test_the_fits_add_up(rate22, verbatim):
     value = float(reaction.rate.coefficient.subs(rate22.symbols.tgas, tgas))
 
     expected = sum(_kooij(lines[n], tgas) for n in SUMS[verbatim])
-    assert value == pytest.approx(expected, rel=1e-2)  # parser rounds (issue #190)
+    assert value == pytest.approx(expected, rel=1e-12, abs=0)
 
 
 def test_other_duplicates_keep_the_first_line(rate22):
     reaction = next(r for r in rate22.reactions if r.verbatim == "CH4 + CN -> HCN + CH3")
     value = float(reaction.rate.coefficient.subs(rate22.symbols.tgas, 200.0))
 
-    assert value == pytest.approx(_kooij(_lines()["7244"], 200.0), rel=1e-2)
+    assert value == pytest.approx(_kooij(_lines()["7244"], 200.0), rel=1e-12, abs=0)

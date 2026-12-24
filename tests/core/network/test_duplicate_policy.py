@@ -155,7 +155,9 @@ class TestSumPolicy:
         )
 
         assert net.reactions[0].rate_segments.count == 1
-        assert self._coefficient(net, tgas=600.0) == pytest.approx(5e-10)
+        assert self._coefficient(net, tgas=600.0) == pytest.approx(
+            5e-10, rel=1e-12, abs=0
+        )
 
     def test_three_rates_add_up(self, make_network):
         net = make_network(
@@ -163,7 +165,7 @@ class TestSumPolicy:
             reactions={"duplicate_policy": "sum"},
         )
 
-        assert self._coefficient(net) == pytest.approx(6e-10)
+        assert self._coefficient(net) == pytest.approx(6e-10, rel=1e-12, abs=0)
 
     def test_different_ranges_stay_separate(self, make_network):
         net = make_network(
@@ -172,7 +174,9 @@ class TestSumPolicy:
         )
 
         assert net.reactions[0].rate_segments.count == 2
-        assert self._coefficient(net, tgas=3000.0) == pytest.approx(2e-10)
+        assert self._coefficient(net, tgas=3000.0) == pytest.approx(
+            2e-10, rel=1e-12, abs=0
+        )
 
     def test_per_reaction_sum(self, make_network):
         net = make_network(
@@ -180,4 +184,4 @@ class TestSumPolicy:
             reactions={"reaction": {"H.H__H2": {"duplicate_policy": "sum"}}},
         )
 
-        assert self._coefficient(net) == pytest.approx(3e-10)
+        assert self._coefficient(net) == pytest.approx(3e-10, rel=1e-12, abs=0)

@@ -42,7 +42,7 @@ def _coefficient(make_network, rate, tgas):
 def test_shortcut_means_what_prizmo_defines(make_network, name, tgas):
     _, value = _coefficient(make_network, f"1e-10 * {name}", tgas)
 
-    assert value == pytest.approx(1e-10 * SHORTCUTS[name](tgas))
+    assert value == pytest.approx(1e-10 * SHORTCUTS[name](tgas), rel=1e-12, abs=0)
 
 
 @pytest.mark.parametrize("name", ["t32", "invt32"])
@@ -58,4 +58,6 @@ def test_a_variable_overrides_a_shortcut(make_network):
         funcfile=False,
     )
 
-    assert float(net.reactions[0].rate.coefficient) == pytest.approx(2e-10)
+    assert float(net.reactions[0].rate.coefficient) == pytest.approx(
+        2e-10, rel=1e-12, abs=0
+    )

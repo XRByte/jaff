@@ -192,21 +192,21 @@ class KromeReaction:
             "line": line.strip(),
         }
 
-    @classmethod
-    def _split_comment(cls, field: str) -> tuple[str, str]:
+    @staticmethod
+    def _split_comment(field: str) -> tuple[str, str]:
         """The rate field without its end-of-line comment, and the comment.
 
         KROME strips a ``!`` or ``#`` comment from a reaction line's last field; it
         may mark a grain reaction (``# grain``).  The comment is ``""`` without one.
         """
-        match = cls._COMMENT_RE.search(field)
+        match = KromeReaction._COMMENT_RE.search(field)
         if match is None:
             return field.strip(), ""
 
         return field[: match.start()].strip(), field[match.start() + 1 :].strip()
 
-    @classmethod
-    def _conditional(cls, rate: str, line: str, nline: int, file) -> str:
+    @staticmethod
+    def _conditional(rate: str, line: str, nline: int, file) -> str:
         """``if(cond): k`` as the placeholder ``krome_if(cond, k)``; else *rate*.
 
         KROME computes such a rate only while the Fortran condition holds (the
@@ -220,7 +220,7 @@ class KromeReaction:
             If the parentheses do not close, no ``:`` follows them, or the
             condition uses an unsupported operator.
         """
-        if not cls._IF_RE.match(rate):
+        if not KromeReaction._IF_RE.match(rate):
             return rate
 
         start = rate.index("(")
@@ -238,17 +238,17 @@ class KromeReaction:
                 file,
             )
 
-        condition = cls._condition(rate[start + 1 : end], line, nline, file)
+        condition = KromeReaction._condition(rate[start + 1 : end], line, nline, file)
 
         return f"krome_if({condition}, {rest[1:].strip()})"
 
-    @classmethod
-    def _condition(cls, condition: str, line: str, nline: int, file) -> str:
+    @staticmethod
+    def _condition(condition: str, line: str, nline: int, file) -> str:
         """A Fortran ``if()`` condition as a Python one: ``.gt.`` etc. as ``>`` etc.,
         ``.and.`` / ``.or.`` as ``&`` / ``|`` with every comparison parenthesized
         (``.and.`` binds tighter than ``.or.``, as ``&`` does than ``|``)."""
         condition = f90_convert(condition.lower())
-        if cls._UNSUPPORTED_RE.search(condition):
+        if KromeReaction._UNSUPPORTED_RE.search(condition):
             raise ParserError(
                 "KROME if() condition uses an unsupported operator "
                 "(.eq., .ne., .not., == or /=)",
@@ -256,7 +256,7 @@ class KromeReaction:
                 nline,
                 file,
             )
-        for fortran, python in cls.COMPARISONS.items():
+        for fortran, python in KromeReaction.COMPARISONS.items():
             condition = condition.replace(fortran, python)
 
         return " | ".join(

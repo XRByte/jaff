@@ -19,7 +19,7 @@ abstract.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar
 
 if TYPE_CHECKING:
     from ....network import Network
@@ -28,7 +28,10 @@ if TYPE_CHECKING:
 _PARSER_REGISTRY: list[type["Parser"]] = []
 
 
-def register(cls: type["Parser"]) -> type["Parser"]:
+_ParserT = TypeVar("_ParserT", bound="Parser")
+
+
+def register(cls: type[_ParserT]) -> type[_ParserT]:
     """Register *cls* as an available network parser.
 
     Parameters

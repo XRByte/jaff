@@ -65,6 +65,10 @@ The rate expression depends on `type`:
   albedo of the database's own models.
 - **Photoreactions** (`PH`) are tabulated for the unshielded interstellar field.
 
+**The numbers are kept as written**: `α`, `β` and `γ` go into the rate exactly as the
+file gives them, and the `CP` / `CR` prefactors are computed from them at full
+precision. A temperature factor whose parameter is zero is left out.
+
 ## Temperature ranges
 
 A `Tmin` of zero or below means **no lower bound**, and a `Tmax` of `41000` K or above
@@ -104,6 +108,7 @@ Rate22 network ships this `jaff.toml` for its eight sums of fits
 | Point                      | Paper                         | KROME-X                | UCLCHEM                   | JAFF                       |
 | -------------------------- | ----------------------------- | ---------------------- | ------------------------- | -------------------------- |
 | `CP`, `CR` formulas        | eqs. 2 and 4, `ζ₀`, `ω = 0.5` | same                   | same                      | same                       |
+| Parameters                 | —                             | exact                  | exact                     | exact                      |
 | Several ranges on one line | piecewise                     | piecewise              | first range only          | piecewise                  |
 | Gap between ranges         | interpolate                   | closed by the lower    | —                         | interpolated               |
 | Repeated range on a line   | —                             | kept once              | —                         | kept once, warned          |

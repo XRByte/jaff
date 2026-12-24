@@ -31,7 +31,9 @@ def test_commented_rate_evaluates(make_network):
     net = make_network("H + H -> H2 [] 1d-17 * Tgas ! on grains\n")
 
     rate = net.reactions[0].rate.coefficient
-    assert float(rate.subs(NetworkSymbols.tgas, 100)) == pytest.approx(1e-15)
+    assert float(rate.subs(NetworkSymbols.tgas, 100)) == pytest.approx(
+        1e-15, rel=1e-12, abs=0
+    )
 
 
 def test_comment_is_stripped_from_a_variable(make_network):
@@ -44,4 +46,6 @@ def test_comment_is_stripped_from_a_variable(make_network):
         ]
     )
 
-    assert float(net.reactions[0].rate.coefficient) == pytest.approx(2e-17)
+    assert float(net.reactions[0].rate.coefficient) == pytest.approx(
+        2e-17, rel=1e-12, abs=0
+    )

@@ -267,13 +267,13 @@ class PrizmoParser(Parser):
 
         return [f for f in expr.atoms(AppliedUndef) if f.func.__name__ == "prizmo_photo"]
 
-    @classmethod
-    def _number_photo(cls, expr, n: int):
+    @staticmethod
+    def _number_photo(expr, n: int):
         """Replace every placeholder in *expr* with ``photorates(n, lo, hi)``."""
         # Local import: a module-level one would cycle via jaff.core.network.
         from .....network import NetworkSymbols
 
-        placeholders = cls._placeholders(expr)
+        placeholders = PrizmoParser._placeholders(expr)
         if not placeholders:
             return expr
 

@@ -158,7 +158,7 @@ class UdfaReaction:
                     "products": pp,
                     "tmin": tmin if tmin > 0 else None,
                     "tmax": tmax if tmax < 41000.0 else None,
-                    "rate": self._build_rate(rtype, ka, kb, kc),
+                    "rate": self._build_rate(rtype, *tokens[base : base + 3]),
                     "type": rtype_str,
                     "line": string,
                 }
@@ -166,38 +166,48 @@ class UdfaReaction:
 
         return segments
 
-    @classmethod
-    def _build_rate(cls, rtype: str, ka: float, kb: float, kc: float) -> str:
+    @staticmethod
+    def _build_rate(rtype: str, alpha: str, beta: str, gamma: str) -> str:
         """Build the rate expression string for one parameter block.
 
-        RATE22 cosmic-ray reactions (see the format specification, eqs. 2 and 4)
-        are scaled by ``crate / zeta0`` so that they vanish when the ionisation
-        rate ``crate`` is zero:
+        The parameters are written **as the file gives them** (issue #190: no
+        rounding); a temperature factor whose parameter is zero is left out.
+        RATE22 cosmic-ray reactions (Millar et al. 2024, eqs. 2 and 4) are scaled
+        by ``crate / zeta0`` so that they vanish when the ionisation rate
+        ``crate`` is zero:
 
         - ``CP`` (direct cosmic-ray ionisation): ``k = alpha * zeta/zeta0``.
         - ``CR`` (cosmic-ray-induced photoreaction):
           ``k = alpha * (T/300)**beta * gamma/(1-omega) * zeta/zeta0``.
 
-        ``PH`` is a UV photoreaction; anything else is Kooij/Arrhenius.
+        ``PH`` is a UV photoreaction, ``alpha * exp(-gamma * av)``; anything else
+        is Kooij/Arrhenius, ``alpha * (T/300)**beta * exp(-gamma/T)``.
+
+        Parameters
+        ----------
+        rtype : str
+            UMIST reaction-type code.
+        alpha, beta, gamma : str
+            The block's parameters, as written in the file.
+
+        Returns
+        -------
+        str
+            The rate expression.
         """
-        rate_dict = {
-            "CP": f"{ka / cls._ZETA0:.2e} * crate",
-            "CR": (
-                f"{ka * kc / (1.0 - cls._ALBEDO) / cls._ZETA0:.2e}"
-                f" * (tgas / 3e2)**({kb:.2f}) * crate"
-            ),
-            "PH": f"{ka:.2e} * exp(-{kc:.2f} * av)",
-        }
-        if rtype in rate_dict:
-            return rate_dict[rtype]
+        temperature = f" * (tgas / 3e2)**({beta})" if float(beta) else ""
+        crate = f" * crate / {UdfaReaction._ZETA0!r}"
+        if rtype == "CP":
+            return f"{alpha}{crate}"
+        if rtype == "CR":
+            omega = f"(1 - {UdfaReaction._ALBEDO!r})"
+            return f"{alpha}{temperature} * {gamma} / {omega}{crate}"
+        if rtype == "PH":
+            return f"{alpha} * exp(-({gamma}) * av)"
 
-        rate = f"{ka:.2e}"
-        if kb:
-            rate = f"{rate} * (tgas / 3e2)**({kb:.2f})"
-        if kc:
-            rate = f"{rate} * exp(-{kc:.2f} / tgas)"
+        barrier = f" * exp(-({gamma}) / tgas)" if float(gamma) else ""
 
-        return rate
+        return f"{alpha}{temperature}{barrier}"
 
     @staticmethod
     def _tokenize(blocks: str) -> list[str]:

@@ -49,5 +49,5 @@ def test_the_network_rate_is_not_doubled(make_network, caplog, policy):
 
     rate = net.reactions[0].rate.coefficient.subs(net.symbols.tgas, 200.0)
     expected = 6.93e-13 * (200.0 / 300.0) ** 2.51 * math.exp(20.93 / 200.0)
-    assert float(rate) == pytest.approx(expected)
+    assert float(rate) == pytest.approx(expected, rel=1e-12, abs=0)
     assert sum("repeat a temperature range" in r.message for r in records) == 1

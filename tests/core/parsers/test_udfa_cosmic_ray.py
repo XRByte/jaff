@@ -40,7 +40,7 @@ def test_cp_direct_ionization_reference() -> None:
     assert seg["type"] == "cosmic_ray"
     # alpha = 2.30e-17
     assert _evaluate(seg["rate"], crate=ZETA0) == pytest.approx(
-        2.30e-17, rel=1e-3, abs=1e-25
+        2.30e-17, rel=1e-12, abs=0
     )
 
 
@@ -56,9 +56,7 @@ def test_cr_induced_photo_reference() -> None:
     assert seg["type"] == "cosmic_ray"
     expected = 1.30e-17 * 250.0 / (1.0 - OMEGA)  # zeta/zeta0 = 1
     assert expected == pytest.approx(6.5e-15, rel=1e-6)
-    assert _evaluate(seg["rate"], crate=ZETA0) == pytest.approx(
-        6.5e-15, rel=1e-3, abs=1e-25
-    )
+    assert _evaluate(seg["rate"], crate=ZETA0) == pytest.approx(6.5e-15, rel=1e-12, abs=0)
 
 
 def test_cr_vanishes_at_zero_crate() -> None:
@@ -74,6 +72,5 @@ def test_cr_beta_preserved() -> None:
     at_600 = _evaluate(seg["rate"], crate=ZETA0, tgas=600.0)
     # Ratio must be 2**beta, not 1 (which is what a dropped beta would give).
     assert at_600 / at_300 == pytest.approx(2.0**1.17, rel=1e-3)
-    # Reference at T=300: alpha*gamma/(1-omega).  Tolerance is 1% because the
-    # emitted coefficient is formatted to two significant figures.
-    assert at_300 == pytest.approx(1.30e-17 * 105.0 / (1.0 - OMEGA), rel=1e-2, abs=1e-25)
+    # Reference at T=300: alpha*gamma/(1-omega), exact (the file's numbers are kept).
+    assert at_300 == pytest.approx(1.30e-17 * 105.0 / (1.0 - OMEGA), rel=1e-12, abs=0)

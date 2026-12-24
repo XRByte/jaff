@@ -44,13 +44,13 @@ def test_a_reaction_is_not_a_comment_line():
 def test_a_rate_over_two_lines(make_network):
     net = make_network(["H + H -> H2 [] 1d-17 * &", "    Tgas"])
 
-    assert _rate_at(net, 100) == pytest.approx(1e-15)
+    assert _rate_at(net, 100) == pytest.approx(1e-15, rel=1e-12, abs=0)
 
 
 def test_a_rate_over_three_lines(make_network):
     net = make_network(["H + H -> H2 [] 1d-17 * &", "  Tgas * &", "  Tgas"])
 
-    assert _rate_at(net, 10) == pytest.approx(1e-15)
+    assert _rate_at(net, 10) == pytest.approx(1e-15, rel=1e-12, abs=0)
 
 
 def test_a_reaction_split_after_the_arrow(make_network):
@@ -62,7 +62,7 @@ def test_a_reaction_split_after_the_arrow(make_network):
 def test_a_comment_line_inside_a_continuation(make_network):
     net = make_network(["H + H -> H2 [] 1d-17 * &", "# per gas temperature", "  Tgas"])
 
-    assert _rate_at(net, 100) == pytest.approx(1e-15)
+    assert _rate_at(net, 100) == pytest.approx(1e-15, rel=1e-12, abs=0)
 
 
 def test_a_continued_variable(make_network):
