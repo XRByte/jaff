@@ -180,8 +180,10 @@ class UdfaReaction:
         - ``CR`` (cosmic-ray-induced photoreaction):
           ``k = alpha * (T/300)**beta * gamma/(1-omega) * zeta/zeta0``.
 
-        ``PH`` is a UV photoreaction, ``alpha * exp(-gamma * av)``; anything else
-        is Kooij/Arrhenius, ``alpha * (T/300)**beta * exp(-gamma/T)``.
+        ``PH`` is a UV photoreaction, ``alpha * chi * exp(-gamma * av)``: alpha is
+        the rate in the standard interstellar field (eq. 3), scaled by the field
+        strength ``chi`` in Draine units, as the KIDA parser does; anything else is
+        Kooij/Arrhenius, ``alpha * (T/300)**beta * exp(-gamma/T)``.
 
         Parameters
         ----------
@@ -203,7 +205,7 @@ class UdfaReaction:
             omega = f"(1 - {UdfaReaction._ALBEDO!r})"
             return f"{alpha}{temperature} * {gamma} / {omega}{crate}"
         if rtype == "PH":
-            return f"{alpha} * exp(-({gamma}) * av)"
+            return f"{alpha} * chi * exp(-({gamma}) * av)"
 
         barrier = f" * exp(-({gamma}) / tgas)" if float(gamma) else ""
 

@@ -57,13 +57,17 @@ The rate expression depends on `type`:
 | ------------- | ----------------------------------------- |
 | `CP`          | `α/ζ₀ · crate`                            |
 | `CR`          | `α γ/(1−ω) (tgas/300)^β / ζ₀ · crate`     |
-| `PH`          | `α exp(−γ · av)`                          |
+| `PH`          | `α · chi · exp(−γ · av)`                  |
 | anything else | `α (tgas/300)^β exp(−γ/tgas)` (Kooij)     |
 
 - **Cosmic-ray ionisation** (`CP`) and **cosmic-ray-induced photoreactions** (`CR`) are
   tabulated for `ζ₀ = 1.36×10⁻¹⁷ s⁻¹` and scale with `crate / ζ₀`; `ω = 0.5` is the grain
   albedo of the database's own models.
-- **Photoreactions** (`PH`) are tabulated for the unshielded interstellar field.
+- **Photoreactions** (`PH`) are tabulated for the unshielded interstellar field
+  (eq. 3), so `α` is scaled by **the field strength `chi`** (Draine units; `chi = 1` is
+  the database's field), as the KIDA and UCLCHEM parsers do. `chi` is a runtime
+  parameter of the network. With radiation enabled, a photoreaction's rate comes from
+  the spectrum and its cross sections instead, and `chi` is not used.
 
 **The numbers are kept as written**: `α`, `β` and `γ` go into the rate exactly as the
 file gives them, and the `CP` / `CR` prefactors are computed from them at full
@@ -108,6 +112,7 @@ Rate22 network ships this `jaff.toml` for its eight sums of fits
 | Point                      | Paper                         | KROME-X                | UCLCHEM                   | JAFF                       |
 | -------------------------- | ----------------------------- | ---------------------- | ------------------------- | -------------------------- |
 | `CP`, `CR` formulas        | eqs. 2 and 4, `ζ₀`, `ω = 0.5` | same                   | same                      | same                       |
+| `PH` field factor          | rates for the standard field  | `uv_scale` parameter   | `radfield / 1.7`          | `chi` (Draine units)       |
 | Parameters                 | —                             | exact                  | exact                     | exact                      |
 | Several ranges on one line | piecewise                     | piecewise              | first range only          | piecewise                  |
 | Gap between ranges         | interpolate                   | closed by the lower    | —                         | interpolated               |

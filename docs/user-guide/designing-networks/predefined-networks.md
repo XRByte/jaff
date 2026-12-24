@@ -269,6 +269,10 @@ every other duplicate keeps the first line.
 | `C + S -> CS + PHOTON`   | 8601–8604   |
 | `O + Si -> SiO + PHOTON` | 8666, 8667  |
 
+**Photoreactions scale with `chi`**, the field strength in Draine units: set `chi = 1`
+for the field the database's rates are tabulated for (see
+[UDFA Format](formats/udfa.md#rate-coefficients)).
+
 Rate22 has **no H2 formation on grains**: the database's own models add it to their
 equations (Millar et al. 2024, sect. 2.3), so a model that needs it adds the reaction
 `H + H -> H2` with its own rate to the network.

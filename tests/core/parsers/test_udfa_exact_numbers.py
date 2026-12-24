@@ -20,7 +20,12 @@ def _rate(rtype, alpha, beta, gamma, reactants="H2:CRP", products="H2+:e-"):
 
 
 def _value(rate, tgas=200.0, crate=ZETA0, av=1.0):
-    subs = {sp.Symbol("tgas"): tgas, sp.Symbol("crate"): crate, sp.Symbol("av"): av}
+    subs = {
+        sp.Symbol("tgas"): tgas,
+        sp.Symbol("crate"): crate,
+        sp.Symbol("av"): av,
+        sp.Symbol("chi"): 1.0,
+    }
 
     return float(sp.sympify(rate).subs(subs))
 
