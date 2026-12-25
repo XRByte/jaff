@@ -57,5 +57,6 @@ def test_grain_reaction_in_a_network(make_network):
     net = make_network(["@format:idx,R,R,P,rate", "1,H,H,H2,3d-18*sqrt(Tgas) # grain"])
     (reaction,) = list(net.reactions)
 
+    assert reaction.serialized == "@GRAIN.H.H__H2"
     assert reaction.categories.key == "2_body|thermal|-|grain_catalysed"
     assert str(reaction.rate.coefficient) == "3.0e-18*sqrt(tgas)"

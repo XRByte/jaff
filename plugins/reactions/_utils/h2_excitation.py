@@ -1,5 +1,5 @@
 # ABOUTME: Critical density of vibrationally excited H2 (Visser et al. 2018), shared by
-# ABOUTME: the H2 formation (H.H._GRAIN__H2) and H2 photodissociation heating plugins
+# ABOUTME: the H2 formation (@GRAIN.H.H__H2) and H2 photodissociation heating plugins
 
 """Critical density of excited H2."""
 

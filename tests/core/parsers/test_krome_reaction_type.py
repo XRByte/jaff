@@ -87,4 +87,4 @@ class TestPhotonToken:
     def test_no_grain_from_g(self):
         fields = self._line("1,H+,E,,H,g,,,NONE,NONE,1d-12")
 
-        assert "_GRAIN" not in fields["reactants"] + fields["products"]
+        assert not {"_GRAIN", "@GRAIN"} & {*fields["reactants"], *fields["products"]}

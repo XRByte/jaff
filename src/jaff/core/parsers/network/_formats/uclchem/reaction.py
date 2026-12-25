@@ -9,7 +9,8 @@ import math
 import re
 
 from ......errors import ParserError
-from .._categories import agent_driver, categories
+from .....species._names import is_special
+from .._categories import GRAIN_CATALYST, agent_driver, categories
 
 
 class UclchemReaction:
@@ -81,7 +82,7 @@ class UclchemReaction:
     }
 
     #: Keywords for gas species reacting on a grain and returning to the gas
-    #: (``H + H -> H2`` by Cazaux & Tielens 2004).
+    #: (``H + H -> H2`` by Cazaux & Tielens 2004); the ``@GRAIN`` catalyst is added.
     GRAIN_CATALYSED = frozenset({"H2FORM"})
 
     # Mechanisms whose rate coefficient JAFF cannot yet emit as a closed-form
@@ -194,6 +195,9 @@ class UclchemReaction:
         # Normalise exotics after rate selection (which keys off raw tokens).
         rr = [self.SPECIAL_MAP.get(r, r) for r in rr]
         pp = [self.SPECIAL_MAP.get(p, p) for p in pp]
+        # Gas species reacting on a grain: the grain is the catalyst.
+        if keyword in self.GRAIN_CATALYSED:
+            rr.append(GRAIN_CATALYST)
 
         return {
             "reactants": rr,
@@ -249,9 +253,9 @@ class UclchemReaction:
 
         Gas and ice species together: ``gas_grain``; surface (``_DUST``) and
         bulk (``_BULK``) species together: ``surface_bulk``; otherwise
-        ``surface``, ``bulk`` or ``gas``.  Pseudo-species are ignored.
+        ``surface``, ``bulk`` or ``gas``.  Special species are ignored.
         """
-        real = [s for s in species if not s.startswith("_")]
+        real = [s for s in species if not is_special(s)]
         surface = any(s.endswith("_DUST") for s in real)
         bulk = any(s.endswith("_BULK") for s in real)
         gas = any(not s.endswith(("_DUST", "_BULK")) for s in real)

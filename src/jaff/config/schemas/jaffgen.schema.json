@@ -147,7 +147,7 @@
           "required": [
             "type"
           ],
-          "title": "hollenbach_mckee_1979 energy change (only for H.H._GRAIN__H2)",
+          "title": "hollenbach_mckee_1979 energy change (only for @GRAIN.H.H__H2)",
           "type": "object"
         }
       ],

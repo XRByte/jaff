@@ -1,4 +1,4 @@
-# ABOUTME: hollenbach_mckee_1979 energy change of H2 formation on grains (H.H._GRAIN__H2):
+# ABOUTME: hollenbach_mckee_1979 energy change of H2 formation on grains (@GRAIN.H.H__H2):
 # ABOUTME: matches GOW's deltaE14 and follows the network's own H2 photodissociation rate
 
 import random
@@ -12,7 +12,7 @@ from jaff.errors import ParserError
 from tests._paths import REPO_ROOT
 
 GOW = REPO_ROOT / "networks" / "GOW"
-GRAIN_H2 = "H.H._GRAIN__H2"
+GRAIN_H2 = "@GRAIN.H.H__H2"
 PHOTO_H2 = "H2._PHOTON__H.H"
 PLUGIN = {"thermodynamics": {"energy_change": {"type": "hollenbach_mckee_1979"}}}
 
@@ -105,7 +105,7 @@ def test_unknown_critical_density_is_rejected(tmp_path):
 def test_network_without_h2_photodissociation_is_rejected(make_network):
     with pytest.raises(ParserError, match=r"rc\[H2\._PHOTON__H\.H\].*not in the network"):
         make_network(
-            ["H + H + _GRAIN -> H2 [] 1e-17"],
+            ["H + H + @GRAIN -> H2 [] 1e-17"],
             funcfile=False,
             reactions={"reaction": {GRAIN_H2: PLUGIN}},
         )

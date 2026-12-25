@@ -126,7 +126,7 @@ def test_rate_coefficient_does_not_copy_the_energy_change_table(page):
         (RATE, "glassgold_langer_1974", "H2._CR__H2+.e-"),
         (ENERGY, "dalgarno_mccray_1972", "H._CR__H+.e-"),
         (ENERGY, "glassgold_2012_krumholz_2014", "H2._CR__H2+.e-"),
-        (ENERGY, "hollenbach_mckee_1979", "H.H._GRAIN__H2"),
+        (ENERGY, "hollenbach_mckee_1979", "@GRAIN.H.H__H2"),
     ],
 )
 def test_each_plugin_has_a_subsection_with_its_reaction(page, header, plugin, reaction):

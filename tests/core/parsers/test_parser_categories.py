@@ -61,9 +61,9 @@ class TestKida:
     @pytest.mark.parametrize(
         ("rr", "pp", "mechanism"),
         [
-            (["H", "H", "_GRAIN"], ["H2"], "h2_formation"),
-            (["C+", "e-", "_GRAIN"], ["C"], "recombination"),
-            (["CO", "_GRAIN"], ["CO"], None),
+            (["H", "H", "@GRAIN"], ["H2"], "h2_formation"),
+            (["C+", "e-", "@GRAIN"], ["C"], "recombination"),
+            (["CO", "@GRAIN"], ["CO"], None),
         ],
     )
     def test_grain_assisted(self, rr, pp, mechanism):

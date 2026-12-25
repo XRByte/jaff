@@ -9,7 +9,8 @@ import re
 from pathlib import Path
 
 from ......errors import ParserError
-from .._categories import categories, is_recombination
+from .....species._names import is_special
+from .._categories import GRAIN_CATALYST, categories, is_recombination
 
 KIDA_OPEN_TMAX = 9999.0
 
@@ -64,8 +65,9 @@ class KidaReaction:
         11: ("thermal", "freeze_out", "gas_grain"),
     }
 
-    #: KIDA ``itype`` -> agent/catalyst pseudo-species injected as a reactant.
-    ITYPE_AGENT = {1: "_CR", 2: "_CRP", 3: "_PHOTON", 9: "_GRAIN"}
+    #: KIDA ``itype`` -> agent pseudo-species or catalyst injected as a reactant
+    #: (9, grain-assisted: the ``@GRAIN`` catalyst).
+    ITYPE_AGENT = {1: "_CR", 2: "_CRP", 3: "_PHOTON", 9: GRAIN_CATALYST}
 
     def parse(self, line: str, nline: int, state: dict, file: Path) -> dict:
         """Parse a KIDA-format reaction line into its reaction fields.
@@ -177,7 +179,7 @@ class KidaReaction:
         itype : int
             KIDA reaction-type index.
         rr, pp : list[str]
-            Reactant and product names (pseudo-species are ignored).
+            Reactant and product names (special species are ignored).
 
         Returns
         -------
@@ -187,7 +189,7 @@ class KidaReaction:
         if itype == 9:
             if is_recombination(rr):
                 mechanism = "recombination"
-            elif sorted(r for r in rr if not r.startswith("_")) == ["H", "H"] and pp == [
+            elif sorted(r for r in rr if not is_special(r)) == ["H", "H"] and pp == [
                 "H2"
             ]:
                 mechanism = "h2_formation"

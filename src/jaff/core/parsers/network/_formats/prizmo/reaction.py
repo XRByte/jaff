@@ -9,6 +9,7 @@ import re
 
 from ......common import f90_convert
 from ......errors import ParserError
+from .....species._names import is_special
 from .._categories import agent_driver, categories
 
 #: Whole words of a rate that name the driver, checked in this order.
@@ -282,7 +283,7 @@ class PrizmoReaction:
         driver = agent_driver(rr)
         if driver is not None:
             return categories(driver, None)
-        if sum(1 for r in rr if not r.startswith("_")) >= 3:
+        if sum(1 for r in rr if not is_special(r)) >= 3:
             return categories(None, None)
 
         words = set(re.findall(r"\w+", rate.lower()))

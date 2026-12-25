@@ -1,5 +1,5 @@
 # ABOUTME: Helpers the network parsers share to report reaction categories: the
-# ABOUTME: record dict, drivers from agent pseudo-species, charges, radiative capture
+# ABOUTME: record dict, drivers from agent pseudo-species, charges, the grain catalyst
 """Helpers for the ``categories`` field of a parsed reaction record.
 
 A parser reports the driver, mechanism and phase by name (see
@@ -11,6 +11,11 @@ reports ``"collision": "3_body"`` for an implied third body.
 from __future__ import annotations
 
 from collections.abc import Sequence
+
+from ....species._names import as_catalyst, is_special
+
+GRAIN_CATALYST: str = as_catalyst("GRAIN")
+"""The catalyst of a reaction on a dust grain (``@GRAIN``)."""
 
 #: Agent pseudo-species and the driver each one means.
 AGENT_DRIVERS: dict[str, str] = {
@@ -71,7 +76,7 @@ def charge(name: str) -> int:
 
 def _electron_target(reactants: Sequence[str]) -> str | None:
     """The species an electron meets: the other of exactly two real reactants."""
-    real = [r for r in reactants if not r.startswith("_")]
+    real = [r for r in reactants if not is_special(r)]
     others = [r for r in real if r != "e-"]
 
     return others[0] if len(real) == 2 and len(others) == 1 else None

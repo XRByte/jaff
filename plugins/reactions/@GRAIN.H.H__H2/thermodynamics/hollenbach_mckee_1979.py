@@ -1,5 +1,5 @@
 # ABOUTME: Gas heating by H2 formation on grains, Hollenbach & McKee (1979) eq. 6.43
-# ABOUTME: (energy_change.type = "hollenbach_mckee_1979"), bound to H.H._GRAIN__H2
+# ABOUTME: (energy_change.type = "hollenbach_mckee_1979"), bound to @GRAIN.H.H__H2
 
 """
 Heating by H2 formation on grains, Hollenbach & McKee (1979), eq. 6.43.
@@ -60,7 +60,7 @@ class HollenbachMcKee1979(EnergyChangeFunction):
     """
 
     name = "hollenbach_mckee_1979"
-    reaction = "H.H._GRAIN__H2"
+    reaction = "@GRAIN.H.H__H2"
 
     @staticmethod
     def config_model() -> type[HollenbachMcKee1979Params]:

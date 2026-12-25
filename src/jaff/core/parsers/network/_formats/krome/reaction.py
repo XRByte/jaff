@@ -9,7 +9,14 @@ import re
 
 from ......common import f90_convert
 from ......errors import ParserError
-from .._categories import agent_driver, categories, is_recombination, radiative_capture
+from .....species._names import is_special
+from .._categories import (
+    GRAIN_CATALYST,
+    agent_driver,
+    categories,
+    is_recombination,
+    radiative_capture,
+)
 
 
 class KromeReaction:
@@ -106,7 +113,8 @@ class KromeReaction:
         case).  Fortran exponent
         notation is converted to Python notation via :func:`~jaff.common.f90_convert`.
         An end-of-line ``!`` / ``#`` comment is dropped from the rate; one mentioning
-        ``grain`` or ``grains`` marks a reaction on grains (see :meth:`_categories`).
+        ``grain`` or ``grains`` marks a reaction on grains: the ``@GRAIN`` catalyst is
+        added to the reactants (see :meth:`_categories`).
 
         Raises
         ------
@@ -180,7 +188,12 @@ class KromeReaction:
         if "auto" in rate:
             rate = rate.replace("auto", "krome_photo(1e99, 1e99)")
 
-        if "photo" in rate.lower() and "_PHOTON" not in rr:
+        # A reaction on grains: the grain is its catalyst, and the comment
+        # overrides what the rate suggests (no photon for a "photo" rate).
+        grain = bool(self._GRAIN_RE.search(comment))
+        if grain:
+            rr.append(GRAIN_CATALYST)
+        elif "photo" in rate.lower() and "_PHOTON" not in rr:
             rr.append("_PHOTON")
 
         return {
@@ -189,9 +202,7 @@ class KromeReaction:
             "tmin": t_min,
             "tmax": t_max,
             "rate": rate,
-            "categories": self._categories(
-                rate, rr, pp, grain=bool(self._GRAIN_RE.search(comment))
-            ),
+            "categories": self._categories(rate, rr, pp, grain=grain),
             "line": line.strip(),
         }
 
@@ -315,7 +326,7 @@ class KromeReaction:
         if "_PHOTON" in pp:
             mechanism = radiative_capture(rr) if "e-" in rr else "radiative_association"
             return categories("thermal", mechanism)
-        if sum(1 for r in rr if not r.startswith("_")) >= 3:
+        if sum(1 for r in rr if not is_special(r)) >= 3:
             return categories(None, None)
 
         r = rate.lower()

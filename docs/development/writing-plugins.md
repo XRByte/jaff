@@ -57,9 +57,9 @@ not start with `_`, so each plugin's `@register` runs. So:
 - **helpers** go in a module or folder starting with `_` (e.g. `_fits.py`, `_utils/`), which
   is not imported as a plugin; import jaff absolutely (`from jaff... import ...`) and
   your own helpers relatively (`plugins/reactions/_utils/` is shared by all reactions);
-- a reaction's folder is **named by its exact serialization** (`H.H._GRAIN__H2`; jaff
+- a reaction's folder is **named by its exact serialization** (`@GRAIN.H.H__H2`; jaff
   imports it under an escaped module name, `jaff.common.plugins.module_name`), and
-  every plugin in it must be bound to that reaction (`reaction = "H.H._GRAIN__H2"`), or
+  every plugin in it must be bound to that reaction (`reaction = "@GRAIN.H.H__H2"`), or
   loading stops with a `RegistrationError`;
 - a static checker **cannot map a dotted folder** to a module, so mark each relative import
   inside a reaction folder `# ty: ignore[unresolved-import]` (jaff resolves it when it

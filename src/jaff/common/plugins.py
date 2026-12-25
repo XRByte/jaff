@@ -31,7 +31,7 @@ def load_plugins() -> None:
     imported only by the plugins that use them.
 
     A folder of ``plugins/reactions`` is named by its reaction's serialization
-    (``H.H._GRAIN__H2``) and imported as ``jaff.plugins.reactions.<module_name(folder)>``;
+    (``@GRAIN.H.H__H2``) and imported as ``jaff.plugins.reactions.<module_name(folder)>``;
     there only a folder that is a valid identifier starting with ``_`` is private.  A
     missing ``plugins`` folder loads nothing.  Called by every
     :class:`~jaff.common.registry.Registry` on its first lookup, so importing jaff
@@ -70,8 +70,8 @@ def module_name(folder: str) -> str:
     Examples
     --------
     >>> from jaff.common.plugins import module_name
-    >>> module_name("H.H._GRAIN__H2")
-    'H_2eH_2e_5fGRAIN_5f_5fH2'
+    >>> module_name("@GRAIN.H.H__H2")
+    '_40GRAIN_2eH_2eH_5f_5fH2'
     """
     return "".join(
         char

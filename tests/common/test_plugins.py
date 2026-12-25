@@ -172,16 +172,16 @@ def _bound_plugin(tree, monkeypatch, folder, reaction):
 
 
 def test_a_plugin_in_its_reactions_folder_registers(tree, monkeypatch):
-    models = _bound_plugin(tree, monkeypatch, "H.H._GRAIN__H2", "H.H._GRAIN__H2")
+    models = _bound_plugin(tree, monkeypatch, "@GRAIN.H.H__H2", "@GRAIN.H.H__H2")
 
-    assert models.find("bound", "H.H._GRAIN__H2") is not None
+    assert models.find("bound", "@GRAIN.H.H__H2") is not None
 
 
 @pytest.mark.parametrize("reaction", ["H.H__H2", None])
 def test_a_plugin_in_another_reactions_folder_is_rejected(tree, monkeypatch, reaction):
-    models = _bound_plugin(tree, monkeypatch, "H.H._GRAIN__H2", reaction)
+    models = _bound_plugin(tree, monkeypatch, "@GRAIN.H.H__H2", reaction)
 
-    with pytest.raises(RegistrationError, match=r"H\.H\._GRAIN__H2"):
+    with pytest.raises(RegistrationError, match=r"@GRAIN\.H\.H__H2"):
         models.find("bound", reaction)
 
 
