@@ -40,7 +40,7 @@ def test_reference_is_a_named_placeholder(tmp_path):
     net = _network(tmp_path)
 
     assert net.reactions.reference("H.H__H2") == Symbol("rc[H.H__H2]")
-    assert net.reactions.reference("H.H__H2", type="grain") == Symbol("rc[H.H__H2|grain]")
+    assert net.reactions.reference("H.H__H2", category="gas") == Symbol("rc[H.H__H2|gas]")
 
 
 def test_reference_resolves_to_the_final_rate_coefficient(tmp_path):
@@ -116,13 +116,13 @@ def test_cycle_mixing_both_forms_is_rejected(tmp_path):
 
 @pytest.fixture(scope="module")
 def cothin():
-    return Network("COthin")  # C.C__C2 is both "unknown" and "3_body"
+    return Network("COthin")  # C.C__C2 is both 2_body and 3_body
 
 
-def test_type_picks_one_of_several_reactions(cothin):
+def test_category_picks_one_of_several_reactions(cothin):
     reactions = cothin.reactions
     resolved = reactions.resolve_rate_references(
-        reactions.reference("C.C__C2", type="3_body")
+        reactions.reference("C.C__C2", category="3_body")
     )
 
     assert resolved == reactions["C.C__C2", "3_body"].rate.coefficient
@@ -131,15 +131,15 @@ def test_type_picks_one_of_several_reactions(cothin):
 def test_ambiguous_reference_is_rejected(cothin):
     reactions = cothin.reactions
 
-    with pytest.raises(ParserError, match="3_body.*unknown.*type="):
+    with pytest.raises(ParserError, match="2_body.*3_body.*category="):
         reactions.resolve_rate_references(reactions.reference("C.C__C2"))
 
 
-def test_reference_with_an_absent_type_is_rejected(cothin):
+def test_reference_with_an_absent_category_is_rejected(cothin):
     reactions = cothin.reactions
 
-    with pytest.raises(ParserError, match="photo"):
-        reactions.resolve_rate_references(reactions.reference("C.C__C2", type="photo"))
+    with pytest.raises(ParserError, match="uv"):
+        reactions.resolve_rate_references(reactions.reference("C.C__C2", category="uv"))
 
 
 def test_rc_n_still_works(tmp_path):

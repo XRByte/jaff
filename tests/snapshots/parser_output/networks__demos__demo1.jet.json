@@ -11,7 +11,11 @@
     null,
     300.0,
     "3.61e-12*t32**(-0.75)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     1,
@@ -25,7 +29,11 @@
     null,
     300.0,
     "4.60e-01*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     2,
@@ -39,7 +47,11 @@
     null,
     300.0,
     "3.39e-10 * exp(-3.761 * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     3,
@@ -53,7 +65,11 @@
     null,
     null,
     "4.40e-12*(tgas/3e2)**(-0.61)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     4,
@@ -67,7 +83,11 @@
     null,
     null,
     "2e-14",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     5,
@@ -81,7 +101,11 @@
     null,
     null,
     "1e-20",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     6,
@@ -95,7 +119,11 @@
     null,
     null,
     "1e-33",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     7,
@@ -109,7 +137,11 @@
     null,
     null,
     "1.3e-12",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     8,
@@ -124,7 +156,11 @@
     null,
     null,
     "prizmo_photo(13.6, 1e+99)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     9,
@@ -139,7 +175,11 @@
     null,
     null,
     "prizmo_photo(1e+99, 1e+99)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     10,
@@ -154,7 +194,11 @@
     null,
     null,
     "5.0 * crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     11,
@@ -168,7 +212,11 @@
     null,
     null,
     "1.22e-12",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     12,
@@ -183,7 +231,11 @@
     10.0,
     null,
     "7.40e-11",
-    "unknown"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     13,
@@ -199,7 +251,11 @@
     null,
     null,
     "5.6e-11*exp(-102124e0*invt)*tgas**0.5",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     14,
@@ -214,6 +270,10 @@
     null,
     null,
     "1.7e-7*(tgas/3e2)**(-0.3)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ]
 ]

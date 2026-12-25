@@ -40,7 +40,7 @@ class TestVocabulary:
     def test_parent_is_the_shared_object(self):
         assert category("dissociative_recombination").parent is category("recombination")
 
-    @pytest.mark.parametrize("name", ["1_body", "2_body", "3_body"])
+    @pytest.mark.parametrize("name", ["1_body", "2_body", "3_body", "many_body"])
     def test_collision_values(self, name):
         assert category(name).axis == "collision"
 
@@ -51,7 +51,9 @@ class TestVocabulary:
     def test_cosmic_ray_is_a_particle(self):
         assert category("cosmic_ray").parent is category("particle")
 
-    @pytest.mark.parametrize("name", ["gas", "gas_grain", "surface", "bulk"])
+    @pytest.mark.parametrize(
+        "name", ["gas", "grain_catalysed", "gas_grain", "surface", "bulk", "surface_bulk"]
+    )
     def test_phases(self, name):
         assert category(name).axis == "phase"
 
@@ -187,14 +189,31 @@ class TestReactionCategories:
                 collision="2_body", driver="thermal", mechanism="nope", phase="gas"
             )
 
-    def test_key_leaves_out_collision(self):
-        assert _dr().key == "thermal|dissociative_recombination|gas"
+    def test_key_lists_every_axis(self):
+        assert _dr().key == "2_body|thermal|dissociative_recombination|gas"
 
     def test_key_marks_missing_mechanism(self):
         rc = reaction_categories(
             collision="1_body", driver="uv", mechanism=None, phase="gas"
         )
-        assert rc.key == "uv|-|gas"
+        assert rc.key == "1_body|uv|-|gas"
+
+    def test_driver_may_be_none(self):
+        rc = reaction_categories(
+            collision="2_body", driver=None, mechanism=None, phase="gas"
+        )
+        assert rc.driver is None
+        assert rc.key == "2_body|-|-|gas"
+        assert [str(c) for c in rc] == ["2_body", "gas"]
+
+    def test_implicit_third_body_differs_in_key(self):
+        two = reaction_categories(
+            collision="2_body", driver=None, mechanism=None, phase="gas"
+        )
+        three = reaction_categories(
+            collision="3_body", driver=None, mechanism=None, phase="gas"
+        )
+        assert two.key != three.key
 
     def test_contains_leaf_and_ancestor(self):
         rc = _dr()
@@ -244,7 +263,10 @@ class TestCollision:
             (["H2", "_CRP"], "1_body"),
             (["CO", "_CRPHOT"], "1_body"),
             (["HCO+", "e-"], "2_body"),
-            (["H+", "_GRAIN"], "2_body"),
+            (["GRAIN-", "C+"], "2_body"),
+            (["H", "H", "_GRAIN"], "2_body"),
+            (["C+", "e-", "_GRAIN"], "2_body"),
+            (["H", "H", "@GRAIN"], "2_body"),
             (["H", "H"], "2_body"),
             (["H", "H", "H2"], "3_body"),
             (["#H", "#H"], "2_body"),
@@ -258,6 +280,6 @@ class TestCollision:
         with pytest.raises(ValueError, match="no reactant"):
             collision(["_PHOTON"])
 
-    def test_more_than_three(self):
-        with pytest.raises(ValueError, match="4 particles"):
-            collision(["H", "H", "H", "H"])
+    @pytest.mark.parametrize("count", [4, 5])
+    def test_more_than_three_is_many_body(self, count):
+        assert collision(["H"] * count + ["_PHOTON"]) is category("many_body")

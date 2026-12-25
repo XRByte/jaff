@@ -17,7 +17,7 @@ XSEC = "@function photoCrossSection0()\n@return 1e-18\n"
 
 
 def _photo(net):
-    return next(r for r in net.reactions if r.type == "photo")
+    return next(r for r in net.reactions if r.photo is not None)
 
 
 def _toml(tmp_path, body):

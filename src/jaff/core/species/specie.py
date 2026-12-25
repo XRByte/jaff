@@ -27,6 +27,7 @@ from ...chemistry import periodic_table
 from ...errors import ParserError
 from ...io import JaffLogger
 from ..elements import Elements
+from ._names import data_name, is_catalyst, is_special
 
 if TYPE_CHECKING:
     import logging
@@ -262,20 +263,34 @@ class Specie:
 
     @property
     def is_special(self) -> bool:
-        """Whether this is a special pseudo-species.
+        """Whether this is a special species: a pseudo-species or a catalyst.
 
-        Special pseudo-species (``_PHOTON``, ``_CR``, ``_GRAIN``, ``_DUMMY``,
-        ...) are radiation/cosmic-ray/grain agents and markers; they carry the
+        Pseudo-species (``_PHOTON``, ``_CR``, ``_GRAIN``, ``_DUMMY``, ...) are
+        radiation/cosmic-ray/grain agents and markers; catalysts (``@GRAIN``) are
+        present in a reaction and left unchanged by it.  Both carry the
         reaction's identity but do not participate in the mass-action kinetics
-        or the integrated ODE state.  They are identified by a leading
-        underscore — real species never start with ``_`` (underscore-suffixed
+        or the integrated ODE state.  They are identified by a leading ``_`` or
+        ``@`` — real species never start with either (underscore-suffixed
         grain/ice species such as ``H2O_DUST`` have the underscore mid-name).
 
         Returns
         -------
         bool
         """
-        return self.name.startswith("_")
+        return is_special(self.name)
+
+    @property
+    def is_catalyst(self) -> bool:
+        """Whether this is a catalyst (``@GRAIN``), a special species.
+
+        A catalyst is read from the same data as its pseudo-species form
+        (``@GRAIN`` from ``_GRAIN``).
+
+        Returns
+        -------
+        bool
+        """
+        return is_catalyst(self.name)
 
     @property
     def is_core(self) -> bool:
@@ -377,7 +392,8 @@ class Specie:
         proxy = {a: p for a, p in zip(atoms, ps)}
         proxy_rev = {p: a for a, p in proxy.items()}
 
-        pname = self.name.strip()
+        # A catalyst is read as its pseudo-species (@GRAIN as _GRAIN).
+        pname = data_name(self.name.strip())
         for a in atoms:
             pname = pname.replace(a, f"${proxy[a]}$")
 
@@ -407,7 +423,7 @@ class Specie:
         self.mass = sum([table[x].mass for x in self.exploded])
 
         # --- Build LaTeX representation ---
-        latex = self.name.strip()
+        latex = data_name(self.name.strip())
         latex = re.sub(r"\d+", lambda m: "_{" + m.group() + "}", latex)
         # Trailing proxy marker "x" (CHx, OHx; see
         # Reaction.normalized_proxy_reaction_str) is a subscript, placed

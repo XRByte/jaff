@@ -13,7 +13,11 @@
     null,
     null,
     "5.85e-11*sqrt(tgas)*exp(-157809.1/tgas)/(1+sqrt(tgas/1e5))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     1,
@@ -27,6 +31,10 @@
     null,
     null,
     "8.40e-11/sqrt(tgas)*(tgas/1e3)**(-0.2)/(1+(tgas/1e6)**0.7)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ]
 ]

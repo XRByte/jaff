@@ -124,7 +124,7 @@ Examples
 >>> from jaff import Network
 >>> from jaff.plotting import plot_rates, plot_xsecs
 >>> net = Network("GOW")
->>> r = list(net.reactions.with_type("two_body"))
+>>> r = list(net.reactions.with_category("charge_exchange"))
 >>> fig, axes = plot_rates(r[:3])  # one axes, three curves
 >>> fig, axes = plot_rates([r[0], [r[1], r[2]]], grid=(1, 2))  # nested = overlay
 >>> fig, axes = plot_rates(r[:4], grid=(2, 2), style="talk", palette="sunset")

@@ -42,7 +42,7 @@ def shielded_network(make_network):
                 config=config,
             )
 
-        rxn = net.reactions[H2_KEY, "photo"]
+        rxn = net.reactions[H2_KEY, "uv"]
         assert rxn.photo is not None and rxn.photo.bands is not None
 
         return [band.k for band in rxn.photo.bands]
@@ -155,7 +155,7 @@ def leiden_network(make_network):
 
 class TestLeidenTables:
     def test_table_is_kept_on_the_reaction(self, leiden_network):
-        tables = leiden_network.reactions[CO_KEY, "photo"].photo.shielding_tables
+        tables = leiden_network.reactions[CO_KEY, "uv"].photo.shielding_tables
 
         (name,) = tables
         assert name == f"shielding_{CO_KEY}.hdf5"
@@ -201,7 +201,7 @@ def test_jaffgen_writes_shielding_tables_to_output(tmp_path):
 
 class TestPhotoReactionShielding:
     def test_factor_is_on_the_photo_reaction(self, leiden_network):
-        photo = leiden_network.reactions[CO_KEY, "photo"].photo
+        photo = leiden_network.reactions[CO_KEY, "uv"].photo
 
         from sympy.core.function import AppliedUndef
 
@@ -214,10 +214,10 @@ class TestPhotoReactionShielding:
             CO_PHOTO, name="co.jet", funcfile=False, radiation={"bands": [6.0, 13.6]}
         )
 
-        assert net.reactions[CO_KEY, "photo"].photo.shielding_factor is None
+        assert net.reactions[CO_KEY, "uv"].photo.shielding_factor is None
 
     def test_plugin_returns_its_factor_and_tables(self, leiden_network):
-        rxn = leiden_network.reactions[CO_KEY, "photo"]
+        rxn = leiden_network.reactions[CO_KEY, "uv"]
 
         result = Leiden().get_shielding(rxn)
 
@@ -278,7 +278,7 @@ class TestTypedParams:
             ShieldingConfig.model_validate({"type": "nope"})
 
     def test_plugin_reads_the_stored_settings(self, leiden_network):
-        rxn = leiden_network.reactions[CO_KEY, "photo"]
+        rxn = leiden_network.reactions[CO_KEY, "uv"]
 
         assert Leiden().params(rxn) is rxn.config.photo.shielding.params
 

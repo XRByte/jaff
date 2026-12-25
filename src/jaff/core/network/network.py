@@ -61,8 +61,10 @@ from ..reaction import (
     Reactions,
     ReactionSource,
 )
+from ..reaction.categories import ReactionCategories, collision, reaction_categories
 from ..reaction.config import ReactionsConfig
 from ..species import Specie, Species
+from ..species._names import is_special, place_catalyst
 from ._prescriptions import NetworkPrescriptions
 from ._symbols import NetworkSymbols
 from .kinetics import Kinetics
@@ -442,13 +444,15 @@ class Network:
             parsers = netp.get_parsers()
             declared = netp.get_species()
 
+        for row in rows:
+            row.reactants, row.products = self.__place_catalyst(row)
         special_species = self.__build_species(rows, declared)
         self.elements: Elements = Elements(self.species)
         self.__build_reactions(rows, global_vars, special_species)
 
         self.logger.info(f"Loaded {self.reactions.count} reactions")
         self.logger.info(
-            f"Loaded {len(self.reactions.with_type('photo'))} photo-chemistry reactions"
+            f"Loaded {len(self.reactions.photo_reactions())} photo-chemistry reactions"
         )
 
         return parsers
@@ -460,8 +464,9 @@ class Network:
 
         Reaction species come first, in file order; the species the file
         declares outside its reactions (e.g. PRIZMO ``DUMMY{}``) follow, those
-        already present skipped.  Pseudo-species (names starting with ``_``,
-        e.g. ``_PHOTON``) are not added to the catalogue.
+        already present skipped.  Special species (pseudo-species such as
+        ``_PHOTON`` and catalysts such as ``@GRAIN``) are not added to the
+        catalogue.
 
         Parameters
         ----------
@@ -473,7 +478,7 @@ class Network:
         Returns
         -------
         dict[str, Specie]
-            The pseudo-species, keyed by name.
+            The special species, keyed by name.
         """
         seen: set[str] = set()
         special_species: dict[str, Specie] = {}
@@ -484,7 +489,7 @@ class Network:
                     continue
 
                 seen.add(name)
-                if name.startswith("_"):
+                if is_special(name):
                     special_species[name] = Specie(name, -1)
                 else:
                     self.species.add(Specie(name, self.species.count))
@@ -515,7 +520,7 @@ class Network:
         global_vars : dict[str, Basic]
             The network file's global variables.
         special_species : dict[str, Specie]
-            The pseudo-species, keyed by name (see :meth:`__build_species`).
+            The special species, keyed by name (see :meth:`__build_species`).
         """
         functions = self.prescriptions
 
@@ -539,12 +544,11 @@ class Network:
             aux_chem_rate = f"chemratecoeff{si}"
 
             rr = [
-                special_species[r] if r.startswith("_") else self.species[r]
+                special_species[r] if is_special(r) else self.species[r]
                 for r in reactants
             ]
             pp = [
-                special_species[p] if p.startswith("_") else self.species[p]
-                for p in products
+                special_species[p] if is_special(p) else self.species[p] for p in products
             ]
 
             local_subs_dict = {**subs_dict}
@@ -555,11 +559,13 @@ class Network:
             rate_expr = self.symbols.standardize(rate_expr)
 
             source = ReactionSource(reaction.line, reaction.nline, si, reaction.format)
-            rtype = reaction.type
-            if (srxn, rtype) in self.reactions:
+            cats = self.__categories_of(reaction)
+            existing = next(
+                (r for r in self.reactions.all(srxn) if r.categories == cats), None
+            )
+            if existing is not None:
                 self.reactions.add_rate(
-                    self.reactions[srxn, rtype],
-                    RateSegment(rate_expr, tmin, tmax, source),
+                    existing, RateSegment(rate_expr, tmin, tmax, source)
                 )
                 continue
 
@@ -571,7 +577,7 @@ class Network:
                 tmin=tmin,
                 tmax=tmax,
                 source=source,
-                type=rtype,
+                categories=cats,
                 metadata=reaction.metadata,
             )
             self.reactions.add(rea)
@@ -637,6 +643,54 @@ class Network:
             rate_expr = _parse_rate_expr(rate)
 
         return rate_expr
+
+    def __categories_of(self, reaction: ParsedRecord) -> ReactionCategories:
+        """The categories of a parsed row: the parser's names, collision counted.
+
+        The collision category is counted from the reactants unless the parser
+        reports one (an implied third body).
+
+        Raises
+        ------
+        ParserError
+            If a category name is unknown, sits on another axis, or the
+            reactants hold no particle, with the file, line and line number.
+        """
+        names = reaction.categories
+        try:
+            phase = names.get("phase")
+            if phase is None:
+                raise ValueError("no phase")
+            return reaction_categories(
+                collision=names.get("collision") or collision(reaction.reactants),
+                driver=names.get("driver"),
+                mechanism=names.get("mechanism"),
+                phase=phase,
+            )
+        except (KeyError, ValueError) as err:
+            raise ParserError(
+                f"Invalid reaction categories {reaction.categories}: {err}",
+                reaction.line,
+                reaction.nline,
+                self.filepath,
+            ) from None
+
+    def __place_catalyst(self, reaction: ParsedRecord) -> tuple[list[str], list[str]]:
+        """The reactants and products of a parsed row, its catalyst among the reactants.
+
+        Raises
+        ------
+        ParserError
+            If the catalyst is only among the products, or the row has more than
+            one catalyst, with the file, line and line number (see
+            :func:`~jaff.core.species._names.place_catalyst`).
+        """
+        try:
+            return place_catalyst(reaction.reactants, reaction.products)
+        except ValueError as err:
+            raise ParserError(
+                str(err), reaction.line, reaction.nline, self.filepath
+            ) from None
 
     def __rate_of(
         self, reaction: ParsedRecord, aux_chem_rate: str, global_vars: dict[str, Expr]

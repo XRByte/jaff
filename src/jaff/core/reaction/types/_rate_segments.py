@@ -263,4 +263,4 @@ class RateSegments(Catalogue[RateSegment]):
             for span, seg in zip(spans, self._list)
         )
 
-        return ValueError(f"{r.verbatim} [type={r.type}]: {problem}:\n{rows}")
+        return ValueError(f"{r.verbatim} [{r.categories.key}]: {problem}:\n{rows}")

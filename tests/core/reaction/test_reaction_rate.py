@@ -9,8 +9,8 @@ NETWORK = (
 )
 
 
-def _rxn(net, serialized, rtype="unknown"):
-    return net.reactions[serialized, rtype]
+def _rxn(net, serialized, category="gas"):
+    return net.reactions[serialized, category]
 
 
 def test_rate_is_coefficient_times_reactant_densities(make_network):
@@ -21,7 +21,7 @@ def test_rate_is_coefficient_times_reactant_densities(make_network):
     hh = _rxn(net, "H.H__H2")
     assert sp.simplify(hh.rate.expanded - hh.rate.coefficient * h**2) == 0
     # Pseudo-species (_PHOTON) carry no density.
-    photo = _rxn(net, "C._PHOTON__C+.e-", "photo")
+    photo = _rxn(net, "C._PHOTON__C+.e-", "uv")
     assert sp.simplify(photo.rate.expanded - photo.rate.coefficient * c) == 0
 
 
@@ -55,7 +55,7 @@ def test_photo_band_rate_is_the_rate_coefficient(make_network):
     net = make_network(
         NETWORK, name="r.jet", radiation={"bands": [6.0, 13.6, 100.0]}, funcfile=False
     )
-    photo = _rxn(net, "C._PHOTON__C+.e-", "photo")
+    photo = _rxn(net, "C._PHOTON__C+.e-", "uv")
 
     assert photo.photo.band_rate is not None
     assert photo.rate.coefficient is photo.photo.band_rate
@@ -63,7 +63,7 @@ def test_photo_band_rate_is_the_rate_coefficient(make_network):
 
 
 def test_photo_without_radiation_uses_its_segments(make_network):
-    photo = _rxn(make_network(NETWORK, name="r.jet"), "C._PHOTON__C+.e-", "photo")
+    photo = _rxn(make_network(NETWORK, name="r.jet"), "C._PHOTON__C+.e-", "uv")
 
     assert photo.photo.band_rate is None
     assert photo.rate.coefficient == photo.rate_segments[0].rate

@@ -502,12 +502,12 @@ def plot_rates(
     >>> from jaff import Network
     >>> from jaff.plotting import plot_rates
     >>> net = Network("GOW")
-    >>> r = list(net.reactions.with_type("two_body"))
+    >>> r = [x for x in net.reactions.with_category("thermal") if "gas" in x.categories]
     >>> fig, axes = plot_rates(r[:5], tmin=10, tmax=1e4)  # overlay
-    >>> fig, axes = plot_rates(r)  # 15 evaluable curves: split 12 + 3
+    >>> fig, axes = plot_rates(r)  # 22 evaluable curves: split 12 + 10
     >>> axes.shape
     (1, 2)
-    >>> fig, axes = plot_rates(r, style={"legend_max": 20})  # one panel
+    >>> fig, axes = plot_rates(r, style={"legend_max": 30})  # one panel
     >>> fig, axes = plot_rates([r[0], r[1:4]], grid=(1, 2), yscale=["log", "linear"])
     """
     panels = _as_panels(rates, grid, pair_leaves=True)

@@ -1,13 +1,15 @@
 [
   {"name": "1_body", "axis": "collision", "parent": null,
-   "description": "One particle reacts; photons and cosmic rays are not counted"},
+   "description": "One particle reacts; photons, cosmic rays and other agents are not counted"},
   {"name": "2_body", "axis": "collision", "parent": null,
-   "description": "Two particles meet; electrons and grains count as particles"},
+   "description": "Two particles meet; electrons and grain species count, agent pseudo-species do not"},
   {"name": "3_body", "axis": "collision", "parent": null,
    "description": "Three particles meet, the third usually carrying away energy"},
+  {"name": "many_body", "axis": "collision", "parent": null,
+   "description": "Four or more particles meet: a net or effective reaction, not one encounter"},
 
   {"name": "thermal", "axis": "driver", "parent": null,
-   "description": "Driven by the thermal motion of the gas or the ice"},
+   "description": "No radiation or energetic particle: thermal motion, or the energy a reaction itself releases"},
   {"name": "photon", "axis": "driver", "parent": null,
    "description": "Driven by an absorbed photon"},
   {"name": "uv", "axis": "driver", "parent": "photon",
@@ -35,8 +37,6 @@
    "description": "Cation + electron gives neutral fragments"},
   {"name": "radiative_recombination", "axis": "mechanism", "parent": "recombination",
    "description": "Cation + electron gives a neutral and a photon"},
-  {"name": "grain_assisted_recombination", "axis": "mechanism", "parent": "recombination",
-   "description": "A cation recombines on a grain surface"},
   {"name": "electron_attachment", "axis": "mechanism", "parent": "electron_capture",
    "description": "A neutral captures an electron and becomes an anion"},
   {"name": "radiative_electron_attachment", "axis": "mechanism", "parent": "electron_attachment",
@@ -105,10 +105,14 @@
 
   {"name": "gas", "axis": "phase", "parent": null,
    "description": "Every species is in the gas"},
+  {"name": "grain_catalysed", "axis": "phase", "parent": null,
+   "description": "Gas species react on a grain and return to the gas; the grain may be written as a species"},
   {"name": "gas_grain", "axis": "phase", "parent": null,
-   "description": "Species move between the gas and the grains"},
+   "description": "A species moves between the gas and the ice"},
   {"name": "surface", "axis": "phase", "parent": null,
    "description": "On the surface layer of the ice"},
   {"name": "bulk", "axis": "phase", "parent": null,
-   "description": "Inside the bulk ice"}
+   "description": "Inside the bulk ice"},
+  {"name": "surface_bulk", "axis": "phase", "parent": null,
+   "description": "A species moves between the surface and the bulk ice"}
 ]

@@ -368,7 +368,7 @@ class TestJaffgenWiring:
     def test_global_pi_database(self, tmp_path):
         gen = _jaffgen(tmp_path, self.RAD + self.PROXY + 'pi_database = "verner"\n')
         assert gen.net.config.reactions.photo.pi_database == "verner"
-        (rxn,) = [r for r in gen.net.reactions if r.type == "photo"]
+        (rxn,) = [r for r in gen.net.reactions if r.photo is not None]
         assert rxn.photo.xsec.database == "verner"
 
     def test_per_reaction_pi_database(self, tmp_path):
@@ -378,7 +378,7 @@ class TestJaffgenWiring:
             + self.PROXY
             + '\n[network.reactions.reaction."H._PHOTON__H+.e-".photo]\npi_database = "leiden"\n',
         )
-        (rxn,) = [r for r in gen.net.reactions if r.type == "photo"]
+        (rxn,) = [r for r in gen.net.reactions if r.photo is not None]
         assert rxn.config.photo.pi_database == "leiden"
         assert rxn.photo.xsec.database == "leiden"
 

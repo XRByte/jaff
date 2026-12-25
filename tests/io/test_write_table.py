@@ -58,7 +58,7 @@ class TestHdf5Label:
             "data",
         }
         assert group["output_names"]["_data"].tolist() == [
-            "2_body rate coefficient: {'H': 2} --> {'H2': 1}"
+            "2_body|-|-|gas rate coefficient: {'H': 2} --> {'H2': 1}"
         ]
 
 

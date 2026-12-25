@@ -1,12 +1,15 @@
 # ABOUTME: UCLCHEM comma-delimited reaction handler with a NAN sentinel column
-# ABOUTME: Builds gas-phase and grain-surface rate expressions per mechanism
+# ABOUTME: Builds gas-phase and grain-surface rate expressions and categories per mechanism
 
 """UCLCHEM format: comma-delimited reactions with a ``NAN`` sentinel column."""
+
+from __future__ import annotations
 
 import math
 import re
 
 from ......errors import ParserError
+from .._categories import agent_driver, categories
 
 
 class UclchemReaction:
@@ -58,20 +61,28 @@ class UclchemReaction:
         "THERM",
     }
 
-    MECHANISM_TYPE = {
-        "FREEZE": "freeze",
-        "THERM": "desorption_thermal",
-        "DESCR": "desorption_cr",
-        "DEUVCR": "desorption_uvcr",
-        "DESOH2": "desorption_h2",
-        "ER": "eley_rideal",
-        "ERDES": "eley_rideal_desorption",
-        "LH": "langmuir_hinshelwood",
-        "LHDES": "langmuir_hinshelwood_desorption",
-        "H2FORM": "h2_formation",
-        "BULKSWAP": "bulk_swap",
-        "SURFSWAP": "surface_swap",
+    #: Mechanism keyword -> ``(driver, mechanism)`` category names; the phase
+    #: follows the species (:meth:`_phase`).  ``LHDES`` / ``ERDES`` are an LH / ER
+    #: reaction whose product leaves the ice, so they share LH / ER's mechanism
+    #: and differ by phase.
+    MECHANISM_CATEGORIES = {
+        "FREEZE": ("thermal", "freeze_out"),
+        "THERM": ("thermal", "desorption"),
+        "DESCR": ("cosmic_ray", "desorption"),
+        "DEUVCR": ("cosmic_ray_photon", "desorption"),
+        "DESOH2": ("thermal", "h2_formation_desorption"),
+        "ER": ("thermal", "eley_rideal"),
+        "ERDES": ("thermal", "eley_rideal"),
+        "LH": ("thermal", "langmuir_hinshelwood"),
+        "LHDES": ("thermal", "langmuir_hinshelwood"),
+        "H2FORM": ("thermal", "h2_formation"),
+        "BULKSWAP": ("thermal", "bulk_swap"),
+        "SURFSWAP": ("thermal", "surface_swap"),
     }
+
+    #: Keywords for gas species reacting on a grain and returning to the gas
+    #: (``H + H -> H2`` by Cazaux & Tielens 2004).
+    GRAIN_CATALYSED = frozenset({"H2FORM"})
 
     # Mechanisms whose rate coefficient JAFF cannot yet emit as a closed-form
     # expression (need dust temperature, a surface-diffusion competition
@@ -127,11 +138,11 @@ class UclchemReaction:
             if p.strip().upper() not in self.IGNORE_SPECIES
         ]
 
-        mechanism_type: str | None = next(
+        keyword: str | None = next(
             (
-                self.MECHANISM_TYPE[r.strip().upper()]
+                r.strip().upper()
                 for r in rr
-                if r.strip().upper() in self.MECHANISM_TYPE
+                if r.strip().upper() in self.MECHANISM_CATEGORIES
             ),
             None,
         )
@@ -190,43 +201,68 @@ class UclchemReaction:
             "tmin": t_min,
             "tmax": t_max,
             "rate": rate,
-            "type": mechanism_type
-            if mechanism_type is not None
-            else self._reaction_type(rate, rr),
+            "categories": self._categories(keyword, rr, pp),
             "line": line.strip(),
         }
 
     @staticmethod
-    def _reaction_type(rate: str, rr: list[str]) -> str:
-        """Conclude the reaction type from the reactants, falling back to rate.
+    def _categories(
+        keyword: str | None, rr: list[str], pp: list[str]
+    ) -> dict[str, str | None]:
+        """The reaction categories of a UCLCHEM row.
 
-        Structural signals are checked first so the result survives custom
-        auxiliary-function rates: a ``_PHOTON`` reactant -> ``"photo"``, a
-        cosmic-ray pseudo-species (``_CR``/``_CRP``/``_CRPHOT``) ->
-        ``"cosmic_ray"``, three or more real reactants -> ``"3_body"``. Only
-        then is the rate inspected (``photo``/``av`` -> ``"photo"``, ``crate``
-        -> ``"cosmic_ray"``, ``ntot`` -> ``"3_body"``); otherwise ``"unknown"``.
-        This fallback only runs for reactions without a mechanism keyword (the
-        keyworded ones are classified via :data:`MECHANISM_TYPE`).
+        A mechanism keyword names driver and mechanism
+        (:data:`MECHANISM_CATEGORIES`).  Without one, ``PHOTON`` / ``CRP`` /
+        ``CRPHOT`` name the driver (mechanism ``None``), and any other row is
+        what UCLCHEM calls ``TWOBODY``: a collisional (``thermal``) reaction.
+        The phase follows the species (:meth:`_phase`), except for the
+        grain-catalysed keywords (:data:`GRAIN_CATALYSED`) and ``FREEZE``, which
+        is always ``gas_grain`` (``E-,FREEZE`` has no ice product).
+
+        Parameters
+        ----------
+        keyword : str or None
+            The row's mechanism keyword, upper case.
+        rr, pp : list[str]
+            Normalised reactants (keywords removed) and products.
+
+        Returns
+        -------
+        dict[str, str or None]
+            The record's ``categories`` field.
         """
-        if "_PHOTON" in rr:
-            return "photo"
-        if any(c in rr for c in ("_CR", "_CRP", "_CRPHOT")):
-            return "cosmic_ray"
-        if sum(1 for r in rr if not r.startswith("_")) >= 3:
-            return "3_body"
+        if keyword in UclchemReaction.GRAIN_CATALYSED:
+            phase = "grain_catalysed"
+        elif keyword == "FREEZE":
+            phase = "gas_grain"
+        else:
+            phase = UclchemReaction._phase([*rr, *pp])
+        if keyword is not None:
+            driver, mechanism = UclchemReaction.MECHANISM_CATEGORIES[keyword]
+            return categories(driver, mechanism, phase)
 
-        r = rate.lower()
-        if "photo" in r:
-            return "photo"
-        if "crate" in r:
-            return "cosmic_ray"
-        if "av" in r:
-            return "photo"
-        if "ntot" in r:
-            return "3_body"
+        return categories(agent_driver(rr) or "thermal", None, phase)
 
-        return "unknown"
+    @staticmethod
+    def _phase(species: list[str]) -> str:
+        """Where a reaction happens, from its normalised species.
+
+        Gas and ice species together: ``gas_grain``; surface (``_DUST``) and
+        bulk (``_BULK``) species together: ``surface_bulk``; otherwise
+        ``surface``, ``bulk`` or ``gas``.  Pseudo-species are ignored.
+        """
+        real = [s for s in species if not s.startswith("_")]
+        surface = any(s.endswith("_DUST") for s in real)
+        bulk = any(s.endswith("_BULK") for s in real)
+        gas = any(not s.endswith(("_DUST", "_BULK")) for s in real)
+        if gas and (surface or bulk):
+            return "gas_grain"
+        if surface and bulk:
+            return "surface_bulk"
+        if bulk:
+            return "bulk"
+
+        return "surface" if surface else "gas"
 
     @staticmethod
     def _normalize_species(s: str) -> str:

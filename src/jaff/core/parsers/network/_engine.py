@@ -6,7 +6,7 @@
 ``NetworkParser`` reads a single network file and turns each reaction line
 into a format-independent
 :class:`~jaff.core.parsers.network._formats.ParsedRecord` (reactants,
-products, temperature bounds, rate string, type, source line, file-side
+products, temperature bounds, rate string, categories, source line, file-side
 number, the parser's name in ``format`` and parser-private ``metadata``).
 
 Supported file formats

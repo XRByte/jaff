@@ -858,7 +858,7 @@ class Radiation:
         nden = net.symbols.ndens
         losses: List[sp.Expr] = [sp.Float(0.0) for _ in self.groups]
         for reaction in jaff_progress.track(
-            net.reactions.with_type("photo"), description="Generating radiation equations"
+            net.reactions.photo_reactions(), description="Generating radiation equations"
         ):
             photo = reaction.photo
             # A custom-rate reaction is not coupled to the bands.

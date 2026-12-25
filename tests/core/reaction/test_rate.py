@@ -24,8 +24,8 @@ def net(make_network):
     return make_network(NETWORK, name="r.jet")
 
 
-def _rxn(net, serialized, rtype="unknown"):
-    return net.reactions[serialized, rtype]
+def _rxn(net, serialized, category="gas"):
+    return net.reactions[serialized, category]
 
 
 def _definitions(net):
@@ -77,7 +77,7 @@ def test_densities_are_the_core_reactant_densities(net):
 
     assert _rxn(net, "H.H__H2").rate.densities == h**2
     # Pseudo-species (_PHOTON, _CR) carry no density.
-    assert _rxn(net, "C._PHOTON__C+.e-", "photo").rate.densities == c
+    assert _rxn(net, "C._PHOTON__C+.e-", "uv").rate.densities == c
 
 
 def test_forms(net):

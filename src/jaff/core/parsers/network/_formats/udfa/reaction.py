@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from ......errors import ParserError
+from .._categories import categories
 
 
 class UdfaReaction:
@@ -125,7 +126,7 @@ class UdfaReaction:
         ):
             rr.append("_CR")
 
-        rtype_str = self._reaction_type(rtype, rr)
+        cats = self._categories(rtype)
         string = line.strip()
 
         segments: list[dict] = []
@@ -159,7 +160,7 @@ class UdfaReaction:
                     "tmin": tmin if tmin > 0 else None,
                     "tmax": tmax if tmax < 41000.0 else None,
                     "rate": self._build_rate(rtype, *tokens[base : base + 3]),
-                    "type": rtype_str,
+                    "categories": cats,
                     "line": string,
                 }
             )
@@ -239,22 +240,30 @@ class UdfaReaction:
 
         return tokens
 
+    #: UMIST codes that name the driver; every other code is a collisional
+    #: (thermal) process (Millar et al. 2024, Table 1).
+    _CODE_DRIVER = {"CP": "cosmic_ray", "CR": "cosmic_ray_photon", "PH": "uv"}
+
     @staticmethod
-    def _reaction_type(rtype: str, rr: list[str]) -> str:
-        """Conclude the reaction type from the UDFA code and reactants.
+    def _categories(rtype: str) -> dict[str, str | None]:
+        """The reaction categories of a UMIST reaction code.
 
-        ``"CR"``/``"CP"`` = cosmic-ray, ``"PH"`` = photoprocess. Otherwise a
-        reaction with three or more real (non-pseudo) reactants is three-body;
-        else ``"unknown"``. Reactant-count classification is rate-independent,
-        so it survives custom auxiliary-function rates.
+        ``CP`` is a direct cosmic-ray reaction, ``CR`` one driven by the UV
+        photons cosmic rays make, ``PH`` a photoprocess in the external field;
+        every other code is collisional (``thermal``).  The mechanism is left
+        ``None`` for now; the collision category is counted from the reactants.
+
+        Parameters
+        ----------
+        rtype : str
+            The UMIST reaction code (``"NN"``, ``"PH"``, ...).
+
+        Returns
+        -------
+        dict[str, str or None]
+            The record's ``categories`` field.
         """
-        agent = {"CR": "cosmic_ray", "CP": "cosmic_ray", "PH": "photo"}.get(rtype)
-        if agent:
-            return agent
-        if sum(1 for r in rr if not r.startswith("_")) >= 3:
-            return "3_body"
-
-        return "unknown"
+        return categories(UdfaReaction._CODE_DRIVER.get(rtype, "thermal"), None)
 
 
 class UdfaReactionFallback(UdfaReaction):

@@ -103,29 +103,34 @@ A reaction handler's `parse` returns a dict with **exactly these keys** (the sam
 | `"tmin"`   | `float or None` | Lower temperature bound in Kelvin, or `None`        |
 | `"tmax"`   | `float or None` | Upper temperature bound in Kelvin, or `None`        |
 | `"rate"`   | `str`           | Rate expression as a Python/SymPy-compatible string |
-| `"type"`   | `str`           | Reaction type concluded by the parser: `"photo"`, `"cosmic_ray"`, `"3_body"`, or `"unknown"` (or a more specific structural type, see `kida/reaction.py`) |
+| `"categories"` | `dict[str, str or None]` | What the source says about the reaction: `driver`, `mechanism` and `phase` category names (`None` where it does not say), and `collision` only for an implied third body. Build it with `categories()` from `_formats/_categories.py` |
 | `"line"`   | `str`           | Original network-file line (for error reporting)    |
 
 The parser's `process` wraps this dict in a `ParsedRecord` (from `_formats/_record.py`), adding `source_index` and `sub_order` from the `Record` the engine handed it. The engine then sets each record's `format` to the parser's `name` and hands the records themselves to `Network`, which reads their attributes (`record.reactants`, `record.rate`, ...).
 
 `ParsedRecord` also takes an optional `metadata` dict for **format-private data**. `Network` stores the parser name and that dict on each `Reaction` as the private fields `_format` and `_metadata`, so the parser's [post-processing hook](#post-processing-hook) can find its own reactions (`network.reactions.with_format(self.name)`) and read back what it recorded.
 
-### Concluding the reaction type
+### Concluding the reaction categories
 
-The parser — not the rate expression — decides the reaction `"type"`. Conclude
-it **structurally** so it survives custom/auxiliary rates, and inject the driving
+The parser decides the reaction's **categories**, one name per axis from the
+vocabulary in `core/reaction/categories.json`: `driver` (what supplies the
+energy), `mechanism` (what happens) and `phase` (where it happens). Take them
+from what the source **says** (a reaction-type code, a keyword, an agent), never
+guess: a category the source does not give is `None`. Inject the driving
 **agent pseudo-species** into the reactant list when the format implies one but
 the line omits it:
 
-- A **radiation-driven** reaction carries `_PHOTON` as a reactant → `"photo"`.
-- A **cosmic-ray** reaction carries `_CR` / `_CRP` / `_CRPHOT` → `"cosmic_ray"`.
-- **Three or more** *real* (non-`_`) reactants → `"3_body"`.
-- **Otherwise** `"unknown"`.
+- A **radiation-driven** reaction carries `_PHOTON` as a reactant → driver `uv`.
+- A **cosmic-ray** reaction carries `_CR` / `_CRP` → driver `cosmic_ray`;
+  `_CRPHOT` → `cosmic_ray_photon` (`agent_driver(reactants)` reads them).
+- The **collision** (`1_body`, `2_body`, `3_body`) is counted by `Network` from the
+  real reactants; report `collision="3_body"` (`categories(..., third_body=True)`)
+  only for an implied third body, such as an `ntot` factor in the rate.
 
 These special pseudo-species (leading `_`) give a reaction its identity and
-serialization but are **excluded from the kinetics**. See the existing formats'
-`_reaction_type` and agent-injection logic (e.g. `kida/reaction.py`,
-`krome/reaction.py`) for reference implementations.
+serialization but are **excluded from the kinetics** and from the collision
+count. See the existing formats' `_categories` and agent-injection logic (e.g.
+`kida/reaction.py`, `krome/reaction.py`) for reference implementations.
 
 After all parsers have run, the engine sorts every collected `ParsedRecord` by `(source_index, sub_order)`, `__normalize_rates` lower-cases every record's `rate`, and `resolve_symbolic_dependencies` substitutes any global variables (e.g. from `@var` or `VARIABLES` blocks, merged from every parser's `ParseResult.globals`) into the expressions.
 
@@ -139,7 +144,7 @@ parse file → build reactions and species → elements
 → standardise rates and collapse rate segments → thermodynamics → checks
 ```
 
-The hook sees the full `Network` API (`network.reactions`, `network.species`, `network.elements`, filters such as `with_type` and `with_format`). Rates are **still raw SymPy expressions**: they have not been standardised yet.
+The hook sees the full `Network` API (`network.reactions`, `network.species`, `network.elements`, filters such as `with_category` and `with_format`). Rates are **still raw SymPy expressions**: they have not been standardised yet.
 
 The hook **may** change things *on* existing reactions: `rate_segments[i].rate`, `rate.coefficient`, other reaction properties, and `_metadata`.
 
@@ -148,7 +153,7 @@ The hook **may not** add or remove reactions or species. Both catalogues are fro
 The usual pattern is a **placeholder**. The handler writes an undefined function call into the rate string at parse time, and the hook replaces it once the whole network is known. PRIZMO's photo rates work this way:
 
 1. `prizmo/reaction.py` turns `photo(lo, hi)` / `PHOTO, lo[, hi]` into `prizmo_photo(lo, hi)`.
-2. `PrizmoParser.post_process` numbers every reaction in `network.reactions.with_type("photo")` from 1 and replaces `prizmo_photo(lo, hi)` with `photorates(n, lo, hi)` in its segments and rate coefficient.
+2. `PrizmoParser.post_process` numbers every reaction in `network.reactions.photo_reactions()` from 1 and replaces `prizmo_photo(lo, hi)` with `photorates(n, lo, hi)` in its segments and rate coefficient.
 3. It then raises `ParserError` if any `prizmo_photo` is left in its own reactions (`with_format(self.name)`).
 
 Give the placeholder **a name unique to your format** (KROME uses `krome_photo`), so formats never rewrite each other's placeholders.
@@ -167,6 +172,7 @@ The simplest shape — a single reaction handler and no shared state — mirrors
 import re
 
 from ......errors import ParserError
+from .._categories import agent_driver, categories
 
 
 class MyFormatReaction:
@@ -203,9 +209,9 @@ class MyFormatReaction:
         # Replace any format-specific symbols with JAFF canonical names
         rate = local.group("rate").strip().replace("my_crflux", "crate")
 
-        # Conclude the reaction type structurally. Three or more real
-        # reactants => 3-body.
-        rtype = "3_body" if sum(not r.startswith("_") for r in rr) >= 3 else "unknown"
+        # The format says nothing beyond its agents: driver from the agent,
+        # mechanism unknown, gas phase.
+        cats = categories(agent_driver(rr), None)
 
         return {
             "reactants": rr,
@@ -213,7 +219,7 @@ class MyFormatReaction:
             "tmin": t_min,
             "tmax": t_max,
             "rate": rate,
-            "type": rtype,
+            "categories": cats,
             "line": line.strip(),
         }
 ```

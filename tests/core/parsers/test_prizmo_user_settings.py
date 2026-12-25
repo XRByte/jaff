@@ -1,4 +1,4 @@
-# ABOUTME: PRIZMO's runtime settings in rates: user_cr -> crate (cosmic_ray type),
+# ABOUTME: PRIZMO's runtime settings in rates: user_cr -> crate (cosmic_ray driver),
 # ABOUTME: user_Av -> av, whole words only; d2g stays a free parameter; user_crflux is KROME's
 
 import pytest
@@ -15,7 +15,7 @@ def test_user_cr_is_the_cosmic_ray_rate(name):
     fields = _parse(f"0.46e+00 * {name}")
 
     assert fields["rate"] == "0.46e+00 * crate"
-    assert fields["type"] == "cosmic_ray"
+    assert fields["categories"]["driver"] == "cosmic_ray"
 
 
 @pytest.mark.parametrize("name", ["user_Av", "user_av", "USER_AV"])

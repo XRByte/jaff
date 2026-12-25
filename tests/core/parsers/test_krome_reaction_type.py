@@ -1,4 +1,4 @@
-# ABOUTME: KROME reaction-type inference from the rate: whole-word Av / user_Av match
+# ABOUTME: KROME reaction categories from the rate: whole-word Av / user_Av match
 # ABOUTME: and the case-insensitive, word-bounded RATE_REPS aliases
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ class TestAvMarksPhoto:
         ],
     )
     def test_av_word_is_photo(self, rate):
-        assert _parse(rate)["type"] == "photo"
+        assert _parse(rate)["categories"]["driver"] == "uv"
 
     @pytest.mark.parametrize(
         "rate",
@@ -38,7 +38,7 @@ class TestAvMarksPhoto:
         ],
     )
     def test_av_inside_a_word_is_not_photo(self, rate):
-        assert _parse(rate)["type"] == "unknown"
+        assert _parse(rate)["categories"]["driver"] is None
 
 
 class TestRateAliases:
@@ -69,20 +69,20 @@ class TestPhotonToken:
         fields = self._line(f"1,H+,E,,H,{token},,,NONE,NONE,3.92d-13*invTe**0.6353d0")
 
         assert fields["products"] == ["H", "_PHOTON"]
-        assert fields["type"] == "recombination"
+        assert fields["categories"]["mechanism"] == "radiative_recombination"
 
     def test_photon_product_without_an_electron_is_a_radiative_association(self):
         fields = self._line("1,H,H+,,H2+,g,,,NONE,NONE,1d-18")
 
         assert fields["products"] == ["H2+", "_PHOTON"]
-        assert fields["type"] == "radiative_association"
+        assert fields["categories"]["mechanism"] == "radiative_association"
 
     @pytest.mark.parametrize("token", ["g", "G"])
     def test_photon_reactant_is_photo(self, token):
         fields = self._line(f"1,HE+,{token},,HE++,E,,,NONE,NONE,5d1*user_Trad")
 
         assert fields["reactants"] == ["He+", "_PHOTON"]
-        assert fields["type"] == "photo"
+        assert fields["categories"]["driver"] == "uv"
 
     def test_no_grain_from_g(self):
         fields = self._line("1,H+,E,,H,g,,,NONE,NONE,1d-12")

@@ -4,13 +4,17 @@
 
 Every reaction carries one category on each of four axes:
 
-- ``collision``: how many particles meet (``1_body``, ``2_body``, ``3_body``).
-  Photons and cosmic rays are not counted; electrons and grains are.
+- ``collision``: how many particles meet (``1_body``, ``2_body``, ``3_body``,
+  ``many_body``).
+  Agent pseudo-species (``_PHOTON``, ``_CR``, ``_GRAIN``, ...) are not counted;
+  electrons and grain species (``GRAIN-``) are.
 - ``driver``: what supplies the energy (``thermal``, ``photon`` and its kinds
-  ``uv``, ``x_ray``, ``cosmic_ray_photon``, or ``particle`` / ``cosmic_ray``).
+  ``uv``, ``x_ray``, ``cosmic_ray_photon``, or ``particle`` / ``cosmic_ray``),
+  or ``None`` when the source file does not say.
 - ``mechanism``: what happens to the species (``dissociative_recombination``,
   ``langmuir_hinshelwood``, ...), or ``None`` when the source file does not say.
-- ``phase``: where it happens (``gas``, ``gas_grain``, ``surface``, ``bulk``).
+- ``phase``: where it happens (``gas``, ``grain_catalysed``, ``gas_grain``,
+  ``surface``, ``bulk``).
 
 The categories form trees (``uv`` is a ``photon``; ``dissociative_recombination``
 is a ``recombination``), listed with their descriptions in ``categories.json``
@@ -27,6 +31,8 @@ from importlib.resources import files
 from types import MappingProxyType
 from typing import Any
 
+from ..species._names import is_special
+
 __all__ = [
     "AXES",
     "CATEGORIES",
@@ -41,8 +47,6 @@ __all__ = [
 AXES: tuple[str, ...] = ("collision", "driver", "mechanism", "phase")
 """The four category axes, in the order a reaction lists them."""
 
-# Pseudo-species that supply energy or fill a slot but are not colliding particles
-_NOT_PARTICLES = frozenset({"_PHOTON", "_CR", "_CRP", "_CRPHOT", "_DUMMY"})
 _ENTRY_KEYS = ("name", "axis", "parent", "description")
 
 
@@ -236,9 +240,10 @@ class ReactionCategories:
     Attributes
     ----------
     collision : Category
-        How many particles meet; computed from the reactants (:func:`collision`).
-    driver : Category
-        What supplies the energy.
+        How many particles meet: counted from the reactants (:func:`collision`),
+        or ``3_body`` when the parser finds an implied third body.
+    driver : Category or None
+        What supplies the energy, or ``None`` when the source does not say.
     mechanism : Category or None
         What happens to the species, or ``None`` when the source does not say.
     phase : Category
@@ -246,7 +251,7 @@ class ReactionCategories:
     """
 
     collision: Category
-    driver: Category
+    driver: Category | None
     mechanism: Category | None
     phase: Category
 
@@ -261,14 +266,15 @@ class ReactionCategories:
 
     @property
     def key(self) -> str:
-        """Normalised ``driver|mechanism|phase`` string (``-`` for no mechanism).
+        """Normalised ``collision|driver|mechanism|phase`` string (``-`` for None).
 
-        Part of the reaction's identity; ``collision`` is left out, since the
-        reactants already fix it.
+        Part of the reaction's identity: the same species with another key are
+        another reaction.
         """
-        mechanism = self.mechanism.name if self.mechanism is not None else "-"
-
-        return f"{self.driver.name}|{mechanism}|{self.phase.name}"
+        return "|".join(
+            "-" if c is None else c.name
+            for c in (self.collision, self.driver, self.mechanism, self.phase)
+        )
 
     def __contains__(self, name: object) -> bool:
         """Whether the category on any axis is *name* or lies below it."""
@@ -289,7 +295,7 @@ class ReactionCategories:
 def reaction_categories(
     *,
     collision: Category | str,
-    driver: Category | str,
+    driver: Category | str | None,
     mechanism: Category | str | None,
     phase: Category | str,
 ) -> ReactionCategories:
@@ -297,10 +303,14 @@ def reaction_categories(
 
     Parameters
     ----------
-    collision, driver, phase : Category or str
-        The category on that axis, or its name.
+    collision : Category or str
+        The collision category, or its name.
+    driver : Category, str or None
+        The driver, its name, or ``None`` when the source does not say.
     mechanism : Category, str or None
         The mechanism, its name, or ``None`` when the source does not say.
+    phase : Category or str
+        The phase, or its name.
 
     Returns
     -------
@@ -323,7 +333,7 @@ def reaction_categories(
     ...     phase="gas",
     ... )
     >>> rc.key
-    'thermal|dissociative_recombination|gas'
+    '2_body|thermal|dissociative_recombination|gas'
     >>> "recombination" in rc
     True
     """
@@ -333,7 +343,7 @@ def reaction_categories(
 
     return ReactionCategories(
         collision=resolve(collision),
-        driver=resolve(driver),
+        driver=None if driver is None else resolve(driver),
         mechanism=None if mechanism is None else resolve(mechanism),
         phase=resolve(phase),
     )
@@ -342,8 +352,10 @@ def reaction_categories(
 def collision(reactants: Sequence[str]) -> Category:
     """The collision category of a reaction from its reactant names.
 
-    Electrons and grains count as particles; photons, cosmic rays and the
-    ``_DUMMY`` placeholder do not.
+    Electrons and grain species (``GRAIN-``, ``GRAIN0``) count as particles; the
+    special species do not: pseudo-species such as ``_PHOTON``, ``_CR``,
+    ``_CRPHOT``, ``_GRAIN`` or the ``_DUMMY`` placeholder, and catalysts
+    (``@GRAIN``).
 
     Parameters
     ----------
@@ -353,12 +365,12 @@ def collision(reactants: Sequence[str]) -> Category:
     Returns
     -------
     Category
-        ``1_body``, ``2_body`` or ``3_body``.
+        ``1_body``, ``2_body``, ``3_body``, or ``many_body`` for four or more.
 
     Raises
     ------
     ValueError
-        If no reactant is a particle, or more than three are.
+        If no reactant is a particle.
 
     Examples
     --------
@@ -368,10 +380,10 @@ def collision(reactants: Sequence[str]) -> Category:
     >>> collision(["HCO+", "e-"])
     Category('2_body')
     """
-    count = sum(1 for r in reactants if r not in _NOT_PARTICLES)
+    count = sum(1 for r in reactants if not is_special(r))
     if count == 0:
         raise ValueError(f"no reactant of {list(reactants)} is a particle")
     if count > 3:
-        raise ValueError(f"{count} particles meet in {list(reactants)}: at most 3")
+        return category("many_body")
 
     return category(f"{count}_body")

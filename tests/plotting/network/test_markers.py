@@ -13,6 +13,7 @@ from jaff.plotting.network._markers import (
     draw_marker,
     type_shapes,
 )
+from jaff.plotting.network._themes import reaction_types
 
 TYPED = [
     "H2 -> H + H  []  PHOTO, 11.2",
@@ -102,16 +103,17 @@ def _legend_markers(ax):
 def test_graph_markers_follow_the_type(make_network):
     net = make_network(TYPED)
     _, ax = NetworkVisualizer(net).graph(show=False)
-    shapes = type_shapes([r.type for r in net.reactions])
+    labels = reaction_types(net.reactions)
+    shapes = type_shapes(labels)
 
-    for i, r in enumerate(net.reactions):
-        assert _markers(ax)[f"reaction:{i}"].get_label() == shapes[r.type]
+    for i, label in enumerate(labels):
+        assert _markers(ax)[f"reaction:{i}"].get_label() == shapes[label]
 
 
 def test_graph_legend_shows_each_type_shape(make_network):
     net = make_network(TYPED)
     _, ax = NetworkVisualizer(net).graph(show=False)
-    shapes = type_shapes([r.type for r in net.reactions])
+    shapes = type_shapes(reaction_types(net.reactions))
     legend = _legend_markers(ax)
 
     for t, shape in shapes.items():
@@ -122,11 +124,12 @@ def test_graph_legend_shows_each_type_shape(make_network):
 def test_species_view_keeps_the_network_shapes(make_network):
     net = make_network(TYPED)
     _, ax = NetworkVisualizer(net).species("H", show=False)
-    shapes = type_shapes([r.type for r in net.reactions])
+    labels = reaction_types(net.reactions)
+    shapes = type_shapes(labels)
 
     for gid, patch in _markers(ax).items():
         i = int(gid.split(":")[1])
-        assert patch.get_label() == shapes[net.reactions[i].type]
+        assert patch.get_label() == shapes[labels[i]]
 
 
 @pytest.mark.parametrize("shape", [*SHAPES, OTHER_SHAPE])

@@ -1,5 +1,5 @@
 # ABOUTME: Reactions: ordered catalogue of a network's reactions
-# ABOUTME: Lookup by verbatim string, serialized form, (serialized, type) or index
+# ABOUTME: Lookup by verbatim string, serialized form, (serialized, category) or index
 
 """Ordered, doubly-indexed :class:`Reactions` catalogue for JAFF networks.
 
@@ -21,6 +21,7 @@ from ...errors import ParserError
 from ...io import JaffLogger
 from ...types import Catalogue, Vector
 from ..species import Species
+from .categories import ReactionCategories, category
 from .config import ReactionsConfig
 from .rate import check_form
 from .reaction import Reaction
@@ -42,12 +43,12 @@ class Reactions(Catalogue[Reaction]):
     reaction, in catalogue order.  A network's catalogue is ``net.reactions``.
 
     Both indexes map a key to a *list* of reactions: several reactions may
-    share a verbatim string or serialized form when they differ only by
-    mechanism/``type`` (e.g. thermal vs cosmic-ray desorption).  String
+    share a verbatim string or serialized form when they differ only by their
+    categories (e.g. thermal vs cosmic-ray desorption).  String
     indexing is therefore *scalar-or-list*: it returns a single
     :class:`Reaction` when the key is unique, or a ``list[Reaction]`` when
-    several mechanisms share it (a missing key raises ``KeyError``).  Use the
-    ``(id, type)`` tuple form to always pick exactly one, or
+    several reactions share it (a missing key raises ``KeyError``).  Use the
+    ``(id, category)`` tuple form to always pick exactly one, or
     :meth:`from_serialized` / :meth:`all` for a result that is always a
     collection.
 
@@ -73,9 +74,9 @@ class Reactions(Catalogue[Reaction]):
     ['H + _PHOTON -> H+ + e-', 'H+ + e- -> H']
     >>> net.reactions["H+ + e- -> H"] is net.reactions["H+.e-__H"]
     True
-    >>> net.reactions["H+.e-__H", "unknown"].index
+    >>> net.reactions["H+.e-__H", "2_body"].index
     1
-    >>> ("H+.e-__H", "photo") in net.reactions
+    >>> ("H+.e-__H", "photon") in net.reactions
     False
     """
 
@@ -141,21 +142,21 @@ class Reactions(Catalogue[Reaction]):
     def __getitem__(self, key: slice) -> list[Reaction]: ...
 
     def __getitem__(self, key):  # ty: ignore[invalid-method-override]
-        """Look up a reaction by serialized/verbatim string, ``(id, type)``, or index.
+        """Look up a reaction by serialized/verbatim string, ``(id, category)``, or index.
 
         Several reactions may share a serialized form or verbatim string when
-        they differ only by mechanism/``type``, so string lookup is
+        they differ only by their categories, so string lookup is
         *scalar-or-list*:
 
         * ``str`` — the reactions with that serialized form (checked first) or
           verbatim string.  Returns the sole :class:`Reaction` when the key is
-          unique, or a ``list`` of reactions when several mechanisms share it.
-          Raise :exc:`KeyError` when the key is absent.  Use the ``(id, type)``
-          form to always pick one, or :meth:`all` / :meth:`from_serialized` for
-          an always-collection result.
-        * ``tuple`` — ``(id, type)``: return the reaction whose serialized form
-          or verbatim string is *id* and whose ``type`` is *type* (exactly one
-          must match).
+          unique, or a ``list`` of reactions when several reactions share it.
+          Raise :exc:`KeyError` when the key is absent.  Use the
+          ``(id, category)`` form to always pick one, or :meth:`all` /
+          :meth:`from_serialized` for an always-collection result.
+        * ``tuple`` — ``(id, category)``: return the reaction whose serialized
+          form or verbatim string is *id* and whose categories hold the category
+          named *category* or one below it (exactly one must match).
         * ``int`` / ``slice`` — positional access, delegated to the base list.
 
         Parameters
@@ -175,9 +176,9 @@ class Reactions(Catalogue[Reaction]):
             one reaction.
         """
         if isinstance(key, tuple):
-            ident, rtype = key
+            ident, name = key
             group = self._by_serialized.get(ident) or self._by_prop.get(ident, [])
-            matches = [r for r in group if r.type == rtype]
+            matches = [r for r in group if name in r.categories]
 
             if len(matches) != 1:
                 raise KeyError(f"{key!r}: {len(matches)} matches")
@@ -202,26 +203,26 @@ class Reactions(Catalogue[Reaction]):
 
     def __contains__(self, item) -> bool:
         """Test membership by ``Reaction``, name/serialized string, or
-        ``(serialized, type)`` tuple.
+        ``(serialized, category)`` tuple.
 
         Parameters
         ----------
         item : Reaction, str, or tuple[str, str]
             * ``str`` — checks verbatim names and serialized forms.
-            * ``tuple`` — ``(serialized, type)``: true if a reaction with that
-              serialized form *and* type exists.
+            * ``tuple`` — ``(serialized, category)``: true if a reaction with
+              that serialized form has that category (or one below it).
             * ``Reaction`` — true if an equal reaction (same serialized form
-              and type; see :meth:`Reaction.__eq__`) is in the catalogue.
+              and categories; see :meth:`Reaction.__eq__`) is in the catalogue.
 
         Returns
         -------
         bool
         """
         if isinstance(item, tuple):
-            ident, rtype = item
+            ident, name = item
             group = self._by_serialized.get(ident) or self._by_prop.get(ident, [])
 
-            return any(r.type == rtype for r in group)
+            return any(name in r.categories for r in group)
 
         if isinstance(item, str):
             return item in self._by_prop or item in self._by_serialized
@@ -264,7 +265,7 @@ class Reactions(Catalogue[Reaction]):
             )
 
         own = self.config.own(reaction.serialized)
-        if own is not None and own.photo is not None and reaction.type != "photo":
+        if own is not None and own.photo is not None and reaction.photo is None:
             keys = ", ".join(sorted(own.photo.model_fields_set))
             raise ParserError(
                 f"{keys} is only valid for photo reactions: {reaction.serialized}"
@@ -306,7 +307,7 @@ class Reactions(Catalogue[Reaction]):
             return
 
         policy = reaction.config.duplicate_policy
-        name = f"{reaction.verbatim} [type={reaction.type}]"
+        name = f"{reaction.verbatim} [{reaction.categories.key}]"
         if policy == "error":
             raise ParserError(
                 f"Duplicate reaction: {name} has two rate coefficients over the "
@@ -329,8 +330,8 @@ class Reactions(Catalogue[Reaction]):
             else (segment.rate, existing.rate)
         )
         JaffLogger().get_logger().warning(
-            f"Duplicate rate for [cyan]{reaction.verbatim}[/] [type={reaction.type}] "
-            f"over T={span} resolved by policy '{policy}': kept {kept}, "
+            f"Duplicate rate for [cyan]{reaction.verbatim}[/] "
+            f"[{reaction.categories.key}] over T={span} resolved by policy '{policy}': kept {kept}, "
             f"dropped {dropped}"
         )
         if policy == "preserve-last":
@@ -368,7 +369,7 @@ class Reactions(Catalogue[Reaction]):
         for reaction in self:
             reaction.apply_rate_coefficient_plugin()
 
-    def reference(self, serialized: str, type: str | None = None) -> Symbol:
+    def reference(self, serialized: str, category: str | None = None) -> Symbol:
         """A placeholder for a reaction's final rate coefficient, named by reaction.
 
         For plugins: unlike ``rc_<N>``, which names a reaction by its file-side
@@ -382,15 +383,15 @@ class Reactions(Catalogue[Reaction]):
         ----------
         serialized : str
             The reaction's serialized form, e.g. ``"H2._PHOTON__H.H"``.
-        type : str or None, optional
-            The reaction's ``type``, needed when several reactions share
-            *serialized*.
+        category : str or None, optional
+            A category name of the reaction, needed when several reactions
+            share *serialized*.
 
         Returns
         -------
         Symbol
-            The placeholder ``rc[<serialized>]`` (``rc[<serialized>|<type>]``
-            with a *type*).
+            The placeholder ``rc[<serialized>]`` (``rc[<serialized>|<category>]``
+            with a *category*).
 
         Examples
         --------
@@ -404,7 +405,7 @@ class Reactions(Catalogue[Reaction]):
         ... ].rate.coefficient
         True
         """
-        key = serialized if type is None else f"{serialized}|{type}"
+        key = serialized if category is None else f"{serialized}|{category}"
 
         return Symbol(f"rc[{key}]")
 
@@ -413,7 +414,7 @@ class Reactions(Catalogue[Reaction]):
 
         Run once every reaction is built.  A reference is ``rc_<N>``, reaction
         *N* by its file-side number (:meth:`by_source_index`), or ``rc[<s>]`` /
-        ``rc[<s>|<type>]``, the reaction serialized as *s* (:meth:`reference`).
+        ``rc[<s>|<category>]``, the reaction serialized as *s* (:meth:`reference`).
         Rate coefficients are resolved in dependency order, so a reference may
         point at a reaction whose own rate holds another; every other expression
         a reaction holds (``dE``, radiation group yields, ...; see
@@ -423,7 +424,7 @@ class Reactions(Catalogue[Reaction]):
         ------
         ParserError
             If an ``rc_`` is not followed by a number, a reference names a
-            reaction that is not in the network (or, without a type, several),
+            reaction that is not in the network (or, without a category, several),
             or the rate coefficients reference each other in a cycle (the
             message shows it as written, e.g. ``rc_0 → rc[H.H__H2] → rc_0``).
         """
@@ -488,7 +489,7 @@ class Reactions(Catalogue[Reaction]):
         ------
         ParserError
             If an ``rc_`` is not followed by a number, or a reference names a
-            reaction that is not in the network (or, without a type, several).
+            reaction that is not in the network (or, without a category, several).
         """
         refs = self._references([expr])
 
@@ -509,25 +510,25 @@ class Reactions(Catalogue[Reaction]):
         return refs
 
     def _named_target(self, name: str) -> Reaction:
-        """The reaction an ``rc[<s>]`` / ``rc[<s>|<type>]`` placeholder points at."""
-        serialized, _, rtype = name[3:-1].partition("|")
+        """The reaction an ``rc[<s>]`` / ``rc[<s>|<category>]`` placeholder points at."""
+        serialized, _, wanted = name[3:-1].partition("|")
         group = self._by_serialized.get(serialized, [])
         if not group:
             raise ParserError(
                 f"'{name}' references reaction {serialized}, which is not in the network"
             )
 
-        types = sorted(r.type for r in group)
-        matches = [r for r in group if not rtype or r.type == rtype]
+        keys = sorted(r.categories.key for r in group)
+        matches = [r for r in group if not wanted or wanted in r.categories]
         if not matches:
             raise ParserError(
-                f"'{name}' references reaction {serialized} of type '{rtype}', but "
-                f"its types are {', '.join(types)}"
+                f"'{name}' references reaction {serialized} of category '{wanted}', "
+                f"but its categories are {', '.join(keys)}"
             )
         if len(matches) > 1:
             raise ParserError(
-                f"'{name}' matches {len(matches)} reactions of types "
-                f"{', '.join(types)}; pass type= to reference() to pick one"
+                f"'{name}' matches {len(matches)} reactions with categories "
+                f"{', '.join(keys)}; pass category= to reference() to pick one"
             )
 
         return matches[0]
@@ -572,7 +573,7 @@ class Reactions(Catalogue[Reaction]):
         """Return all reactions sharing a serialized form.
 
         A serialized form (species-only) can be shared by several reactions
-        that differ by mechanism/``type`` (e.g. thermal vs cosmic-ray
+        that differ by their categories (e.g. thermal vs cosmic-ray
         desorption).  All matching reactions are returned as a list, whatever
         the count.  For scalar-or-list ergonomics use ``reactions[serialized]``;
         for a non-raising ``Vector`` use :meth:`all`.
@@ -614,16 +615,19 @@ class Reactions(Catalogue[Reaction]):
         """
         return Vector(self._by_serialized.get(serialized, []))
 
-    def from_verbatim(self, verbatim: str, type: str | None = None) -> Reaction | None:
+    def from_verbatim(
+        self, verbatim: str, category: str | None = None
+    ) -> Reaction | None:
         """Look up a reaction by its verbatim string.
 
         Parameters
         ----------
         verbatim : str
             Human-readable string (e.g. ``"H + H2O+ -> H2 + OH+"``).
-        type : str or None, optional
-            If supplied, return ``None`` when the reaction type does not match.
-            Also disambiguates when several reactions share a verbatim string.
+        category : str or None, optional
+            If supplied, only a reaction with that category (or one below it)
+            matches; this also picks one of several reactions sharing a verbatim
+            string.
 
         Returns
         -------
@@ -631,7 +635,7 @@ class Reactions(Catalogue[Reaction]):
             The first matching reaction, or ``None`` if not found.
         """
         for rea in self._by_prop.get(verbatim, []):
-            if type is None or rea.type == type:
+            if category is None or category in rea.categories:
                 return rea
 
         return None
@@ -647,21 +651,21 @@ class Reactions(Catalogue[Reaction]):
         return self._list
 
     @overload
-    def get(self, reaction: str, type: str) -> Reaction | None: ...
+    def get(self, reaction: str, category: str) -> Reaction | None: ...
 
     @overload
     def get(
-        self, reaction: str, type: None = None
+        self, reaction: str, category: None = None
     ) -> Reaction | list[Reaction] | None: ...
 
     def get(
-        self, reaction: str, type: str | None = None
+        self, reaction: str, category: str | None = None
     ) -> Reaction | list[Reaction] | None:
-        """Look up a reaction by name or serialized form, with optional type filter.
+        """Look up a reaction by name or serialized form, with an optional category.
 
-        When *type* is supplied and *reaction* is a serialized form shared by
-        several mechanisms, the exact ``(serialized, type)`` match is returned.
-        Never raises: a missing lookup, or one with a *type* that does not
+        When *category* is supplied and *reaction* is a serialized form shared by
+        several reactions, the one ``(serialized, category)`` match is returned.
+        Never raises: a missing lookup, or one with a *category* that does not
         match exactly one reaction, yields ``None``.
 
         Parameters
@@ -669,45 +673,52 @@ class Reactions(Catalogue[Reaction]):
         reaction : str
             Verbatim string (e.g. ``"H + H2O+ -> H2 + OH+"``) or serialized
             form (e.g. ``"H.H2O+__H2.OH+"``).
-        type : str or None, optional
-            If given, return ``None`` when the reaction type does not match.
+        category : str or None, optional
+            If given, return ``None`` unless exactly one reaction has that
+            category (or one below it).
 
         Returns
         -------
         Reaction, list of Reaction, or None
             The matching reaction, the list of matching reactions (without
-            *type*, for a key shared by several mechanisms), or ``None`` if not
+            *category*, for a key shared by several reactions), or ``None`` if not
             found.
 
         Notes
         -----
-        Without *type*, a key shared by several mechanisms returns the
+        Without *category*, a key shared by several reactions returns the
         ``list`` of them, as ``reactions[key]`` does.
         """
         try:
-            return self[reaction] if type is None else self[reaction, type]
+            return self[reaction] if category is None else self[reaction, category]
         except KeyError:
             return None
 
-    def with_type(self, type: str) -> Vector[Reaction]:
-        """Return all reactions matching the given reaction type.
+    def with_category(self, name: str) -> Vector[Reaction]:
+        """Return all reactions with a category, or a category below it.
 
         Parameters
         ----------
-        type : str
-            A reaction type string, e.g. ``"photo"``, ``"cosmic_ray"``,
-            ``"3_body"``, ``"unknown"``, or a grain surface-mechanism type
-            (see :class:`~jaff.core.reaction.Reaction`).
+        name : str
+            A category name, e.g. ``"photon"`` (finds ``uv``, ``x_ray`` and
+            ``cosmic_ray_photon`` reactions), ``"recombination"`` or ``"2_body"``;
+            see :mod:`jaff.core.reaction.categories`.
 
         Returns
         -------
         Vector[Reaction]
             In catalogue order.  Cached: the same object is returned until a
             reaction is added, so treat it as read-only.
+
+        Raises
+        ------
+        KeyError
+            If *name* is not a category.
         """
-        key = ("type", type)
+        category(name)
+        key = ("category", name)
         if key not in self.__filter_cache:
-            self.__filter_cache[key] = Vector([r for r in self if r.type == type])
+            self.__filter_cache[key] = Vector([r for r in self if name in r.categories])
 
         return self.__filter_cache[key]
 
@@ -746,16 +757,15 @@ class Reactions(Catalogue[Reaction]):
         """
         return Vector([r.verbatim for r in self])
 
-    def types(self) -> Vector[str]:
-        """Return a ``Vector`` of reaction type strings.
+    def categories(self) -> Vector[ReactionCategories]:
+        """Return a ``Vector`` of the reactions' categories.
 
         Returns
         -------
-        Vector[str]
-            The type label (e.g. ``"photo"``, ``"cosmic_ray"``) of each
-            reaction, in catalogue order.
+        Vector[ReactionCategories]
+            Each reaction's :attr:`Reaction.categories`, in catalogue order.
         """
-        return Vector([r.type for r in self])
+        return Vector([r.categories for r in self])
 
     def reactants(self) -> Vector[Species]:
         """Return a ``Vector`` of reactant ``Species`` catalogues.
@@ -886,15 +896,25 @@ class Reactions(Catalogue[Reaction]):
 
         return self.__filter_cache[key]
 
-    def photo_reactions(self) -> Vector[Reaction]:
-        """Return all photo-reactions (``type == "photo"``).
+    def catalysed(self) -> Vector[Reaction]:
+        """Return all catalysed reactions (a ``@`` catalyst such as ``@GRAIN``).
 
         Returns
         -------
         Vector[Reaction]
-            In catalogue order.  Unlike :meth:`with_type`, not cached.
+            In catalogue order.  Unlike :meth:`with_category`, not cached.
         """
-        return Vector([r for r in self if r.type == "photo"])
+        return Vector([r for r in self if r.catalysis.is_catalysed])
+
+    def photo_reactions(self) -> Vector[Reaction]:
+        """Return all photo-reactions (``uv`` driver, with a ``photo`` component).
+
+        Returns
+        -------
+        Vector[Reaction]
+            In catalogue order.  Unlike :meth:`with_category`, not cached.
+        """
+        return Vector([r for r in self if r.photo is not None])
 
     def photo_reaction_truths(self) -> Vector[int]:
         """Return a binary ``Vector`` marking photo-reactions with ``1``.
@@ -907,7 +927,7 @@ class Reactions(Catalogue[Reaction]):
             ``1`` for a photo-reaction, ``0`` otherwise; one entry per
             reaction, in catalogue order.
         """
-        return Vector([int(reaction.type == "photo") for reaction in self])
+        return Vector([int(reaction.photo is not None) for reaction in self])
 
     def photo_reaction_indices(self) -> Vector[int]:
         """Return the integer indices of photo-reactions within this catalogue.
@@ -921,7 +941,7 @@ class Reactions(Catalogue[Reaction]):
             Zero-based catalogue position (``Reaction.catalogue_index``) of
             each photo-reaction, in ascending order.
         """
-        return Vector([i for i, reaction in enumerate(self) if reaction.type == "photo"])
+        return Vector([i for i, r in enumerate(self) if r.photo is not None])
 
     def plot_rates(self, **kwargs: Any) -> tuple[plt.Figure, Any] | None:
         """Plot the rate coefficients of every reaction in the catalogue.

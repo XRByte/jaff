@@ -37,7 +37,7 @@ def _evaluate(rate: str, *, crate: float, tgas: float = 300.0, av: float = 0.0) 
 def test_cp_direct_ionization_reference() -> None:
     """CP (row 821): k = alpha * zeta/zeta0, i.e. equals alpha at zeta = zeta0."""
     seg = _segment("821")
-    assert seg["type"] == "cosmic_ray"
+    assert seg["categories"]["driver"] == "cosmic_ray"
     # alpha = 2.30e-17
     assert _evaluate(seg["rate"], crate=ZETA0) == pytest.approx(
         2.30e-17, rel=1e-12, abs=0
@@ -53,7 +53,7 @@ def test_cp_vanishes_at_zero_crate() -> None:
 def test_cr_induced_photo_reference() -> None:
     """CR (row 833): k = alpha*gamma/(1-omega) * zeta/zeta0 = 6.5e-15 at zeta0."""
     seg = _segment("833")
-    assert seg["type"] == "cosmic_ray"
+    assert seg["categories"]["driver"] == "cosmic_ray_photon"
     expected = 1.30e-17 * 250.0 / (1.0 - OMEGA)  # zeta/zeta0 = 1
     assert expected == pytest.approx(6.5e-15, rel=1e-6)
     assert _evaluate(seg["rate"], crate=ZETA0) == pytest.approx(6.5e-15, rel=1e-12, abs=0)

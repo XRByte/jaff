@@ -104,7 +104,7 @@ class KromeParser(Parser):
           else 0, as KROME computes it.
         - Photo reactions are numbered: ``krome_photo(lo, hi)`` →
           ``photorates(n, lo, hi)``.  ``n`` is the reaction's 1-based position in
-          ``network.reactions.with_type("photo")``, so every format numbers photo
+          ``network.reactions.photo_reactions()``, so every format numbers photo
           reactions the same way.  A photo reaction without the placeholder (e.g.
           one whose rate comes from a ``.jfunc`` ``chemRateCoeff``) leaves its
           number unused.
@@ -117,7 +117,7 @@ class KromeParser(Parser):
         for rea in network.reactions.with_format(self.name):
             rea.rate_segments.map_rates(self._resolve_conditions)
 
-        for n, rea in enumerate(network.reactions.with_type("photo"), start=1):
+        for n, rea in enumerate(network.reactions.photo_reactions(), start=1):
             rea.rate_segments.map_rates(lambda rate, n=n: self._number_photo(rate, n))
 
         for rea in network.reactions.with_format(self.name):

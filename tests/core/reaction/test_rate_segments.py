@@ -8,7 +8,12 @@ import pytest
 from sympy import Integer, Rational, symbols
 
 from jaff import Network
+from jaff.core.reaction.categories import reaction_categories
 from jaff.core.reaction.types import RateSegment, RateSegments, ReactionSource
+
+CATEGORIES = reaction_categories(
+    collision="2_body", driver=None, mechanism=None, phase="gas"
+)
 
 TGAS = symbols("tgas")
 
@@ -16,7 +21,9 @@ TGAS = symbols("tgas")
 def _owner(mode):
     """A stand-in reaction whose ``t_cutoff`` setting is *mode*."""
     return SimpleNamespace(
-        config=SimpleNamespace(t_cutoff=mode), verbatim="H + H -> H2", type="unknown"
+        config=SimpleNamespace(t_cutoff=mode),
+        verbatim="H + H -> H2",
+        categories=CATEGORIES,
     )
 
 
@@ -288,7 +295,7 @@ def _error(bounds, mode="clip"):
     ],
 )
 def test_range_error_names_reaction(bounds):
-    assert "H + H -> H2 [type=unknown]" in _error(bounds)
+    assert "H + H -> H2 [2_body|-|-|gas]" in _error(bounds)
 
 
 @pytest.mark.parametrize(

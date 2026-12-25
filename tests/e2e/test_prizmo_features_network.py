@@ -1,5 +1,5 @@
 # ABOUTME: End-to-end load of tests/fixtures/prizmo/features.dat, a PRIZMO network using
-# ABOUTME: every PRIZMO feature JAFF reads: species, types, symbols, warnings, rates
+# ABOUTME: every PRIZMO feature JAFF reads: species, categories, symbols, warnings, rates
 
 import collections
 import math
@@ -30,15 +30,15 @@ def test_species_end_with_the_dummy_species():
     ]  # fmt: skip
 
 
-def test_reaction_types():
-    types = collections.Counter(r.type for r in _load().reactions)
+def test_reaction_categories():
+    keys = collections.Counter(r.categories.key for r in _load().reactions)
 
-    assert types == {
-        "unknown": 6,
-        "photo": 3,
-        "cosmic_ray": 1,
-        "freeze": 1,
-        "desorption_thermal": 1,
+    assert keys == {
+        "2_body|-|-|gas": 6,
+        "1_body|uv|-|gas": 3,
+        "1_body|cosmic_ray|-|gas": 1,
+        "1_body|thermal|freeze_out|gas_grain": 1,
+        "1_body|thermal|desorption|gas_grain": 1,
     }
 
 

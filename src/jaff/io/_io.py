@@ -205,7 +205,10 @@ def to_jaff_file(filename: str | Path, net: "Network"):
                 "custom_rad_rate": r.photo is not None and r.photo.custom_rad_rate,
                 "original_string": r.source.line,
                 "index": r.index,
-                "type": r.type,
+                "categories": {
+                    axis: getattr(getattr(r.categories, axis), "name", None)
+                    for axis in ("collision", "driver", "mechanism", "phase")
+                },
                 "format": r.source.format,
                 "pi_database": _photo_setting(r, "pi_database"),
                 "xsecs": _encode_custom_xsec_props(r, encode_maybe_sympy),
@@ -643,10 +646,7 @@ def write_data_table(
     reactants = []
     products = []
     for i in react_list:
-        if reactions[i].type == "unknown":
-            rtype.append("2_body")
-        else:
-            rtype.append(reactions[i].type)
+        rtype.append(reactions[i].categories.key)
         reactants_ = {}
         for r in reactions[i].reactants:
             if r.name in reactants_.keys():
@@ -668,7 +668,7 @@ def write_data_table(
             fp.write("# JAFF auto-generated rate coefficient table\n")
             fp.write(f"# Network name: {label}\n")
             fp.write("# Reactions included\n")
-            fp.write("#   (reactants) (products) (reaction type)\n")
+            fp.write("#   (reactants) (products) (reaction categories)\n")
             for rt, r, p in zip(rtype, reactants, products):
                 fp.write(f"#   {r} {p} {rt}\n")
 

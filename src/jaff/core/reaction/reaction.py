@@ -18,7 +18,7 @@ where species names are sorted alphabetically and joined with ``"."``, and
 the two sides are separated by ``"__"``.  For example
 ``H + H2O+ -> H2O + H+`` serializes as ``"H.H2O+__H+.H2O"``.  This canonical
 form is used for hashing and duplicate detection.  Equality compares the
-``(serialized, type)`` pair, so the same reaction under two mechanisms is two
+serialized form and the categories, so the same species under two mechanisms are two
 distinct reactions; the hash uses ``serialized`` alone.
 
 The ``"."`` species joiner (rather than ``"_"``) is required because special
@@ -26,28 +26,15 @@ pseudo-species names start with an underscore (e.g. ``_PHOTON``, ``_GRAIN``)
 and underscore-suffixed grain/ice species exist (``X_DUST``); a ``"_"`` joiner
 would collide with those and make the form ambiguous.
 
-Reaction types
---------------
-The reaction type is concluded by the network-format parser and passed to the
-``Reaction`` constructor; the ``type`` attribute holds that stored value (it no
-longer inspects the rate expression).  The generic gas-phase types are:
-
-- ``"photo"``       — radiation-driven (photodissociation/ionisation)
-- ``"cosmic_ray"``  — cosmic-ray driven
-- ``"3_body"``      — three-body reaction
-- ``"unknown"``     — unclassified
-
-KIDA networks map their ``itype`` column to ``"cosmic_ray"``, ``"photo"``,
-``"two_body"``, ``"radiative_association"``, ``"associative_detachment"``,
-``"recombination"``, ``"grain"`` and ``"special"``.
-
-Grain/ice networks (e.g. UCLCHEM) additionally classify by surface mechanism:
-``"freeze"``, ``"desorption_thermal"``, ``"desorption_cr"``,
-``"desorption_uvcr"``, ``"desorption_h2"``, ``"eley_rideal"``,
-``"eley_rideal_desorption"``, ``"langmuir_hinshelwood"``,
-``"langmuir_hinshelwood_desorption"``, ``"h2_formation"``, ``"bulk_swap"``,
-``"surface_swap"``.  The set is open-ended: any string a parser supplies is
-stored verbatim.  See the UCLCHEM parser README for that format's mapping.
+Reaction categories
+-------------------
+Each reaction carries one category per axis in :attr:`Reaction.categories`
+(:class:`~jaff.core.reaction.categories.ReactionCategories`): ``collision`` (``1_body``
+/ ``2_body`` / ``3_body`` / ``many_body``), ``driver`` (``thermal``, ``uv``, ``x_ray``,
+``cosmic_ray_photon``, ``cosmic_ray``), ``mechanism`` and ``phase``.  The network parser
+names driver, mechanism and phase from the source file (``None`` where it does not say);
+the collision category is counted from the reactants.  The vocabulary and its trees live
+in :mod:`jaff.core.reaction.categories`.
 """
 
 from __future__ import annotations
@@ -67,10 +54,12 @@ from ...errors import ParserError
 from ...io import JaffLogger
 from ..elements import Elements
 from ..species import Specie, Species
+from .categories import ReactionCategories, collision, reaction_categories
 from .config import PhotoConfig, ReactionConfig
 from .photo_reaction import PhotoReaction
 from .rate import Rate
 from .reaction_energy import ReactionEnergy
+from .reaction_catalysis import ReactionCatalysis
 from .reaction_radiation import ReactionRadiation
 from .types import RateSegment, RateSegments, ReactionSource
 
@@ -146,18 +135,9 @@ class Reaction:
         catalogue, assigned by :meth:`Reactions.add`.  Safe to use as an array
         subscript in generated code (what the ``reaction_idx`` template
         property emits).  ``-1`` until catalogued.
-    type : str
-        Reaction type concluded by the parser and stored verbatim.  Generic
-        gas-phase values are ``"photo"``, ``"cosmic_ray"``, ``"3_body"``,
-        ``"unknown"``; KIDA networks add ``"two_body"``,
-        ``"radiative_association"``, ``"associative_detachment"``,
-        ``"recombination"``, ``"grain"`` and ``"special"``; grain/ice networks
-        (e.g. UCLCHEM) add surface-mechanism
-        types: ``"freeze"``, ``"desorption_thermal"``, ``"desorption_cr"``,
-        ``"desorption_uvcr"``, ``"desorption_h2"``, ``"eley_rideal"``,
-        ``"eley_rideal_desorption"``, ``"langmuir_hinshelwood"``,
-        ``"langmuir_hinshelwood_desorption"``, ``"h2_formation"``,
-        ``"bulk_swap"``, ``"surface_swap"``.  The set is open-ended.
+    categories : ReactionCategories
+        The reaction's category on each axis (collision, driver, mechanism,
+        phase); see :mod:`jaff.core.reaction.categories`.
     serialized : str
         Canonical name-level (isomer-sensitive) form
         ``"<sorted_reactants>__<sorted_products>"``; see :meth:`serialize`.
@@ -178,6 +158,10 @@ class Reaction:
         and its per-group integrals (``rad.group_yields``, set when a
         radiation field is configured).  Any reaction type can emit, not only
         photo reactions.  See :class:`ReactionRadiation`.
+    catalysis : ReactionCatalysis
+        The reaction's catalysis component: whether a catalyst (``@GRAIN``)
+        takes part (``catalysis.is_catalysed``) and which
+        (``catalysis.catalyst``).  See :class:`ReactionCatalysis`.
     energy : ReactionEnergy
         The reaction's energy component: the energy one event adds to the gas
         (``energy.per_event``, erg: the ``.jfunc`` ``deltaE<N>``, else the
@@ -196,7 +180,8 @@ class Reaction:
     and is not coupled to the bands, unless ``override_custom_rate`` is set.
 
     Two reactions compare equal when both their :attr:`serialized` form and
-    :attr:`type` match; ordering and hashing use :attr:`serialized` alone.
+    :attr:`categories` match; ordering and hashing use :attr:`serialized` alone.
+    Only a reaction driven by ``uv`` photons gets a :attr:`photo` component.
 
     Examples
     --------
@@ -205,12 +190,12 @@ class Reaction:
     >>> rxn = net.reactions["H+.e-__H"]
     >>> rxn.verbatim
     'H+ + e- -> H'
-    >>> rxn.type, rxn.index, rxn.catalogue_index
-    ('unknown', 1, 1)
+    >>> rxn.categories.key, rxn.index, rxn.catalogue_index
+    ('2_body|-|-|gas', 1, 1)
     >>> rxn.rate.coefficient
     2.63e-13/(tgas/10000.0)**0.7
-    >>> net.reactions[0].type
-    'photo'
+    >>> net.reactions[0].categories.driver
+    Category('uv')
     """
 
     def __init__(
@@ -223,7 +208,7 @@ class Reaction:
         tmax: float | None,
         source: ReactionSource,
         dE: Expr | None = None,
-        type: str = "unknown",
+        categories: ReactionCategories | None = None,
         metadata: dict | None = None,
     ):
         """Construct a ``Reaction`` from its species and rate.
@@ -250,11 +235,10 @@ class Reaction:
             Energy change per event (erg).  A ``.jfunc`` ``deltaE<N>``
             function takes precedence; ``None`` (default) without one means
             zero.
-        type : str, optional
-            Reaction type as concluded by the network-format parser (e.g.
-            ``"photo"``, ``"cosmic_ray"``, ``"3_body"``, ``"unknown"``, or a
-            grain surface-mechanism type).  Stored verbatim on the ``type``
-            attribute; defaults to ``"unknown"``.
+        categories : ReactionCategories or None, optional
+            The reaction's categories, as the network builds them from the
+            parser's names.  ``None`` (default) counts the collision from the
+            reactants and leaves driver and mechanism unset, phase ``gas``.
         metadata : dict or None, optional
             Parser-private data attached at parse time; ``None`` (default)
             starts empty.
@@ -287,18 +271,29 @@ class Reaction:
             model_dE if model_dE is not None else (dE if dE is not None else Float(0.0)),
         )
         self.rad: ReactionRadiation = ReactionRadiation(self)
+        self.catalysis: ReactionCatalysis = ReactionCatalysis(self)
         # verbatim is the "R1 + R2 -> P1 + P2" form built from the species
         # names; source.line keeps the raw source line
         self.verbatim: str = self.get_verbatim()
         self.catalogue_index: int = -1
 
         self.serialized_exploded: str = self.serialize_exploded()
-        # The reaction type is concluded by the parser and supplied here, not
+        # The categories are concluded by the parser and supplied here, not
         # inferred from the rate expression.
-        self.type: str = type
+        self.categories: ReactionCategories = (
+            categories
+            if categories is not None
+            else reaction_categories(
+                collision=collision([r.name for r in self.reactants]),
+                driver=None,
+                mechanism=None,
+                phase="gas",
+            )
+        )
 
+        uv = self.categories.driver is not None and self.categories.driver.name == "uv"
         self.photo: PhotoReaction | None = (
-            PhotoReaction(self, self.__photo_config()) if type == "photo" else None
+            PhotoReaction(self, self.__photo_config()) if uv else None
         )
         if self.photo is not None:
             self.photo.compute()
@@ -327,10 +322,10 @@ class Reaction:
         return self.verbatim
 
     def __eq__(self, other):
-        """Check equality by comparing serialized (name-level) forms and types.
+        """Check equality by comparing serialized (name-level) forms and categories.
 
-        Two reactions are equal when both :attr:`serialized` and :attr:`type`
-        match.
+        Two reactions are equal when both :attr:`serialized` and
+        :attr:`categories` match.
 
         Parameters
         ----------
@@ -351,13 +346,13 @@ class Reaction:
                 f"'==' not supported between instances of 'Reaction' and '{other}'"
             )
 
-        return self.serialized == other.serialized and self.type == other.type
+        return self.serialized == other.serialized and self.categories == other.categories
 
     def __hash__(self):
         """Return hash based on the serialized (name-level) form.
 
-        The type is not hashed, so reactions that differ only in type share a
-        hash (but compare unequal).
+        The categories are not hashed, so reactions that differ only in their
+        categories share a hash (but compare unequal).
 
         Returns
         -------

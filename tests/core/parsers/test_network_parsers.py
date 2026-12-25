@@ -193,7 +193,7 @@ class TestNetworkParsers:
 
         # Verify the photo reactions are correctly identified
         for reaction in photo_reactions:
-            assert reaction.type == "photo"
+            assert "uv" in reaction.categories
 
     def test_temperature_limits_application(self, fixtures_dir):
         """Test that temperature limits (tmin/tmax) are correctly applied."""

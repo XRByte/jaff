@@ -64,11 +64,14 @@ from .network import (
 )
 from .prescription import Prescription, Prescriptions
 from .reaction import (
+    Category,
     PhotoReaction,
     Rate,
     ReactionEnergy,
     ReactionRadiation,
     Reaction,
+    ReactionCatalysis,
+    ReactionCategories,
     Reactions,
 )
 from .species import Specie, Species
@@ -95,7 +98,10 @@ __all__ = [
     "OdeSystem",
     "StateVariable",
     "PhotoReaction",
+    "ReactionCategories",
+    "Category",
     "ReactionRadiation",
+    "ReactionCatalysis",
     "ReactionEnergy",
     "Rate",
     "Analysis",

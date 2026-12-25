@@ -15,7 +15,7 @@ def _net(make_network, **kwargs):
 
 
 def _photo(net):
-    return next(r for r in net.reactions if r.type == "photo")
+    return next(r for r in net.reactions if r.photo is not None)
 
 
 class TestReactionConfig:
@@ -45,7 +45,7 @@ class TestReactionConfig:
             },
         )
         rxn = _photo(net)
-        other = next(r for r in net.reactions if r.type != "photo")
+        other = next(r for r in net.reactions if r.photo is None)
 
         assert rxn.config.t_cutoff == "clip"
         assert rxn.config.photo.pi_database == "verner"

@@ -1,12 +1,15 @@
 # ABOUTME: KIDA fixed-width column reaction handler
-# ABOUTME: Maps the KIDA itype column to a JAFF reaction type and agent species
+# ABOUTME: Maps the KIDA itype column to reaction categories and agent species
 
 """KIDA format: fixed-width column reaction handler."""
+
+from __future__ import annotations
 
 import re
 from pathlib import Path
 
 from ......errors import ParserError
+from .._categories import categories, is_recombination
 
 KIDA_OPEN_TMAX = 9999.0
 
@@ -42,18 +45,23 @@ class KidaReaction:
         "PHOTON": "_PHOTON",
     }
 
-    #: KIDA ``itype`` -> JAFF reaction type (see the network-file header).
-    ITYPE_TYPE = {
-        1: "cosmic_ray",
-        2: "cosmic_ray",
-        3: "photo",
-        4: "two_body",
-        5: "two_body",
-        6: "radiative_association",
-        7: "associative_detachment",
-        8: "recombination",
-        9: "grain",
-        10: "special",
+    #: KIDA ``itype`` -> ``(driver, mechanism, phase)`` category names.  Types 0-8
+    #: are KIDA's own grouping (5 is "charge exchange" though it also holds ion-ion
+    #: reactions; 8 is electronic recombination and attachment).  9 is
+    #: grain-assisted (GOW: H2 formation, recombination; see :meth:`_categories`).
+    #: 10 says nothing: GOW uses it for "other special reactions", kida.uva.2024
+    #: for ``XH + XH -> H2``.  11 is kida.uva.2024's ``H -> XH``.
+    ITYPE_CATEGORIES: dict[int, tuple[str | None, str | None, str]] = {
+        0: ("thermal", "grain_charging", "grain_catalysed"),
+        1: ("cosmic_ray", None, "gas"),
+        2: ("cosmic_ray_photon", None, "gas"),
+        3: ("uv", None, "gas"),
+        4: ("thermal", None, "gas"),
+        5: ("thermal", "charge_exchange", "gas"),
+        6: ("thermal", "radiative_association", "gas"),
+        7: ("thermal", "associative_detachment", "gas"),
+        8: ("thermal", "electron_capture", "gas"),
+        11: ("thermal", "freeze_out", "gas_grain"),
     }
 
     #: KIDA ``itype`` -> agent/catalyst pseudo-species injected as a reactant.
@@ -98,8 +106,6 @@ class KidaReaction:
         rr = [self.SPECIAL_MAP.get(r, r) for r in rr]
         pp = [self.SPECIAL_MAP.get(p, p) for p in pp]
 
-        rtype = self._reaction_type(itype, rr)
-
         agent = self.ITYPE_AGENT.get(itype)
         if agent is not None and not (set(rr) & {agent, "_CR", "_CRP", "_CRPHOT"}):
             rr.append(agent)
@@ -110,7 +116,7 @@ class KidaReaction:
             "tmin": t_min,
             "tmax": tmax,
             "rate": rate,
-            "type": rtype,
+            "categories": self._categories(itype, rr, pp),
             "line": line.strip(),
         }
 
@@ -156,39 +162,41 @@ class KidaReaction:
         return formulas.get(formula, "0.0")
 
     @staticmethod
-    def _reaction_type(itype: int, rr: list[str]) -> str:
-        """Conclude the reaction type from the KIDA ``itype`` column.
+    def _categories(itype: int, rr: list[str], pp: list[str]) -> dict[str, str | None]:
+        """The reaction categories a KIDA ``itype`` stands for.
 
-        The KIDA ``itype`` integer is the authoritative physical classification
-        (defined in the network-file header):
-
-        ===== =======================================================
-        itype meaning
-        ===== =======================================================
-        1     direct cosmic-ray ionization/dissociation
-        2     cosmic-ray-induced (secondary UV) ionization/dissociation
-        3     FUV photo-dissociation/ionization
-        4     neutral-neutral / ion-neutral
-        5     exchange
-        6     radiative association
-        7     associative detachment
-        8     recombination
-        9     grain-assisted (H2 formation, recombination)
-        10    other special
-        ===== =======================================================
-
-        A reaction with three or more real (non-pseudo) reactants is labelled
-        ``"3_body"`` regardless of ``itype``, reflecting the flux arity.
+        See :data:`ITYPE_CATEGORIES`.  ``itype`` 9 (grain-assisted) is
+        ``thermal`` and ``grain_catalysed``, with mechanism ``recombination``
+        for a cation + ``e-``, ``h2_formation`` for ``H + H -> H2``, else
+        ``None``.  Any other ``itype`` (10, or an unknown code) says nothing:
+        driver and mechanism ``None``, phase ``gas``.  The collision category is
+        counted later from the reactants.
 
         Parameters
         ----------
         itype : int
-            KIDA reaction-type index (1-10).
-        rr : list[str]
-            Reactant names, after ``SPECIAL_MAP`` normalization but before agent
-            pseudo-species injection.
-        """
-        if sum(1 for r in rr if not r.startswith("_")) >= 3:
-            return "3_body"
+            KIDA reaction-type index.
+        rr, pp : list[str]
+            Reactant and product names (pseudo-species are ignored).
 
-        return KidaReaction.ITYPE_TYPE.get(itype, "unknown")
+        Returns
+        -------
+        dict[str, str or None]
+            The record's ``categories`` field.
+        """
+        if itype == 9:
+            if is_recombination(rr):
+                mechanism = "recombination"
+            elif sorted(r for r in rr if not r.startswith("_")) == ["H", "H"] and pp == [
+                "H2"
+            ]:
+                mechanism = "h2_formation"
+            else:
+                mechanism = None
+            return categories("thermal", mechanism, "grain_catalysed")
+
+        driver, mechanism, phase = KidaReaction.ITYPE_CATEGORIES.get(
+            itype, (None, None, "gas")
+        )
+
+        return categories(driver, mechanism, phase)

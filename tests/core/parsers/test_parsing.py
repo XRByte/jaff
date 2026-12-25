@@ -78,11 +78,11 @@ class TestFormatSpecifics:
             for r in net.reactions
         ), "expected H2 + CR reaction"
 
-    def test_prizmo_photo_reaction_typed(self, load_sample):
+    def test_prizmo_photo_reaction_categorised(self, load_sample):
         net = load_sample("prizmo")
         photo = [r for r in net.reactions if "photorates" in str(r.rate.coefficient)]
         assert photo, "expected a photochemistry reaction"
-        assert all(r.type == "photo" for r in photo)
+        assert all("uv" in r.categories for r in photo)
 
     def test_krome_variable_substitution(self, load_sample):
         # inv_tgas @var is expanded in C+ + H2 -> CH+ + H.

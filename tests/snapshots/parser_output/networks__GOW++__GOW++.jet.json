@@ -12,7 +12,11 @@
     null,
     null,
     "0.0",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     1,
@@ -27,7 +31,11 @@
     null,
     null,
     "0.0",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     2,
@@ -42,7 +50,11 @@
     null,
     null,
     "1.1 * crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     3,
@@ -57,7 +69,11 @@
     null,
     null,
     "3.85 * crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     4,
@@ -72,7 +88,11 @@
     null,
     null,
     "0.0",
-    "special"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     5,
@@ -87,7 +107,11 @@
     null,
     null,
     "520.0 * crate * 2.0 * n_h2 / n_h_nuc",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray_photon",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     6,
@@ -102,7 +126,11 @@
     null,
     null,
     "92.0 * crate * 2.0 * n_h2 / n_h_nuc",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray_photon",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     7,
@@ -117,7 +145,11 @@
     null,
     null,
     "8400.0 * crate * 2.0 * n_h2 / n_h_nuc",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray_photon",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     8,
@@ -132,7 +164,11 @@
     null,
     null,
     "3.5e-10 * chi * exp(-(3.76) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     9,
@@ -147,7 +183,11 @@
     null,
     null,
     "9.1e-10 * chi * exp(-(2.12) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     10,
@@ -162,7 +202,11 @@
     null,
     null,
     "2.4e-10 * chi * exp(-(3.88) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     11,
@@ -177,7 +221,11 @@
     null,
     null,
     "3.8e-10 * chi * exp(-(2.66) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     12,
@@ -192,7 +240,11 @@
     null,
     null,
     "4.5e-09 * chi * exp(-(2.61) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     13,
@@ -207,7 +259,11 @@
     null,
     null,
     "5.7e-11 * chi * exp(-(4.18) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     14,
@@ -222,7 +278,11 @@
     null,
     null,
     "0.0",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "h2_formation",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     15,
@@ -237,7 +297,11 @@
     null,
     null,
     "0.0",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     16,
@@ -252,7 +316,11 @@
     null,
     null,
     "0.0",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     17,
@@ -267,7 +335,11 @@
     null,
     null,
     "0.0",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     18,
@@ -282,7 +354,11 @@
     null,
     null,
     "0.0",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     19,
@@ -298,7 +374,11 @@
     null,
     null,
     "0.0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     20,
@@ -314,7 +394,11 @@
     null,
     null,
     "0.0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     21,
@@ -331,7 +415,11 @@
     null,
     null,
     "0.0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     22,
@@ -347,7 +435,11 @@
     null,
     null,
     "0.0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     23,
@@ -364,7 +456,11 @@
     null,
     null,
     "0.0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     24,
@@ -379,7 +475,11 @@
     null,
     null,
     "1.7e-09",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     25,
@@ -395,7 +495,11 @@
     null,
     null,
     "1.26e-13 * exp(-(22.5) / tgas)",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     26,
@@ -411,7 +515,11 @@
     null,
     null,
     "1.6e-09",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     27,
@@ -427,7 +535,11 @@
     null,
     null,
     "0.0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     28,
@@ -444,7 +556,11 @@
     null,
     null,
     "0.0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     29,
@@ -458,7 +574,11 @@
     10.0,
     800.0,
     "9.15e-10 * (0.62 + 0.4767 * (5.5) * sqrt(300 / tgas))",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     30,
@@ -473,7 +593,11 @@
     10.0,
     300.0,
     "7e-11",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     31,
@@ -488,7 +612,11 @@
     10.0,
     500.0,
     "1.15e-10 * (tgas / 300) ** (-0.339) * exp(-(-0.108) / tgas)",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     32,
@@ -502,7 +630,11 @@
     null,
     null,
     "0.0",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     33,
@@ -517,7 +649,11 @@
     10.0,
     300.0,
     "2.339e-08 * (tgas / 300) ** (-0.52)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     34,
@@ -533,7 +669,11 @@
     10.0,
     300.0,
     "4.36e-08 * (tgas / 300) ** (-0.52)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     35,
@@ -547,7 +687,11 @@
     null,
     null,
     "0.0",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     36,
@@ -562,7 +706,11 @@
     10.0,
     300.0,
     "2.754e-07 * (tgas / 300) ** (-0.64)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     37,
@@ -577,7 +725,11 @@
     null,
     null,
     "0.0",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     38,
@@ -592,7 +744,11 @@
     10.0,
     300.0,
     "6.4e-10",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": "charge_exchange",
+      "phase": "gas"
+    }
   ],
   [
     39,
@@ -606,7 +762,11 @@
     null,
     null,
     "0.0",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     40,
@@ -622,7 +782,11 @@
     null,
     null,
     "0.0",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     41,
@@ -638,7 +802,11 @@
     null,
     null,
     "0.0",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     42,
@@ -654,7 +822,11 @@
     null,
     null,
     "0.0",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     43,
@@ -669,7 +841,11 @@
     10.0,
     300.0,
     "7.2e-15",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": "charge_exchange",
+      "phase": "gas"
+    }
   ],
   [
     44,
@@ -684,7 +860,11 @@
     10.0,
     500.0,
     "1.238e-10 * (tgas / 300) ** (0.26)",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     45,
@@ -700,7 +880,11 @@
     10.0,
     50.0,
     "3.5e-11",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     46,
@@ -714,7 +898,11 @@
     10.0,
     300.0,
     "4.251e-12 * (tgas / 300) ** (-0.62)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     47,
@@ -730,7 +918,11 @@
     10.0,
     800.0,
     "1.35e-09 * (0.62 + 0.4767 * (5.5) * sqrt(300 / tgas))",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     48,
@@ -745,7 +937,11 @@
     null,
     null,
     "0.0",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": "charge_exchange",
+      "phase": "gas"
+    }
   ],
   [
     49,
@@ -760,6 +956,10 @@
     null,
     null,
     "0.0",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": "charge_exchange",
+      "phase": "gas"
+    }
   ]
 ]

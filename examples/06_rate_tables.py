@@ -123,7 +123,7 @@ def _(mo):
       the spacing (`log`) and the end points `xlo`, `xhi`; the grid itself is not
       stored, since it is fully determined by these and the number of points;
     - `data` holds one row per tabulated reaction, one column per temperature;
-    - `output_names` labels each row with the reaction type, reactants and
+    - `output_names` labels each row with the reaction categories, reactants and
       products; `output_units` gives each row's units.
     """)
     return
@@ -198,7 +198,7 @@ def _(mo, net, table_names, table_row_name):
     _options = {name: name for name in table_names if name in _by_name}
     reaction_picker = mo.ui.dropdown(
         options=_options,
-        value="2_body rate coefficient: {'H2': 1, 'C': 1} --> {'CH': 1, 'H': 1}",
+        value="2_body|thermal|-|gas rate coefficient: {'H2': 1, 'C': 1} --> {'CH': 1, 'H': 1}",
         label="Reaction",
     )
     reaction_by_name = _by_name
@@ -354,7 +354,7 @@ def _():
 
     def table_row_name(rxn) -> str:
         """The output_names label write_table gives *rxn*."""
-        rtype = "2_body" if rxn.type == "unknown" else rxn.type
+        rtype = rxn.categories.key
         reactants = dict(Counter(rxn.reactants.names()))
         products = dict(Counter(rxn.products.names()))
 

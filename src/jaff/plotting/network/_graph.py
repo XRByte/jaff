@@ -35,7 +35,13 @@ from ._layout import (
 from ._markers import draw_marker, label_shapes, marker_handle, type_shapes
 from ._rates import RateColours, draw_colour_bar
 from ._values import draw_values
-from ._themes import NetworkTheme, heading_colour, legend_types, type_colours
+from ._themes import (
+    NetworkTheme,
+    heading_colour,
+    legend_types,
+    reaction_types,
+    type_colours,
+)
 
 if TYPE_CHECKING:
     from ...core.network.network import Network
@@ -65,7 +71,7 @@ def draw_graph(
     With *rated*, markers and product arrows take each reaction's rate colour
     and a colour bar sits below the legend; otherwise they take the type colours.
     """
-    types = [r.type for r in net.reactions]
+    types = reaction_types(net.reactions)
     colours = type_colours(theme, types)
     width, height = layout.size
     with plt.rc_context(FONT_RC):
@@ -85,7 +91,7 @@ def draw_graph(
 
 def legend_widths(net: Network, theme: NetworkTheme) -> list[float]:
     """Width in inches of each entry of the graph legend of *net* in *theme*."""
-    labels = [t for t, _ in legend_types(theme, [r.type for r in net.reactions])]
+    labels = [t for t, _ in legend_types(theme, reaction_types(net.reactions))]
 
     return entry_widths([*labels, *ROLES])
 

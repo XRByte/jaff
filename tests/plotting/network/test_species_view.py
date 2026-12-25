@@ -167,8 +167,8 @@ class TestSpeciesView:
         handles = ax.get_legend().legend_handles
         colour = {t: to_hex(h.get_markerfacecolor()) for t, h in zip(labels[:2], handles)}
 
-        assert labels[:2] == ["photo", "other"]
-        assert colour["photo"] == NETWORK_THEMES["vivid"].types[0]
+        assert labels[:2] == ["uv", "other"]
+        assert colour["uv"] == NETWORK_THEMES["vivid"].types[0]
 
     def test_unknown_species_raises(self, net):
         with pytest.raises(KeyError):

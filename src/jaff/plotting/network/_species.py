@@ -31,7 +31,13 @@ from ._layout import (
 )
 from ._markers import label_shapes
 from ._rates import RateColours
-from ._themes import NetworkTheme, heading_colour, legend_entries, type_colours
+from ._themes import (
+    NetworkTheme,
+    heading_colour,
+    legend_entries,
+    reaction_types,
+    type_colours,
+)
 
 if TYPE_CHECKING:
     from ...core.network.network import Network
@@ -50,8 +56,8 @@ def species_legend_widths(
     net: Network, specie: Specie, theme: NetworkTheme
 ) -> list[float]:
     """Width in inches of each entry of the legend of the species view of *specie*."""
-    colours = type_colours(theme, [r.type for r in net.reactions])
-    shown = [net.reactions[i].type for i in involved(net, specie)]
+    colours = type_colours(theme, reaction_types(net.reactions))
+    shown = reaction_types(net.reactions[i] for i in involved(net, specie))
     labels = [t for t, _ in legend_entries(theme, colours, shown)]
 
     return entry_widths([*labels, *ROLES])
@@ -68,7 +74,7 @@ def draw_species(
     *rated* colours the reactions by rate, as in
     :func:`~jaff.plotting.network._graph.draw_graph`.
     """
-    types = [r.type for r in net.reactions]
+    types = reaction_types(net.reactions)
     colours = type_colours(theme, types)
     width, height = layout.size
     with plt.rc_context(FONT_RC):

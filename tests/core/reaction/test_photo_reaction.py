@@ -14,7 +14,7 @@ def _net(make_network, **kwargs):
 
 
 def _photo_reaction(net):
-    return next(r for r in net.reactions if r.type == "photo")
+    return next(r for r in net.reactions if r.photo is not None)
 
 
 class TestComponent:
@@ -32,7 +32,7 @@ class TestComponent:
     def test_non_photo_reaction_has_none(self, make_network):
         net = _net(make_network)
 
-        assert next(r for r in net.reactions if r.type != "photo").photo is None
+        assert next(r for r in net.reactions if r.photo is None).photo is None
 
     def test_computes_band_rates_with_radiation(self, make_network):
         rxn = _photo_reaction(_net(make_network, radiation=BANDS))

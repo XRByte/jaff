@@ -13,7 +13,11 @@
     null,
     null,
     "exp(-32.71396786e0+13.5365560e0*lnte-5.73932875e0*(lnte**2)+1.56315498e0*(lnte**3)-0.28770560e0*(lnte**4)+3.48255977e-2*(lnte**5)-2.63197617e-3*(lnte**6)+1.11954395e-4*(lnte**7)-2.03914985e-6*(lnte**8))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     1,
@@ -28,7 +32,11 @@
     null,
     5500.0,
     "3.92e-13*invte**0.6353e0",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "radiative_recombination",
+      "phase": "gas"
+    }
   ],
   [
     2,
@@ -43,7 +51,11 @@
     5500.0,
     null,
     "exp(-28.61303380689232e0-0.7241125657826851e0*lnte-0.02026044731984691e0*lnte**2-0.002380861877349834e0*lnte**3-0.0003212605213188796e0*lnte**4-0.00001421502914054107e0*lnte**5+4.989108920299513e-6*lnte**6+5.755614137575758e-7*lnte**7-1.856767039775261e-8*lnte**8-3.071135243196595e-9*lnte**9)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "radiative_recombination",
+      "phase": "gas"
+    }
   ],
   [
     3,
@@ -59,7 +71,11 @@
     null,
     null,
     "exp(-44.09864886e0+23.91596563e0*lnte-10.7532302e0*(lnte**2)+3.05803875e0*(lnte**3)-0.56851189e0*(lnte**4)+6.79539123e-2*(lnte**5)-5.00905610e-3*(lnte**6)+2.06723616e-4*(lnte**7)-3.64916141e-6*(lnte**8))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     4,
@@ -74,7 +90,11 @@
     null,
     9280.0,
     "3.92e-13*invte**0.6353e0",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "radiative_recombination",
+      "phase": "gas"
+    }
   ],
   [
     5,
@@ -89,7 +109,11 @@
     9280.0,
     null,
     "1.54e-9*(1.e0+0.3e0/exp(8.099328789667e0*invte))/(exp(40.49664394833662e0*invte)*te**1.5e0)+3.92e-13/te**0.6353e0",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "radiative_recombination",
+      "phase": "gas"
+    }
   ],
   [
     6,
@@ -105,7 +129,11 @@
     null,
     null,
     "exp(-68.71040990212001e0+43.93347632635e0*lnte-18.48066993568e0*lnte**2+4.701626486759002e0*lnte**3-0.7692466334492e0*lnte**4+0.08113042097303e0*lnte**5-0.005324020628287001e0*lnte**6+0.0001975705312221e0*lnte**7-3.165581065665e-6*lnte**8)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     7,
@@ -119,7 +147,11 @@
     null,
     null,
     "1.891e-10/(sqrt(tgas/9.37)*(1.+sqrt(tgas/9.37))**0.2476*(1.+sqrt(tgas/2.774e6))**1.7524)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     8,
@@ -133,7 +165,11 @@
     null,
     null,
     "1.4e-18*tgas**0.928*exp(-tgas/16200.)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     9,
@@ -148,7 +184,11 @@
     null,
     null,
     "a1*(tgas**a2+a3*tgas**a4+a5*tgas**a6)/(1.+a7*tgas**a8+a9*tgas**a10+a11*tgas**a12)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     10,
@@ -162,7 +202,11 @@
     null,
     30.0,
     "2.10e-20*(tgas/30.)**(-0.15)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     11,
@@ -176,7 +220,11 @@
     30.0,
     null,
     "10**(-18.20-3.194*log10(tgas)+1.786*(log10(tgas))**2-0.2072*(log10(tgas))**3)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     12,
@@ -191,7 +239,11 @@
     null,
     null,
     "6.4e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     13,
@@ -206,7 +258,11 @@
     100.0,
     30000.0,
     "sumsav*exp(-asav*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     14,
@@ -221,7 +277,11 @@
     null,
     null,
     "3.55e1*tgas**(-2.28)*exp(-46707./tgas)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     15,
@@ -237,7 +297,11 @@
     null,
     null,
     "4.38e-10*exp(-102000./tgas)*tgas**(0.35)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     16,
@@ -253,7 +317,11 @@
     null,
     null,
     "dissh2h_hunter23(n,tgas)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     17,
@@ -269,7 +337,11 @@
     null,
     null,
     "exp(-18.01849334273e0+2.360852208681e0*lnte-0.2827443061704e0*lnte**2+0.01623316639567e0*lnte**3-0.03365012031362999e0*lnte**4+0.01178329782711e0*lnte**5-0.001656194699504e0*lnte**6+0.0001068275202678e0*lnte**7-2.631285809207e-6*lnte**8)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     18,
@@ -285,7 +357,11 @@
     null,
     1160.0,
     "2.56e-9*te**1.78186e0",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     19,
@@ -301,7 +377,11 @@
     1160.0,
     null,
     "exp(-20.37260896533324e0+1.139449335841631e0*lnte-0.1421013521554148e0*lnte**2+0.00846445538663e0*lnte**3-0.0014327641212992e0*lnte**4+0.0002012250284791e0*lnte**5+0.0000866396324309e0*lnte**6-0.00002585009680264e0*lnte**7+2.4555011970392e-6*lnte**8-8.06838246118e-8*lnte**9)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     20,
@@ -316,7 +396,11 @@
     null,
     100000.0,
     "(2.96e-6/sqrt(tgas)-1.73e-9+2.50e-10*sqrt(tgas)-7.77e-13*tgas)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     21,
@@ -331,7 +415,11 @@
     null,
     null,
     "1.e-8*tgas**(-0.4e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     22,
@@ -346,7 +434,11 @@
     null,
     23642.692081,
     "1.e6*(4.2278e-14-2.3088e-17*tgas+7.3428e-21*tgas**2-7.5474e-25*tgas**3+3.3468e-29*tgas**4-5.528e-34*tgas**5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     23,
@@ -361,7 +453,11 @@
     null,
     null,
     "5.e-7*sqrt(1.e2*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     24,
@@ -377,7 +473,11 @@
     null,
     null,
     "6.e-32*tgas**(-0.25e0)+2.e-31*tgas**(-0.5e0)",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     25,
@@ -393,7 +493,11 @@
     null,
     null,
     "(6.e-32*tgas**(-0.25e0)+2.e-31*tgas**(-0.5e0))/8.e0",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     26,
@@ -409,7 +513,11 @@
     null,
     null,
     "dissh2h2_hunter23(n,tgas)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     27,
@@ -424,7 +532,11 @@
     null,
     null,
     "1.20e-15*(tgas/3e2)**0.25e0",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     28,
@@ -439,7 +551,11 @@
     null,
     10000.0,
     "1.26e-9*tgas**(-0.75e0)*exp(-1.275e5*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     29,
@@ -454,7 +570,11 @@
     10000.0,
     47740866.4968,
     "4.e-37*tgas**(4.74e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     30,
@@ -469,7 +589,11 @@
     null,
     null,
     "7.2e-15",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     31,
@@ -485,7 +609,11 @@
     null,
     null,
     "1.26e-13*exp(-22.5e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     32,
@@ -500,7 +628,11 @@
     null,
     4305266.3906,
     "1.e-9*(0.417+0.846*log10(tgas)-0.137*(log10(tgas))**2)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     33,
@@ -515,7 +647,11 @@
     null,
     null,
     "1.0e-9 *exp(-4.57e2*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     34,
@@ -530,7 +666,11 @@
     null,
     null,
     "7.5e-11*exp(-3820e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     35,
@@ -545,7 +685,11 @@
     null,
     null,
     "7.5e-11*exp(-4240e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     36,
@@ -560,7 +704,11 @@
     null,
     null,
     "1.5e-9*(t32)**(-0.1e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     37,
@@ -575,7 +723,11 @@
     null,
     200000.0,
     "2.00e-10*tgas**(0.402e0)*exp(-37.1e0*invt)-3.31e-17*tgas**(1.48e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     38,
@@ -590,7 +742,11 @@
     200000.0,
     null,
     "3.44e-10*tgas**(0.350e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     39,
@@ -605,7 +761,11 @@
     null,
     200000.0,
     "2.06e-10*tgas**(0.396)*exp(-33.e0*invt)+2.03e-9*tgas**(-0.332)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     40,
@@ -619,7 +779,11 @@
     null,
     null,
     "3.6e-12*(tgas/300)**(-0.75e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     41,
@@ -633,7 +797,11 @@
     null,
     null,
     "1.0e-25",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     42,
@@ -648,7 +816,11 @@
     null,
     null,
     "6.4e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     43,
@@ -662,7 +834,11 @@
     null,
     null,
     "10.e0**(-19.38-1.523*log10(tgas)+1.118*(log10(tgas))**2.e0-0.1269*(log10(tgas))**3.e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     44,
@@ -676,7 +852,11 @@
     null,
     null,
     "10.e0**(-19.38-1.523*log10(tgas)+1.118*(log10(tgas))**2.e0-0.1269*(log10(tgas))**3.e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     45,
@@ -691,7 +871,11 @@
     null,
     null,
     "7.2e-8*invsqrt",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     46,
@@ -705,7 +889,11 @@
     null,
     null,
     "3e-16*(tgas/300)**(0.95e0)*exp(-tgas/9.320e3)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     47,
@@ -720,7 +908,11 @@
     null,
     null,
     "5.7e-8*(tgas/300)**(-0.5e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     48,
@@ -735,7 +927,11 @@
     null,
     null,
     "4.6e-8*(tgas/300)**(-0.5e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     49,
@@ -750,7 +946,11 @@
     null,
     null,
     "6.4e-9*(tgas/300)**(0.41e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     50,
@@ -765,7 +965,11 @@
     null,
     null,
     "6.4e-9*(tgas/300)**(0.41e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     51,
@@ -780,7 +984,11 @@
     null,
     null,
     "1.5e-9*(tgas/300)**(-0.1e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     52,
@@ -795,7 +1003,11 @@
     null,
     null,
     "4.99e-11*tgas**(0.405e0) + 7.5e-10*tgas**(-0.458e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     53,
@@ -810,7 +1022,11 @@
     null,
     null,
     "(1.1e-11*tgas**(0.517e0) + 4e-10*tgas**(0.00669e0))*exp(-2.27e2*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     54,
@@ -825,7 +1041,11 @@
     null,
     null,
     "1.35e-9",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     55,
@@ -840,7 +1060,11 @@
     null,
     null,
     "1.27e-9*(t32**(0.18e0))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     56,
@@ -855,7 +1079,11 @@
     null,
     null,
     "9.7e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     57,
@@ -870,7 +1098,11 @@
     null,
     null,
     "5.9e-9*(t32**(-0.5))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     58,
@@ -885,7 +1117,11 @@
     null,
     null,
     "3.9e-8*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     59,
@@ -900,7 +1136,11 @@
     null,
     null,
     "8.6e-8*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     60,
@@ -916,7 +1156,11 @@
     null,
     null,
     "3.05e-7*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     61,
@@ -932,7 +1176,11 @@
     null,
     null,
     "3.05e-7*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     62,
@@ -948,7 +1196,11 @@
     null,
     null,
     "5.60e-9*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     63,
@@ -963,7 +1215,11 @@
     null,
     null,
     "7.09e-8*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     64,
@@ -978,7 +1234,11 @@
     null,
     null,
     "5.37e-8*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     65,
@@ -992,7 +1252,11 @@
     null,
     null,
     "9.9e-19*t32**(-.38)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     66,
@@ -1007,7 +1271,11 @@
     null,
     null,
     "3.14e-13*(t32**2.7e0)*exp(-3150e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     67,
@@ -1022,7 +1290,11 @@
     null,
     null,
     "3.6e-16*t**(1.52)*exp(-1.74e3*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     68,
@@ -1037,7 +1309,11 @@
     null,
     null,
     "1.65e-12*(t32)**1.14*exp(-5e1*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     69,
@@ -1052,7 +1328,11 @@
     null,
     null,
     "1.85e-11*(t32)**0.95*exp(-8571*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     70,
@@ -1067,7 +1347,11 @@
     null,
     10.0,
     "3.745115968487299e-8",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     71,
@@ -1082,7 +1366,11 @@
     10.0,
     null,
     "2.5e-9*(0.62e0 + 2.62185e0*(3e2*invt)**.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     72,
@@ -1097,7 +1385,11 @@
     null,
     10.0,
     "4.202460222554285e-8",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     73,
@@ -1112,7 +1404,11 @@
     10.0,
     null,
     "2.85e-9*(0.62e0 + 2.578947e0*(3e2*invt)**.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     74,
@@ -1127,7 +1423,11 @@
     null,
     null,
     "6.99e-14*((tgas/300)**(2.80e0))*exp(-1950e0/tgas)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     75,
@@ -1142,7 +1442,11 @@
     null,
     null,
     "1.59e-11*(t32)*1.2*exp(-9610.*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     76,
@@ -1158,7 +1462,11 @@
     null,
     null,
     "5.80e-9*exp(-52900*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     77,
@@ -1174,7 +1482,11 @@
     null,
     null,
     "5.80e-9*exp(-52900*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     78,
@@ -1188,7 +1500,11 @@
     null,
     null,
     "4.9e-20*t32**(1.58)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     79,
@@ -1203,7 +1519,11 @@
     null,
     null,
     "2.82e-11*exp(-24200*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     80,
@@ -1218,7 +1538,11 @@
     null,
     null,
     "3.69e-11*(t32**(-0.27e0))*exp(-12.90e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     81,
@@ -1233,7 +1557,11 @@
     null,
     null,
     "2.61e-10*1.2*exp(-8156.*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     82,
@@ -1248,7 +1576,11 @@
     null,
     null,
     "2e-9",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     83,
@@ -1263,7 +1595,11 @@
     null,
     null,
     "1.95e-7*t32**(-.7)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     84,
@@ -1278,7 +1614,11 @@
     null,
     null,
     "6.02e-11*(t32**0.1e0)*exp(4.50e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     85,
@@ -1293,7 +1633,11 @@
     null,
     null,
     "2.52e-11*exp(-2381e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     86,
@@ -1308,7 +1652,11 @@
     290.0,
     null,
     "2.04e-10*exp(-270e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     87,
@@ -1324,7 +1672,11 @@
     290.0,
     null,
     "3.40e-10*exp(-270e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     88,
@@ -1339,7 +1691,11 @@
     null,
     10.0,
     "7.050765049525827e-11",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     89,
@@ -1354,7 +1710,11 @@
     10.0,
     null,
     "2.25e-11*(t32)**(-.339)*exp(.108e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     90,
@@ -1369,7 +1729,11 @@
     null,
     1052.0,
     "4.7e-11*t32**(-.34)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     91,
@@ -1384,7 +1748,11 @@
     1052.0,
     null,
     "2.48e-12*t32**1.54*exp(613e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     92,
@@ -1399,7 +1767,11 @@
     null,
     null,
     "4.53e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     93,
@@ -1414,7 +1786,11 @@
     null,
     null,
     "2.81e-13*exp(-176e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     94,
@@ -1428,7 +1804,11 @@
     null,
     null,
     "krr+kdr",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     95,
@@ -1443,7 +1823,11 @@
     null,
     10.0,
     "1.3707124444663514e-8",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     96,
@@ -1458,7 +1842,11 @@
     10.0,
     null,
     "9.15e-10*(0.62e0 + 2.62185e0*(3e2*invt)**.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     97,
@@ -1473,7 +1861,11 @@
     null,
     null,
     "7.5e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     98,
@@ -1487,7 +1879,11 @@
     null,
     null,
     "1e-17",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     99,
@@ -1502,7 +1898,11 @@
     null,
     null,
     "6.64e-10*exp(-11700e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     100,
@@ -1517,7 +1917,11 @@
     null,
     null,
     "1.31e-10*exp(-8e1*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     101,
@@ -1532,7 +1936,11 @@
     null,
     null,
     "5.46e-10*exp(-1943e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     102,
@@ -1547,7 +1955,11 @@
     null,
     null,
     "2.2e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     103,
@@ -1562,7 +1974,11 @@
     null,
     null,
     "5.18e-11*(t32**0.17)*exp(-6400e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     104,
@@ -1577,7 +1993,11 @@
     null,
     null,
     "1e-10*exp(-7600e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     105,
@@ -1592,7 +2012,11 @@
     null,
     19117091.8228,
     "6.86e-14*(t32**2.74)*exp(-4740e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     106,
@@ -1607,7 +2031,11 @@
     null,
     3594538.7216,
     "5.82e-13*(t32**3.00)*exp(-4045e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     107,
@@ -1621,7 +2049,11 @@
     null,
     null,
     "1e-17",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     108,
@@ -1637,7 +2069,11 @@
     null,
     null,
     "1.4e-9*t32**(-0.5e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     109,
@@ -1653,7 +2089,11 @@
     null,
     null,
     "1.1e-9*(tgas/300)**(-0.5e0)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     110,
@@ -1669,7 +2109,11 @@
     null,
     null,
     "1.35e-9*(0.62 + 45.41*tgas**(-0.5e0))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     111,
@@ -1683,7 +2127,11 @@
     null,
     null,
     "2.31e-16*(t32**(-1.3e0))*exp(-23e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     112,
@@ -1700,7 +2148,11 @@
     null,
     null,
     "0.99e-16*(t32**(-1.3e0))*exp(-23e0*invt)",
-    "3_body"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     113,
@@ -1715,7 +2167,11 @@
     null,
     null,
     "1.1e-10*(t32)**(0.5e0)*exp(-77700e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     114,
@@ -1730,7 +2186,11 @@
     null,
     null,
     "1.06e-5*(tgas**(-0.64e0))*9.2e-1",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     115,
@@ -1745,7 +2205,11 @@
     null,
     null,
     "1.06e-5*(tgas**(-0.64e0))*8e-2",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     116,
@@ -1760,7 +2224,11 @@
     null,
     null,
     "1.36e-9*(t32**-(0.14e0))*exp(3.4e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     117,
@@ -1775,7 +2243,11 @@
     null,
     null,
     "7.5e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     118,
@@ -1790,7 +2262,11 @@
     null,
     null,
     "1.1e-9",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     119,
@@ -1805,7 +2281,11 @@
     null,
     null,
     "2.54e-10*exp(-13300e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     120,
@@ -1820,7 +2300,11 @@
     null,
     null,
     "2.80e-11*exp(-26500e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     121,
@@ -1835,7 +2319,11 @@
     null,
     null,
     "2.94e-14*(t32**0.5e0)*exp(-7550e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     122,
@@ -1850,7 +2338,11 @@
     null,
     null,
     "4.20e-12*exp(-24000e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     123,
@@ -1866,7 +2358,11 @@
     null,
     null,
     "6.85e-8*u1**0.25*exp(-u1)/(0.193e0+u1)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     124,
@@ -1882,7 +2378,11 @@
     null,
     null,
     "3.59e-8*u3**0.34*exp(-u3)/(0.073e0+u3)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     125,
@@ -1897,7 +2397,11 @@
     null,
     null,
     "3.9e-16*tgas**(0.213)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     126,
@@ -1912,7 +2416,11 @@
     null,
     null,
     "6.08e-14*(tgas*1e-4)**(1.96)*exp(-1.7e5*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     127,
@@ -1927,7 +2435,11 @@
     null,
     null,
     "3.42e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     128,
@@ -1942,7 +2454,11 @@
     null,
     null,
     "5.2e-11",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     129,
@@ -1957,7 +2473,11 @@
     null,
     null,
     "5.2e-11",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     130,
@@ -1971,7 +2491,11 @@
     null,
     300.0,
     "2.5e-18",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     131,
@@ -1985,7 +2509,11 @@
     300.0,
     null,
     "3.14e-18*t32**(-.15)*exp(-68e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     132,
@@ -2000,7 +2528,11 @@
     null,
     null,
     "6.3e-9*t32**(-.48)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     133,
@@ -2015,7 +2547,11 @@
     null,
     null,
     "2.75e-7*t32**(-.55)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     134,
@@ -2029,7 +2565,11 @@
     null,
     400.0,
     "1.30e-10*(tgas)**(-0.64)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     135,
@@ -2043,7 +2583,11 @@
     400.0,
     null,
     "1.41e-10*(tgas)**(-0.66) + 7.4e-4*(tgas)**(-1.5)*exp(-1.75e5*invt)*(1e0 + 0.062e0*exp(-1.45e5*invt))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     136,
@@ -2058,7 +2602,11 @@
     null,
     null,
     "7e-8*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     137,
@@ -2073,7 +2621,11 @@
     null,
     null,
     "1.6e-7*t32**(-.6)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     138,
@@ -2088,7 +2640,11 @@
     null,
     null,
     "7.68e-8*t32**(-.6)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     139,
@@ -2103,7 +2659,11 @@
     null,
     null,
     "3.4e-9",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     140,
@@ -2118,7 +2678,11 @@
     null,
     null,
     "4e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     141,
@@ -2133,7 +2697,11 @@
     null,
     null,
     "8.6e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     142,
@@ -2148,7 +2716,11 @@
     null,
     null,
     "4.7e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     143,
@@ -2163,7 +2735,11 @@
     null,
     null,
     "9.4e-10",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     144,
@@ -2178,7 +2754,11 @@
     null,
     null,
     "1.7e-9",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     145,
@@ -2193,7 +2773,11 @@
     null,
     null,
     "1.6e-9",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     146,
@@ -2208,7 +2792,11 @@
     null,
     null,
     "7e-10*exp(-10560*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     147,
@@ -2223,7 +2811,11 @@
     null,
     null,
     "1.4e-7*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     148,
@@ -2238,7 +2830,11 @@
     null,
     null,
     "4.9e-8*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     149,
@@ -2254,7 +2850,11 @@
     null,
     null,
     "4.03e-7*t32**(-.6)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     150,
@@ -2270,7 +2870,11 @@
     null,
     null,
     "5.6e-8*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     151,
@@ -2286,7 +2890,11 @@
     null,
     null,
     "1.05e-7*t32**(-.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     152,
@@ -2301,7 +2909,11 @@
     null,
     null,
     "2.24e-9*t32**.042*exp(-tgas/46600.)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     153,
@@ -2316,7 +2928,11 @@
     null,
     null,
     "7.7e-9*exp(-17560e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     154,
@@ -2331,7 +2947,11 @@
     null,
     null,
     "2.4e-9",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     155,
@@ -2346,7 +2966,11 @@
     null,
     null,
     "6.93e-10*(t32**(8.34e-2)) + (tgas**(-1.5e0))*((-7.24e-9)*exp(-8.01e0/tgas) + (-9.07e-10)*exp(-1.92e0/tgas) + (7.48e-8)*exp(-4.19e1/tgas) + (9.93e-5)*exp(-8.08e3/tgas))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     156,
@@ -2361,7 +2985,11 @@
     null,
     null,
     "3.35e-10*(t32**(-1.89e-1)) + (tgas**(-1.5e0))*((2.73e-8)*exp(-6.49e0/tgas) + (5.58e-9)*exp(-1.30e0/tgas) + (7.46e-8)*exp(-1.90e1/tgas) + (-1.92e-4)*exp(-1.62e4/tgas))",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     157,
@@ -2376,7 +3004,11 @@
     null,
     null,
     "7.98e-10*t32**(-.156)*exp(-1.41e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     158,
@@ -2391,7 +3023,11 @@
     null,
     null,
     "3.42e-10*t32**(-.156)*exp(-1.41e0*invt)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     159,
@@ -2406,7 +3042,11 @@
     null,
     10.0,
     "2.2770305088402777e-8",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     160,
@@ -2421,7 +3061,11 @@
     10.0,
     null,
     "1.52e-9*(0.62e0 + 2.62185e0*(3e2*invt)**.5)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     161,
@@ -2436,7 +3080,11 @@
     null,
     null,
     "2.34e-8*t32**(-.52)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     162,
@@ -2452,7 +3100,11 @@
     null,
     null,
     "4.36e-8*t32**(-.52)",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     163,
@@ -2466,7 +3118,11 @@
     null,
     null,
     "user_ionh",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     164,
@@ -2480,7 +3136,11 @@
     null,
     null,
     "user_dissh2",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     165,
@@ -2494,7 +3154,11 @@
     null,
     null,
     "user_disshd",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     166,
@@ -2508,7 +3172,11 @@
     null,
     null,
     "7.1e-7*exp(-.5*av)*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     167,
@@ -2522,7 +3190,11 @@
     null,
     null,
     "1.1e-9*exp(-1.9*av)*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     168,
@@ -2536,7 +3208,11 @@
     null,
     null,
     "4.9e-13*exp(-1.8*av)*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     169,
@@ -2550,7 +3226,11 @@
     null,
     null,
     "4.9e-13*exp(-2.3*av)*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     170,
@@ -2564,7 +3244,11 @@
     null,
     null,
     "user_ionc",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     171,
@@ -2578,7 +3262,11 @@
     null,
     null,
     "8.7e-10*exp(-1.2*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     172,
@@ -2592,7 +3280,11 @@
     null,
     null,
     "7.7e-10*exp(-2.8*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     173,
@@ -2606,7 +3298,11 @@
     null,
     null,
     "2.6e-10*exp(-2.5*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     174,
@@ -2620,7 +3316,11 @@
     null,
     null,
     "7.1e-10*exp(-1.7*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     175,
@@ -2634,7 +3334,11 @@
     null,
     null,
     "5.9e-10*exp(-2.3*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     176,
@@ -2648,7 +3352,11 @@
     null,
     null,
     "4.6e-10*exp(-1.7*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     177,
@@ -2662,7 +3370,11 @@
     null,
     null,
     "1e-9*exp(-1.7*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     178,
@@ -2676,7 +3388,11 @@
     null,
     null,
     "1e-9*exp(-1.7*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     179,
@@ -2690,7 +3406,11 @@
     null,
     null,
     "3.7e-10*exp(-1.7*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     180,
@@ -2704,7 +3424,11 @@
     null,
     null,
     "1.6e-12*exp(-3.1*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     181,
@@ -2718,7 +3442,11 @@
     null,
     null,
     "1e-12*exp(-1.8*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     182,
@@ -2732,7 +3460,11 @@
     null,
     null,
     "6e-10*exp(-1.7*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     183,
@@ -2746,7 +3478,11 @@
     null,
     null,
     "3.2e-11*exp(-3.9*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     184,
@@ -2760,7 +3496,11 @@
     null,
     null,
     "5.6e-11*exp(-3.7*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     185,
@@ -2774,7 +3514,11 @@
     null,
     null,
     "7e-10*exp(-1.8*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     186,
@@ -2788,7 +3532,11 @@
     null,
     null,
     "9.2e-10*exp(-3.4*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     187,
@@ -2802,7 +3550,11 @@
     null,
     null,
     "5.39e-12*exp(-3.67*av)*user_is_metal*user_chi0",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     188,
@@ -2816,7 +3568,11 @@
     null,
     null,
     "user_dissco",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     189,
@@ -2830,7 +3586,11 @@
     null,
     null,
     "5.e-11*hnoj*user_is_metal*user_chi0",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     190,
@@ -2844,7 +3604,11 @@
     null,
     null,
     "5.e-11*hnoj*user_is_metal*user_chi0",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     191,
@@ -2858,7 +3622,11 @@
     null,
     null,
     "5.e-11*hnoj*user_is_metal*user_chi0",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     192,
@@ -2872,7 +3640,11 @@
     null,
     null,
     "1.5e-10*hnoj*user_is_metal*user_chi0",
-    "unknown"
+    {
+      "driver": null,
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     193,
@@ -2886,7 +3658,11 @@
     null,
     null,
     "h_recombination_on_dust(n,tgas)*user_is_metal*user_pdr_factor*hnuclei/n(idx_e)",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     194,
@@ -2900,7 +3676,11 @@
     null,
     null,
     "he_recombination_on_dust(n,tgas)*user_is_metal*user_pdr_factor*hnuclei/n(idx_e)",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     195,
@@ -2914,7 +3694,11 @@
     null,
     null,
     "o_recombination_on_dust(n,tgas)*user_is_metal*user_pdr_factor*hnuclei/n(idx_e)",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     196,
@@ -2928,7 +3712,11 @@
     null,
     null,
     "c_recombination_on_dust(n,tgas)*user_is_metal*user_pdr_factor*hnuclei/n(idx_e)",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "recombination",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     197,
@@ -2942,7 +3730,11 @@
     null,
     null,
     "(5e-1 + 3.731e0*xh2)*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     198,
@@ -2956,7 +3748,11 @@
     null,
     null,
     "(5e-1 + 3.731e0*xh2)*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     199,
@@ -2970,7 +3766,11 @@
     null,
     null,
     "924e0*xh2*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     200,
@@ -2984,7 +3784,11 @@
     null,
     null,
     "0.976e0*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     201,
@@ -2998,7 +3802,11 @@
     null,
     null,
     "7e-1*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     202,
@@ -3012,7 +3820,11 @@
     null,
     null,
     "3.17e-4*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     203,
@@ -3026,7 +3838,11 @@
     null,
     null,
     "7e-1*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     204,
@@ -3040,7 +3856,11 @@
     null,
     null,
     "0.55*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     205,
@@ -3054,7 +3874,11 @@
     null,
     null,
     "78.175e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     206,
@@ -3068,7 +3892,11 @@
     null,
     null,
     "11.3125e0*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     207,
@@ -3082,7 +3910,11 @@
     null,
     null,
     "(1.92 + 236.9*xh2)*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     208,
@@ -3096,7 +3928,11 @@
     null,
     null,
     "(2.84 + 2.4355*xh2)*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     209,
@@ -3110,7 +3946,11 @@
     null,
     null,
     "450e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     210,
@@ -3124,7 +3964,11 @@
     null,
     null,
     "310e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     211,
@@ -3138,7 +3982,11 @@
     null,
     null,
     "28e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     212,
@@ -3152,7 +4000,11 @@
     null,
     null,
     "267e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     213,
@@ -3166,7 +4018,11 @@
     null,
     null,
     "139e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     214,
@@ -3180,7 +4036,11 @@
     null,
     null,
     "104e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     215,
@@ -3194,7 +4054,11 @@
     null,
     null,
     "468e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     216,
@@ -3208,7 +4072,11 @@
     null,
     null,
     "21.5e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     217,
@@ -3222,7 +4090,11 @@
     null,
     null,
     "629e0*xh2*crate*user_is_metal",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     218,
@@ -3237,6 +4109,10 @@
     null,
     null,
     "0.023e0*crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ]
 ]

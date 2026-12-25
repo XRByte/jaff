@@ -4,12 +4,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from matplotlib.colors import to_hex, to_rgb
+
+if TYPE_CHECKING:
+    from ...core.reaction import Reaction
 
 OKABE_ITO = ("#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#f0e442")
 SLATE = ("#cbd2d9", "#46525e")
@@ -237,6 +240,19 @@ def resolve_theme(theme: str | NetworkTheme) -> NetworkTheme:
         )
 
     return NETWORK_THEMES[theme]
+
+
+def reaction_types(reactions: Iterable[Reaction]) -> list[str]:
+    """The label each reaction is coloured by: its mechanism, else its driver.
+
+    A reaction with neither is ``unknown`` (drawn in the "other" colour).
+    """
+    labels = []
+    for r in reactions:
+        named = r.categories.mechanism or r.categories.driver
+        labels.append(named.name if named is not None else "unknown")
+
+    return labels
 
 
 def _ordered(types: Sequence[str]) -> list[str]:

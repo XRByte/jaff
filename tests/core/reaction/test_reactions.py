@@ -146,19 +146,19 @@ class TestParserMetadata:
 
 
 class TestFilterCache:
-    """with_type / with_format return ordered, cached results."""
+    """with_category / with_format return ordered, cached results."""
 
     NET = "H + H -> H2 [] 1e-17\nC -> C+ + E [] PHOTO, 11.3\nO -> O+ + E [] PHOTO, 13.6\n"
 
-    def test_with_type_is_ordered_and_cached(self, make_network):
+    def test_with_category_is_ordered_and_cached(self, make_network):
         net = make_network(self.NET, name="r.jet")
-        first = net.reactions.with_type("photo")
+        first = net.reactions.with_category("uv")
 
         assert [r.verbatim for r in first] == [
             "C + _PHOTON -> C+ + e-",
             "O + _PHOTON -> O+ + e-",
         ]
-        assert net.reactions.with_type("photo") is first
+        assert net.reactions.with_category("uv") is first
 
     def test_with_format(self, make_network):
         net = make_network(self.NET, name="r.jet")
@@ -175,9 +175,9 @@ class TestFilterCache:
         cat = Reactions(net.config.reactions)
         cat.add(net.reactions[0])
         cat.add(net.reactions[1])
-        before = cat.with_type("photo")
+        before = cat.with_category("uv")
         cat.add(net.reactions[2])
-        after = cat.with_type("photo")
+        after = cat.with_category("uv")
 
         assert len(before) == 1
         assert after is not before
@@ -333,23 +333,23 @@ class TestGet:
     def reactions(self):
         from jaff import Network
 
-        return Network("COthin").reactions  # C.C__C2 is both "unknown" and "3_body"
+        return Network("COthin").reactions  # C.C__C2 is both 2_body and 3_body
 
-    def test_a_shared_key_without_type_gives_the_list(self, reactions):
+    def test_a_shared_key_without_category_gives_the_list(self, reactions):
         found = reactions.get("C.C__C2")
 
         assert isinstance(found, list)
-        assert sorted(r.type for r in found) == ["3_body", "unknown"]
+        assert sorted(r.categories.collision.name for r in found) == ["2_body", "3_body"]
 
-    def test_a_shared_key_with_type_gives_that_reaction(self, reactions):
-        found = reactions.get("C.C__C2", type="3_body")
+    def test_a_shared_key_with_category_gives_that_reaction(self, reactions):
+        found = reactions.get("C.C__C2", category="3_body")
 
         assert found is not None and not isinstance(found, list)
-        assert found.type == "3_body"
+        assert found.categories.collision.name == "3_body"
 
     def test_a_missing_key_gives_none(self, reactions):
         assert reactions.get("X.Y__Z") is None
-        assert reactions.get("X.Y__Z", type="3_body") is None
+        assert reactions.get("X.Y__Z", category="3_body") is None
 
-    def test_a_type_that_does_not_match_gives_none(self, reactions):
-        assert reactions.get("C.C__C2", type="photo") is None
+    def test_a_category_that_does_not_match_gives_none(self, reactions):
+        assert reactions.get("C.C__C2", category="uv") is None

@@ -7,6 +7,7 @@ from matplotlib.colors import to_hex
 
 from jaff import Network
 from jaff.plotting.network import NETWORK_THEMES, NetworkVisualizer
+from jaff.plotting.network._themes import reaction_types
 from tests.plotting.network.test_layout import LINES
 
 
@@ -41,7 +42,8 @@ def test_marker_colour_follows_type(drawn):
     net, _, ax = drawn
     theme = NETWORK_THEMES["vivid"]
     marker = _gid(ax, "reaction:")["reaction:0"]
-    expected = theme.other if net.reactions[0].type == "unknown" else theme.types[0]
+    label = reaction_types([net.reactions[0]])[0]
+    expected = theme.other if label == "unknown" else theme.types[0]
 
     assert to_hex(marker.get_facecolor()) == expected
 

@@ -3,10 +3,13 @@
 
 """KROME comma-delimited reaction handler."""
 
+from __future__ import annotations
+
 import re
 
 from ......common import f90_convert
 from ......errors import ParserError
+from .._categories import agent_driver, categories, is_recombination, radiative_capture
 
 
 class KromeReaction:
@@ -103,7 +106,7 @@ class KromeReaction:
         case).  Fortran exponent
         notation is converted to Python notation via :func:`~jaff.common.f90_convert`.
         An end-of-line ``!`` / ``#`` comment is dropped from the rate; one mentioning
-        ``grain`` or ``grains`` makes the reaction a ``"grain"`` reaction.
+        ``grain`` or ``grains`` marks a reaction on grains (see :meth:`_categories`).
 
         Raises
         ------
@@ -186,9 +189,9 @@ class KromeReaction:
             "tmin": t_min,
             "tmax": t_max,
             "rate": rate,
-            "type": "grain"
-            if self._GRAIN_RE.search(comment)
-            else self._reaction_type(rate, rr, pp),
+            "categories": self._categories(
+                rate, rr, pp, grain=bool(self._GRAIN_RE.search(comment))
+            ),
             "line": line.strip(),
         }
 
@@ -265,39 +268,65 @@ class KromeReaction:
         )
 
     @staticmethod
-    def _reaction_type(rate: str, rr: list[str], pp: list[str]) -> str:
-        """Conclude the reaction type from the species, falling back to rate.
+    def _categories(
+        rate: str, rr: list[str], pp: list[str], grain: bool = False
+    ) -> dict[str, str | None]:
+        """The reaction categories of a KROME line, from its species and rate.
 
-        Structural signals are checked first so the result survives custom
-        auxiliary-function rates: a ``_PHOTON`` reactant -> ``"photo"``, a
-        cosmic-ray pseudo-species (``_CR``/``_CRP``/``_CRPHOT``) ->
-        ``"cosmic_ray"``, a ``_PHOTON`` product -> ``"recombination"`` with an
-        ``e-`` reactant (radiative recombination) or ``"radiative_association"``
-        without one, three or more real reactants -> ``"3_body"``. Only
-        then is the rate inspected (``photo``, or ``av`` as a whole word in any
-        case, -> ``"photo"``, ``crate`` -> ``"cosmic_ray"``, ``ntot`` ->
-        ``"3_body"``); otherwise ``"unknown"``.
+        Structural signals first, so the result survives custom
+        auxiliary-function rates: an agent reactant names the driver
+        (``_PHOTON`` -> ``uv``, ``_CR`` / ``_CRP`` -> ``cosmic_ray``,
+        ``_CRPHOT`` -> ``cosmic_ray_photon``); a ``_PHOTON`` product is a
+        ``thermal`` radiative process: an electron capture
+        (:func:`radiative_capture`, by the target's charge) with an ``e-``
+        reactant, else ``radiative_association``.  Three or more real
+        reactants say nothing more.  Only then is the rate read, in this order:
+        ``photo`` -> ``uv``; ``crate`` -> ``cosmic_ray``; ``av`` as a whole word
+        -> ``uv``; ``ntot``
+        (the total density) -> an implied third body.  Anything else leaves
+        driver and mechanism ``None``.
+
+        A ``# grain`` comment (KROME itself ignores it) marks a reaction on
+        grains and overrides the rate signals: driver ``thermal`` (gas species
+        hitting a grain), phase ``grain_catalysed``, and mechanism
+        ``recombination`` for a cation + ``e-`` (e.g. recombination on dust,
+        Weingartner & Draine 2001), else ``None``.  A rate that depends on ``av``
+        through the grain charge does not make it a photo reaction.
+
+        Returns
+        -------
+        dict[str, str or None]
+            The record's ``categories`` field.
         """
-        if "_PHOTON" in rr:
-            return "photo"
-        if any(c in rr for c in ("_CR", "_CRP", "_CRPHOT")):
-            return "cosmic_ray"
+        if grain:
+            mechanism = "recombination" if is_recombination(rr) else None
+            return categories("thermal", mechanism, "grain_catalysed")
+
+        return KromeReaction._signal_categories(rate, rr, pp)
+
+    @staticmethod
+    def _signal_categories(
+        rate: str, rr: list[str], pp: list[str]
+    ) -> dict[str, str | None]:
+        """Categories from the agent species, a photon product, then the rate."""
+        driver = agent_driver(rr)
+        if driver is not None:
+            return categories(driver, None)
         if "_PHOTON" in pp:
-            return "recombination" if "e-" in rr else "radiative_association"
+            mechanism = radiative_capture(rr) if "e-" in rr else "radiative_association"
+            return categories("thermal", mechanism)
         if sum(1 for r in rr if not r.startswith("_")) >= 3:
-            return "3_body"
+            return categories(None, None)
 
         r = rate.lower()
         if "photo" in r:
-            return "photo"
+            return categories("uv", None)
         if "crate" in r:
-            return "cosmic_ray"
+            return categories("cosmic_ray", None)
         if KromeReaction._AV_RE.search(r):
-            return "photo"
-        if "ntot" in r:
-            return "3_body"
+            return categories("uv", None)
 
-        return "unknown"
+        return categories(None, None, third_body="ntot" in r)
 
     def _handle_errors(self, line, nline, state, file) -> None:
         """Raise a descriptive error for a malformed KROME reaction line.

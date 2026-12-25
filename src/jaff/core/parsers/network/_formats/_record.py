@@ -65,8 +65,11 @@ class ParsedRecord:
         Upper temperature bound (K), or ``None``.
     rate : str
         The rate expression, a SymPy-parsable string.
-    type : str
-        Reaction type concluded by the parser (e.g. ``"photo"``).
+    categories : dict[str, str or None]
+        Category names concluded by the parser: ``driver``, ``mechanism``
+        (``None`` when the source does not say) and ``phase``, plus
+        ``collision`` only for an implied third body (``"3_body"``); see
+        :mod:`jaff.core.reaction.categories`.
     line : str
         The network-file line the reaction came from.
     source_index : int
@@ -91,7 +94,7 @@ class ParsedRecord:
         tmin: float | None,
         tmax: float | None,
         rate: str,
-        type: str,
+        categories: dict[str, str | None],
         line: str,
         source_index: int,
         nline: int,
@@ -105,7 +108,7 @@ class ParsedRecord:
         self.tmin: float | None = tmin
         self.tmax: float | None = tmax
         self.rate: str = rate
-        self.type: str = type
+        self.categories: dict[str, str | None] = categories
         self.line: str = line
         self.source_index: int = source_index
         self.nline: int = nline

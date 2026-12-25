@@ -26,7 +26,13 @@ from ._layout import (
     SPECIES_FONT,
     MatrixLayout,
 )
-from ._themes import NetworkTheme, heading_colour, legend_types, type_colours
+from ._themes import (
+    NetworkTheme,
+    heading_colour,
+    legend_types,
+    reaction_types,
+    type_colours,
+)
 
 if TYPE_CHECKING:
     from ...core.network.network import Network
@@ -37,7 +43,7 @@ RADIUS = 0.085
 
 def stoichiometry_legend_widths(net: Network, theme: NetworkTheme) -> list[float]:
     """Width in inches of each entry of the stoichiometry legend of *net*."""
-    labels = [t for t, _ in legend_types(theme, [r.type for r in net.reactions])]
+    labels = [t for t, _ in legend_types(theme, reaction_types(net.reactions))]
 
     return [
         text_width(t, EQUATION_FONT) + LEGEND_ENTRY
@@ -49,7 +55,7 @@ def draw_stoichiometry(
     net: Network, layout: MatrixLayout, theme: NetworkTheme
 ) -> tuple[Figure, Axes]:
     """Draw *layout* of *net* in *theme*; the axes are in inches, y down."""
-    types = [r.type for r in net.reactions]
+    types = reaction_types(net.reactions)
     colours = type_colours(theme, types)
     width, height = layout.size
     with plt.rc_context(FONT_RC):

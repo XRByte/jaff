@@ -40,7 +40,8 @@ def _(mo):
     the key attributes of each one:
 
     - `verbatim`: the human-readable equation;
-    - `type`: the category the parser assigned while reading the line;
+    - `categories`: what the parser concluded while reading the line, one
+      category per axis (collision, driver, mechanism, phase), shown as its key;
     - `tmin` / `tmax`: the temperature range (K) over which the rate is valid,
       `None` meaning unbounded;
     - `reactants` / `products`: species catalogues, so they repeat a species when
@@ -55,7 +56,7 @@ def _(mo, net):
         [
             {
                 "verbatim": rxn.verbatim,
-                "type": rxn.type,
+                "categories": rxn.categories.key,
                 "tmin": rxn.tmin,
                 "tmax": rxn.tmax,
                 "reactants": ", ".join(rxn.reactants.names()),
@@ -72,7 +73,7 @@ def _(mo, net):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    ### Pseudo-species and reaction types
+    ### Pseudo-species and reaction categories
 
     Some reactants start with an underscore: `_PHOTON` and `_CR`. These are
     **pseudo-species**. They record what drives the reaction (a photon, a cosmic
@@ -80,15 +81,15 @@ def _(mo):
     they are not real species: they never appear in `net.species` and get no
     density.
 
-    The `type` comes from the parser, not from evaluating anything. A `_PHOTON`
-    reactant makes a reaction `photo`, a `_CR` reactant makes it `cosmic_ray`, and
-    three or more real reactants make it `3_body`. For PRIZMO lines without a
-    pseudo-species the parser then looks at the rate: one using `crate` is
-    `cosmic_ray`, one using `av` (visual extinction, i.e. shielded starlight) is
-    `photo`. That is why `H -> H+ + e-` (rate `0.46*crate`) is a cosmic-ray
-    reaction and `C -> C+ + e-` (rate depends on `av`) is a photo-reaction.
-    Everything else is `unknown`, which simply means "ordinary two-body gas-phase
-    chemistry".
+    The categories come from the parser, not from evaluating anything. The
+    collision is counted from the real reactants (pseudo-species do not count),
+    so `H + _PHOTON` is `1_body`. A `_PHOTON` reactant makes the driver `uv`, a
+    `_CR` reactant `cosmic_ray`. For PRIZMO lines without a pseudo-species the
+    parser then looks at the rate: one using `crate` is driven by `cosmic_ray`,
+    one using `av` (visual extinction, i.e. shielded starlight) by `uv`. That is
+    why `H -> H+ + e-` (rate `0.46*crate`) is a cosmic-ray reaction and
+    `C -> C+ + e-` (rate depends on `av`) is a photo-reaction. Where the file
+    does not say, driver and mechanism stay unset (`-` in the key).
     """)
     return
 
@@ -492,8 +493,8 @@ def _(mo):
 def _(PLOT_STYLE, net, plot_xsecs):
     _fig, _ = plot_xsecs(
         [
-            net.reactions.get("H + _PHOTON -> H+ + e-", type="photo"),
-            net.reactions.get("CH2 + _PHOTON -> CH + H", type="photo"),
+            net.reactions.get("H + _PHOTON -> H+ + e-", category="uv"),
+            net.reactions.get("CH2 + _PHOTON -> CH + H", category="uv"),
         ],
         grid=(1, 2),
         processes=["photodecay", "photo_absorption"],

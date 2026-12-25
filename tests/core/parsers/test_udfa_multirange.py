@@ -44,13 +44,13 @@ def test_rxn74_yields_both_fits() -> None:
 
 
 def test_rxn74_shared_participants() -> None:
-    """Every segment of a multi-range line shares reactants/products/type."""
+    """Every segment of a multi-range line shares reactants/products/categories."""
     segs = _segments(_bundled_line("74"))
     first = segs[0]
     for s in segs[1:]:
         assert s["reactants"] == first["reactants"]
         assert s["products"] == first["products"]
-        assert s["type"] == first["type"]
+        assert s["categories"] == first["categories"]
     assert first["reactants"] == ["H-", "H"]
     assert first["products"] == ["H2", "e-"]
 

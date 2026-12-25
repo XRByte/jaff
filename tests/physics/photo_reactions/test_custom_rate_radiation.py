@@ -13,7 +13,7 @@ CHEMRATECOEFF = "@function chemratecoeff0()\n@return 1e-10\n"
 
 
 def _photo(net):
-    return next(r for r in net.reactions if r.type == "photo")
+    return next(r for r in net.reactions if r.photo is not None)
 
 
 @pytest.fixture

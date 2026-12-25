@@ -1,5 +1,5 @@
 # ABOUTME: PRIZMO dust lines (species with DUST) while grain physics is unsupported:
-# ABOUTME: typed freeze / desorption_thermal with rate 0, warned about (an error if strict)
+# ABOUTME: categorised freeze_out / desorption with rate 0, warned about (an error if strict)
 
 import logging
 
@@ -15,17 +15,17 @@ def _rxn(net, verbatim):
     return next(r for r in net.reactions if r.verbatim == verbatim)
 
 
-def test_freeze_out_is_typed_with_a_zero_rate(make_network):
+def test_freeze_out_is_categorised_with_a_zero_rate(make_network):
     rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO -> CO_DUST")
 
-    assert rxn.type == "freeze"
+    assert rxn.categories.key == "1_body|thermal|freeze_out|gas_grain"
     assert float(rxn.rate.coefficient) == pytest.approx(0.0)
 
 
-def test_evaporation_is_typed_with_a_zero_rate(make_network):
+def test_evaporation_is_categorised_with_a_zero_rate(make_network):
     rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO_DUST -> CO")
 
-    assert rxn.type == "desorption_thermal"
+    assert rxn.categories.key == "1_body|thermal|desorption|gas_grain"
     assert float(rxn.rate.coefficient) == pytest.approx(0.0)
 
 

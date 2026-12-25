@@ -66,12 +66,12 @@ class ReferenceParams(RateCoefficientParams):
     ----------
     target : str
         Serialized reaction whose rate coefficient is doubled.
-    type : str or None
-        Its reaction type, when several reactions share the serialization.
+    category : str or None
+        A category of it, when several reactions share the serialization.
     """
 
     target: str
-    type: str | None = None
+    category: str | None = None
 
 
 class ReferenceTest(RateCoefficientFunction):
@@ -86,7 +86,9 @@ class ReferenceTest(RateCoefficientFunction):
     def rate_coefficient(self, reaction) -> Expr:
         params = self.params(reaction)
         assert isinstance(params, ReferenceParams)
-        return 2 * reaction.net.reactions.reference(params.target, type=params.type)
+        return 2 * reaction.net.reactions.reference(
+            params.target, category=params.category
+        )
 
 
 class BoundTest(RateCoefficientFunction):

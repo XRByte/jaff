@@ -12,7 +12,11 @@
     null,
     null,
     "0.97 * crate",
-    "cosmic_ray"
+    {
+      "driver": "cosmic_ray",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     1,
@@ -27,7 +31,11 @@
     10.0,
     300.0,
     "2.08e-09",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     2,
@@ -42,7 +50,11 @@
     10.0,
     300.0,
     "2.53e-07 * (tgas / 300) ** (-0.5)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     3,
@@ -57,7 +69,11 @@
     10.0,
     300.0,
     "2.34e-08 * (tgas / 300) ** (-0.52)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     4,
@@ -72,7 +88,11 @@
     10.0,
     300.0,
     "4.95e-17 * (tgas / 300) ** (0.5)",
-    "grain"
+    {
+      "driver": "thermal",
+      "mechanism": "h2_formation",
+      "phase": "grain_catalysed"
+    }
   ],
   [
     5,
@@ -87,7 +107,11 @@
     10.0,
     300.0,
     "7.98e-10 * (tgas / 300) ** (-0.156) * exp(-(1.41) / tgas)",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     6,
@@ -102,7 +126,11 @@
     10.0,
     300.0,
     "9.7e-10",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     7,
@@ -117,7 +145,11 @@
     10.0,
     300.0,
     "6.4e-10",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     8,
@@ -132,7 +164,11 @@
     10.0,
     300.0,
     "3.75e-08 * (tgas / 300) ** (-0.5)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     9,
@@ -147,7 +183,11 @@
     10.0,
     300.0,
     "8.6e-08 * (tgas / 300) ** (-0.5)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     10,
@@ -162,7 +202,11 @@
     10.0,
     300.0,
     "7.1e-08 * (tgas / 300) ** (-0.5)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     11,
@@ -178,7 +222,11 @@
     10.0,
     300.0,
     "3.05e-07 * (tgas / 300) ** (-0.5)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     12,
@@ -193,7 +241,11 @@
     10.0,
     300.0,
     "1.7e-09",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     13,
@@ -208,7 +260,11 @@
     10.0,
     300.0,
     "9e-10",
-    "two_body"
+    {
+      "driver": "thermal",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     14,
@@ -223,7 +279,11 @@
     10.0,
     300.0,
     "2.75e-07 * (tgas / 300) ** (-0.64)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     15,
@@ -237,7 +297,11 @@
     10.0,
     300.0,
     "4.4e-12 * (tgas / 300) ** (-0.61)",
-    "recombination"
+    {
+      "driver": "thermal",
+      "mechanism": "electron_capture",
+      "phase": "gas"
+    }
   ],
   [
     16,
@@ -252,7 +316,11 @@
     null,
     null,
     "3.5e-10 * chi * exp(-(3.76) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     17,
@@ -267,7 +335,11 @@
     null,
     null,
     "2.4e-10 * chi * exp(-(3.88) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     18,
@@ -282,7 +354,11 @@
     null,
     null,
     "8e-10 * chi * exp(-(2.2) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ],
   [
     19,
@@ -297,6 +373,10 @@
     null,
     null,
     "3.8e-10 * chi * exp(-(2.66) * av)",
-    "photo"
+    {
+      "driver": "uv",
+      "mechanism": null,
+      "phase": "gas"
+    }
   ]
 ]

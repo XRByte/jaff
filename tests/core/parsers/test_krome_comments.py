@@ -1,5 +1,5 @@
 # ABOUTME: KROME end-of-line comments on reaction lines: stripped from the rate (as KROME
-# ABOUTME: does), and a comment mentioning "grain(s)" marks the reaction as type "grain"
+# ABOUTME: does), and a comment mentioning "grain(s)" marks the reaction grain-catalysed
 
 import pytest
 
@@ -26,24 +26,27 @@ def test_comment_is_stripped_from_the_rate(marker):
 def test_grain_comment_marks_a_grain_reaction(comment):
     fields = _parse(f"1,H,H,H2,,3d-18*sqrt(Tgas) {comment}")
 
-    assert fields["type"] == "grain"
+    assert fields["categories"]["phase"] == "grain_catalysed"
     assert fields["rate"] == "3e-18*sqrt(Tgas)"
 
 
 @pytest.mark.parametrize("comment", ["# migraine", "# graining", "# no surface"])
-def test_other_comments_keep_the_inferred_type(comment):
-    assert _parse(f"1,H,H,H2,,3d-18 {comment}")["type"] == "unknown"
+def test_other_comments_keep_the_gas_phase(comment):
+    assert _parse(f"1,H,H,H2,,3d-18 {comment}")["categories"]["phase"] == "gas"
 
 
-def test_grain_comment_overrides_the_inferred_type():
+def test_grain_comment_overrides_the_inferred_driver():
     # exp(-av) would make it photo.
-    assert _parse("1,H,H,H2,,1d-10*exp(-user_Av) # grain")["type"] == "grain"
+    cats = _parse("1,H,H,H2,,1d-10*exp(-user_Av) # grain")["categories"]
+
+    assert (cats["driver"], cats["phase"]) == ("thermal", "grain_catalysed")
 
 
 def test_without_a_comment_nothing_changes():
     fields = _parse("1,H,H,H2,,3d-18")
 
-    assert (fields["rate"], fields["type"]) == ("3e-18", "unknown")
+    assert fields["rate"] == "3e-18"
+    assert fields["categories"] == {"driver": None, "mechanism": None, "phase": "gas"}
 
 
 def test_the_source_line_keeps_its_comment():
@@ -54,5 +57,5 @@ def test_grain_reaction_in_a_network(make_network):
     net = make_network(["@format:idx,R,R,P,rate", "1,H,H,H2,3d-18*sqrt(Tgas) # grain"])
     (reaction,) = list(net.reactions)
 
-    assert reaction.type == "grain"
+    assert reaction.categories.key == "2_body|thermal|-|grain_catalysed"
     assert str(reaction.rate.coefficient) == "3.0e-18*sqrt(tgas)"

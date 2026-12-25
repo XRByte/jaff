@@ -3,18 +3,19 @@
 
 """PRIZMO arrow-notation reaction handler."""
 
+from __future__ import annotations
+
 import re
 
 from ......common import f90_convert
 from ......errors import ParserError
+from .._categories import agent_driver, categories
 
-
-#: Whole words of a rate that set the reaction type, checked in this order.
-_TYPE_WORDS = (
-    ("photo", "photo"),
+#: Whole words of a rate that name the driver, checked in this order.
+_DRIVER_WORDS = (
+    ("photo", "uv"),
     ("crate", "cosmic_ray"),
-    ("av", "photo"),
-    ("ntot", "3_body"),
+    ("av", "uv"),
 )
 
 #: The electron's spellings in PRIZMO networks.
@@ -82,9 +83,9 @@ class PrizmoReaction:
 
     local_re = re.compile(
         r"^\s*"
-        r"(?P<reactants>[\w\+\-\s]+)"
+        r"(?P<reactants>[\w@\+\-\s]+)"
         r"\s*->\s*"
-        r"(?P<products>[\w\+\-\s]+)"
+        r"(?P<products>[\w@\+\-\s]+)"
         r"\s*\[\s*"
         r"(?P<tmin>[^,\]]*)?"
         r"\s*,?\s*"
@@ -173,7 +174,7 @@ class PrizmoReaction:
         return {
             **fields,
             "rate": rate,
-            "type": self._reaction_type(rate, rr),
+            "categories": self._categories(rate, rr),
             "line": line.strip(),
         }
 
@@ -210,7 +211,10 @@ class PrizmoReaction:
             )
 
         if in_products:
-            return {"type": "freeze", "metadata": {"dust": True}}
+            return {
+                "categories": categories("thermal", "freeze_out", "gas_grain"),
+                "metadata": {"dust": True},
+            }
 
         try:
             binding_energy = float(rate)
@@ -223,7 +227,7 @@ class PrizmoReaction:
             ) from None
 
         return {
-            "type": "desorption_thermal",
+            "categories": categories("thermal", "desorption", "gas_grain"),
             "metadata": {"dust": True, "binding_energy": binding_energy},
         }
 
@@ -258,30 +262,35 @@ class PrizmoReaction:
         return f"prizmo_photo({band[0]!r}, {band[1]!r})"
 
     @staticmethod
-    def _reaction_type(rate: str, rr: list[str]) -> str:
-        """Conclude the reaction type from the reactants, falling back to rate.
+    def _categories(rate: str, rr: list[str]) -> dict[str, str | None]:
+        """The reaction categories of a PRIZMO line, from its reactants and rate.
 
-        Structural signals are checked first so the result survives custom
-        auxiliary-function rates: a ``_PHOTON`` reactant -> ``"photo"``, a
-        cosmic-ray pseudo-species (``_CR``/``_CRP``/``_CRPHOT``) ->
-        ``"cosmic_ray"``, three or more real reactants -> ``"3_body"``. Only
-        then is the rate inspected, for whole words only (``photo``/``av`` ->
-        ``"photo"``, ``crate`` -> ``"cosmic_ray"``, ``ntot`` -> ``"3_body"``; so
-        ``avgval`` sets nothing); otherwise ``"unknown"``.
+        Structural signals first, so the result survives custom
+        auxiliary-function rates: an agent reactant names the driver
+        (``_PHOTON`` -> ``uv``, ``_CR`` / ``_CRP`` -> ``cosmic_ray``,
+        ``_CRPHOT`` -> ``cosmic_ray_photon``); three or more real reactants say
+        nothing more.  Only then is the rate read, for whole words only and in
+        this order (so ``avgval`` sets nothing): ``photo`` -> ``uv``, ``crate``
+        -> ``cosmic_ray``, ``av`` -> ``uv``; ``ntot`` (the total density) is an
+        implied third body.  Anything else leaves driver and mechanism ``None``.
+
+        Returns
+        -------
+        dict[str, str or None]
+            The record's ``categories`` field.
         """
-        if "_PHOTON" in rr:
-            return "photo"
-        if any(c in rr for c in ("_CR", "_CRP", "_CRPHOT")):
-            return "cosmic_ray"
+        driver = agent_driver(rr)
+        if driver is not None:
+            return categories(driver, None)
         if sum(1 for r in rr if not r.startswith("_")) >= 3:
-            return "3_body"
+            return categories(None, None)
 
         words = set(re.findall(r"\w+", rate.lower()))
-        for word, rtype in _TYPE_WORDS:
+        for word, word_driver in _DRIVER_WORDS:
             if word in words:
-                return rtype
+                return categories(word_driver, None)
 
-        return "unknown"
+        return categories(None, None, third_body="ntot" in words)
 
 
 class PrizmoReactionFallback(PrizmoReaction):
