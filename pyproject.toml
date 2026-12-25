@@ -133,7 +133,8 @@ jaff = [
   "data/*.dat",
   "db/jaff.db",
   "codegen/templating/*.lark",
-  "config/schemas/*.json"
+  "config/schemas/*.json",
+  "core/reaction/*.json"
 ]
 
 # astropy.constants injects its members dynamically at import, so static
