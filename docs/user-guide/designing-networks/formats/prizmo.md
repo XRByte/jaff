@@ -61,7 +61,7 @@ any case):
 
 | PRIZMO | JAFF | Meaning |
 | ------ | ---- | ------- |
-| `user_cr` | `crate` | Cosmic-ray ionisation rate (s⁻¹); its reactions get the type `cosmic_ray` |
+| `user_cr` | `crate` | Cosmic-ray ionisation rate (s⁻¹); its reactions get the driver `cosmic_ray` |
 | `user_Av` | `av` | Visual extinction (mag) |
 
 `d2g`, PRIZMO's dust-to-gas mass ratio (default `1e-2`), has no JAFF symbol: it stays
@@ -286,6 +286,25 @@ reproduce PRIZMO's terms, write them in the network's `.jfunc` file, in erg per 
 With radiation, a `deltaE` in `ph_E` is averaged over the photons the reaction
 absorbs in each band, as PRIZMO's photoheating averages over its spectrum.
 
+## Reaction categories
+
+A PRIZMO line names **no mechanism**, so JAFF reads the driver from what the line
+holds (see
+[Reaction categories](../../working-with-networks/reactions.md#reaction-categories)),
+first match wins:
+
+1. **An agent reactant**: `_PHOTON` gives `uv`, `_CR` and `_CRP` give `cosmic_ray`,
+   `_CRPHOT` gives `cosmic_ray_photon`.
+2. **Three or more real reactants**: nothing more is said.
+3. **A word in the rate**, whole words only, in this order: `photo` (a `PHOTO`
+   rate) gives `uv`, `crate` (`user_cr`) gives `cosmic_ray`, `av` (`user_Av`) gives
+   `uv`.
+
+Otherwise driver and mechanism are left unset. A rate with `ntot` (the total
+density) has an **implied third body**: the collision category is `3_body`.
+Dust reactions are the exception and carry a mechanism (see
+[Dust reactions](#dust-reactions)).
+
 ## Dust reactions
 
 As in PRIZMO, a reaction with a `DUST` species (an ice, e.g. `CO_DUST`) is a dust
@@ -293,7 +312,7 @@ reaction: **freeze-out** `CO -> CO_DUST []` (the rate column is ignored) or **th
 evaporation** `CO_DUST -> CO [] 1390.` (the rate column is the binding energy in K).
 JAFF names the ice species `CO(ice)` (see the species name grammar), so the
 reactions read `CO -> CO(ice)` and `CO(ice) -> CO`.
-They get the types `freeze` and `desorption_thermal`.
+They get the driver `thermal` and the mechanisms `freeze_out` and `desorption`.
 
 <!-- prettier-ignore -->
 !!! warning "No grain physics yet"

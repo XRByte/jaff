@@ -157,8 +157,7 @@ class UdfaReaction:
                 {
                     "reactants": rr,
                     "products": pp,
-                    "tmin": tmin if tmin > 0 else None,
-                    "tmax": tmax if tmax < 41000.0 else None,
+                    **self._bounds(tmin, tmax),
                     "rate": self._build_rate(rtype, *tokens[base : base + 3]),
                     "categories": cats,
                     "line": string,
@@ -166,6 +165,31 @@ class UdfaReaction:
             )
 
         return segments
+
+    @staticmethod
+    def _bounds(tmin: float, tmax: float) -> dict[str, float | None]:
+        """The ``tmin`` / ``tmax`` fields of one temperature range.
+
+        A ``Tmin`` of zero or below means no lower bound and a ``Tmax`` of
+        41000 K or above (UMIST's upper limit) no upper bound.  A range with
+        ``Tmin == Tmax`` (28 RATE22 lines) is a rate measured at that one
+        temperature: it has no bounds, so its formula applies at every
+        temperature (as UCLCHEM reads a reaction listed once).  Kept as a range
+        it would hold at no temperature (``Tmin <= T < Tmax``), and ``t_cutoff =
+        "zero"`` would drop the reaction.
+
+        Returns
+        -------
+        dict[str, float or None]
+            The ``tmin`` and ``tmax`` record fields, ``None`` for no bound.
+        """
+        if tmin == tmax:
+            return {"tmin": None, "tmax": None}
+
+        return {
+            "tmin": tmin if tmin > 0 else None,
+            "tmax": tmax if tmax < 41000.0 else None,
+        }
 
     @staticmethod
     def _build_rate(rtype: str, alpha: str, beta: str, gamma: str) -> str:

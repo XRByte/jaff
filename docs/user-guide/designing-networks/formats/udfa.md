@@ -105,6 +105,22 @@ leaves extrapolation to the user ("it is unlikely that any one prescription work
 all reactions"), and the codes differ: KROME-X and UCLCHEM give zero outside a range by
 default.
 
+**A rate measured at one temperature has no bounds.** 28 Rate22 lines give a
+range with `Tmin = Tmax`, the temperature of the measurement, e.g. line 5522
+(`H2CCCH+ + C6H6`, `1.40E-09:-0.5:0.0:300:300`). JAFF reads such a line with no
+bounds: its formula applies **at every temperature**, as UCLCHEM reads a reaction
+listed once, and `t_cutoff` does not apply. 25 of them are constants; three carry
+a temperature dependence, which then extrapolates from the measured temperature:
+
+| Line       | Reaction                              | Measured at | Rate coefficient                   |
+| ---------- | ------------------------------------- | ----------- | ---------------------------------- |
+| 5522       | `H2CCCH+ + C6H6 -> C5H5CCH2+ + C2H2`  | 300 K       | `1.40e-9 (T/300)^-0.5`             |
+| 7694, 7695 | `OH + H2SiO -> HSiO + H2O`, `-> SiOH + H2O` | 873 K | `6.25e-12 exp(-85.4/T)`         |
+
+Kept as a range, `Tmin <= T < Tmax` would hold at no temperature: under
+`t_cutoff = "zero"` these reactions would vanish, and under `"clip"` the rate
+would be frozen at its measured value.
+
 **A gap between two ranges of one line is interpolated**, as the paper recommends, so
 the rate has no jump.
 
@@ -142,3 +158,4 @@ Rate22 network ships this `jaff.toml` for its eight sums of fits
 | Repeated range on a line   | —                             | kept once              | —                         | kept once, warned          |
 | Sums of fits               | added                         | added                  | added                     | added where configured     |
 | Outside a range            | no prescription               | zero below the range   | zero, unless unique       | `t_cutoff` (default clip)  |
+| `Tmin = Tmax`              | no prescription               | zero below `Tmin`      | formula everywhere        | formula everywhere         |

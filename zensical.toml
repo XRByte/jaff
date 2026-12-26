@@ -32,6 +32,7 @@ nav = [
       { "Network Formats" = [
         "user-guide/designing-networks/network-formats.md",
         "user-guide/designing-networks/formats/kida.md",
+        "user-guide/designing-networks/formats/krome.md",
         "user-guide/designing-networks/formats/prizmo.md",
         "user-guide/designing-networks/formats/udfa.md"
       ] },

@@ -74,15 +74,19 @@ those derived facts.
 
 | Attribute    | Type        | Description                                                                  |
 | ------------ | ----------- | ---------------------------------------------------------------------------- |
-| `name`       | `str`       | Chemical name exactly as written in the network file (`"H"`, `"H+"`, `"e-"`) |
+| `name`       | `str`       | Name in JAFF's [name grammar](#the-name-grammar) (`"H"`, `"o-H2"`, `"CO(ice)"`, `"e-"`) |
+| `prefix`     | `str or None` | Prefix letter (`"o"` for `o-H2`), or `None`                                |
+| `formula`    | `str`       | The formula without prefix, charge or phase tag (`"H2"` for `o-H2+`)         |
+| `phase`      | `str`       | `"gas"`, `"ice"`, `"surf"`, `"bulk"` or `"grain"`                            |
 | `mass`       | `float`     | Total mass in **grams (CGS)**, summed over the constituent atoms             |
 | `charge`     | `int`       | Net charge in elementary-charge units (`0` neutral, `>0` cation, `<0` anion) |
 | `index`      | `int`       | Zero-based position of this specie inside `net.species`                      |
 | `exploded`   | `list[str]` | Sorted list of atomic symbols with repetition; the charge token is included  |
-| `serialized` | `str`       | Canonical identity string: `exploded` sorted and joined with `/`             |
+| `serialized` | `str`       | Canonical identity string: `exploded` sorted, plus the prefix and phase tag, joined with `/` |
 | `fidx`       | `str`       | Code-safe flat identifier used in generated C/Fortran/Python source          |
 | `elements`   | `Elements`  | Lazily built [`Elements`](elements.md) collection for this single specie     |
-| `is_special` | `bool`      | `True` for a pseudo-species (name starts with `_`, e.g. `_PHOTON`, `_CR`)    |
+| `is_special` | `bool`      | `True` for a pseudo-species (name starts with `_`, e.g. `_PHOTON`, `_CR`) or a catalyst (`@GRAIN`) |
+| `is_catalyst` | `bool`     | `True` for a catalyst (name starts with `@`, e.g. `@GRAIN`)                  |
 | `is_core`    | `bool`      | `not is_special` — a real species taking part in the kinetics                |
 
 <!-- prettier-ignore -->
@@ -109,6 +113,56 @@ h.latex()  # '{\\rm H}'
     expressions. If you want the atomic weight in amu, read it from the element
     data instead.
 
+### The name grammar
+
+Every species name follows **one grammar**, whatever format the network file
+uses:
+
+```text
+[prefix-]formula[charge][(phase)]
+```
+
+- **Prefix**: a lower-case letter and a hyphen in front of the formula, for a
+  form the formula alone does not tell apart. The prefixes are the zero-mass
+  `x-` rows of JAFF's atom table: `c-` cyclic, `l-` linear, `t-` terminal (isomers)
+  and `o-` ortho, `p-` para, `m-` meta (nuclear-spin states).
+- **Charge**: trailing `+` or `-` signs (`HCO+`, `He++`, `H-`).
+- **Phase tag**: `(ice)`, `(surf)` (ice surface), `(bulk)` (ice mantle) or
+  `(grain)`. **Gas is untagged**, and a grain species (`GRAIN-`) is in the `grain`
+  phase without a tag.
+
+```python
+from jaff.core.species.specie import Specie
+
+s = Specie("p-H2(ice)")
+s.prefix, s.formula, s.charge, s.phase  # ('p', 'H2', 0, 'ice')
+s.serialized  # '(ice)/H/H/p-'
+s.fidx  # 'idx_para_h2_ice'
+s.latex()  # '{\\rm pH_{2}(ice)}'
+
+Specie("o-H3+").fidx  # 'idx_ortho_h3j'
+Specie("CO(surf)").fidx  # 'idx_co_surf'
+```
+
+Each parser writes the names from its format's own notation: UCLCHEM `#CO` and
+`@CO` become `CO(surf)` and `CO(bulk)`; PRIZMO and KROME `CO_DUST` becomes
+`CO(ice)` and `H2_ORTHO` becomes `o-H2`. **Names that break the grammar are
+errors**: an unknown prefix or tag, or a suffix such as `_ORTHO`, raises a
+`ParserError`:
+
+```python
+Specie("x-H2")  # ParserError: Unknown prefix 'x-' … the known prefixes are c-, l-, m-, o-, p-, t-
+Specie("CO(foo)")  # ParserError: Unknown phase '(foo)' … the known tags are ice, surf, bulk, grain
+Specie("H2_ORTHO")  # ParserError: … written as a prefix or a tag (o-H2, CO(ice), …), not as a suffix
+```
+
+The prefix and tag change **neither the composition nor the mass**: `o-H2`,
+`H2` and `H2(ice)` have the same atoms. They are still **three species**, each
+with its own density; reference one in a rate as `n("o-H2")` (see
+[Referencing species densities](../designing-networks/auxiliary-functions.md#referencing-species-densities)).
+Where a reaction happens follows from its species' phases (see
+[Where a reaction happens](reactions.md#where-a-reaction-happens)).
+
 ### How a name becomes composition
 
 The interesting attributes are the ones the parser _derives_. The same H⁺
@@ -129,11 +183,14 @@ hp.latex()  # '{\\rm H^{+}}'
   `'-'` token, which is what lets the serialized form encode charge too.
 - `serialized` is the canonical identity. Because it is _sorted_, structural
   isomers collapse onto the same string — `HCO+` and `HOC+` both serialize to
-  `'+/C/H/O'`. The catalogue uses this as an alternate lookup key (see below),
-  and the network uses it to detect isomers and duplicate reactions.
+  `'+/C/H/O'`. The prefix and phase tag are kept (`o-H2` is `'H/H/o-'`, `CO(ice)`
+  is `'(ice)/C/O'`), so forms the name tells apart stay apart. The catalogue uses
+  this as an alternate lookup key (see below), and the network uses it to detect
+  isomers and duplicate reactions.
 - `charge` is read only from `+`/`-` characters at the _end_ of the name.
 - `fidx` is the name made safe for generated source: lower-cased, `'+' → 'j'`,
-  `'-' → 'k'`, so `H2O+` becomes `idx_h2oj`. This is the symbol the code
+  `'-' → 'k'`, so `H2O+` becomes `idx_h2oj`. A prefix is spelled as a word in
+  front and a phase tag as a word behind: `p-H2(ice)` becomes `idx_para_h2_ice`. This is the symbol the code
   generator emits to index this specie.
 - `latex()` renders the name for plots and tables — subscripted counts,
   superscripted charge, roman element font. Pass `dollars=True` to wrap it in

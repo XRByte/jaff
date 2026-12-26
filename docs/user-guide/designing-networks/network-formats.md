@@ -88,99 +88,11 @@ from PRIZMO).
 
 ## KROME Format
 
-**Source:** [kromepackage.org](https://kromepackage.org/)
-
-KROME files are **comma-separated reaction lines** whose column semantics are set by an optional `@format:` header. Global Fortran-style variable aliases can be defined with `@var:`. Other KROME declaratives (e.g. `@common:`, `@noTabNext`) are ignored. Comment lines start with `#` or `!`, and a reaction line may end with a `#` or `!` comment. A comment mentioning `grain` or `grains` **marks the reaction as a grain reaction** (type `grain`):
-
-```text
-223,H,H,H2,3d-18*sqrt(Tgas)*fA # H2 formation on grains
-```
-
-### `@format:` header
-
-```text
-@format:idx,R,R,R,P,P,P,P,tmin,tmax,rate
-```
-
-Tokens: `idx` (index), `R` (reactant), `P` (product), `tmin`/`tmax` (temperature bounds, K), `rate` (reaction rate coefficient). Tokens are case-insensitive. A header applies to **every following reaction line** until the next header; lines before any header use the default layout shown above (`idx,R,R,R,P,P,P,P,tmin,tmax,rate`). Each line must have exactly as many reactant and product slots as the active layout declares; empty slots are left blank between commas.
-
-Temperature bounds may be written `NONE` (no limit) and may carry **Fortran comparison prefixes** such as `.LE.` or `>`, which are stripped. Fortran double-precision literals (`1d4`) are accepted in bounds and rates.
-
-### Special species
-
-`E` / `e` is the electron (`e-`); `g` / `G` is the photon (`_PHOTON`); `CR`, `CRP`,
-`CRPHOT` and `PHOTON` become `_CR`, `_CRP`, `_CRPHOT` and `_PHOTON`. A photon carries no
-density, so it does not change the rate equations. It **sets the reaction type**: a photon
-reactant makes a `photo` reaction (with a radiation field, its rate then comes from the
-cross sections); a photon product makes a `recombination` when an `e-` is a reactant
-(`H+,E,,H,g`) and a `radiative_association` otherwise (`H,H+,,H2+,g`).
-
-### Conditional rates
-
-A rate may start with a Fortran condition, `if(<condition>): <rate>`; the rate then
-**applies only while the condition holds** and is 0 otherwise:
-
-```text
-24,HE+,g,,HE++,E,,,NONE,NONE,if(user_Trad.gt.1d3): 5.0d1*user_Trad**(1.63d0)
-```
-
-becomes `Piecewise((50*user_trad**1.63, user_trad > 1000), (0, True))`. The condition
-may compare with `.gt.`, `.ge.`, `.lt.`, `.le.` (or `>`, `>=`, `<`, `<=`) and combine
-comparisons with `.and.` / `.or.`; `.eq.`, `.ne.` and `.not.` are **not supported yet**. A
-row's `tmin`/`tmax` still apply on top of the condition.
-
-### Built-in temperature shortcuts
-
-As in KROME, a rate may use these names **without defining them** (names are
-case-insensitive; `Tgas` is the gas temperature in K):
-
-| Name | Value | Name | Value |
-| --- | --- | --- | --- |
-| `logT` | `log10(Tgas)` | `sqrTgas` | `sqrt(Tgas)` |
-| `lnT` | `ln(Tgas)` | `invsqrT` | `1 / sqrt(Tgas)` |
-| `Te` | `Tgas * 8.617343e-5` (eV) | `sqrT32` | `sqrt(T32)` |
-| `lnTe` | `ln(Te)` | `invsqrT32` | `1 / sqrt(T32)` |
-| `T32`, `t3` | `Tgas / 300` | `Tgas2`, `Tgas3`, `Tgas4` | `Tgas**2`, `Tgas**3`, `Tgas**4` |
-| `t4` | `Tgas / 1e4` | `T0` | `288` (K) |
-| `invT`, `invTgas` | `1 / Tgas` | `T02`, `T03`, `T04` | `T0**2`, `T0**3`, `T0**4` |
-| `invT32` | `1 / T32` | `T0inv` | `1 / T0` |
-| `invTe` | `1 / Te` | | |
-
-An `@var` of the same name **replaces the built-in value**.
-
-### Variable aliases
-
-```text
-@var:te      = tgas * 8.617343e-5
-@var:invtgas = 1e0 / tgas
-@var:t32     = tgas / 3e2
-```
-
-<!-- prettier-ignore -->
-!!! warning "No inline comments on `@var` lines"
-    A trailing comment such as `@var:x = tgas / 3e2   ! note` makes the expression
-    **unparseable**: the variable is skipped with a warning and `x` is left as a free
-    symbol in every rate that uses it. Put comments on their own line.
-
-### Example
-
-A comprehensive example can be found at `networks/COthin/react_COthin.jet`
-
-```text
-#rates for CO network similar to Glover+2010
-@var:Hnuclei = get_Hnuclei(n(:))
-@common: user_crate,user_Av,user_Tdust
-
-@var: Te = Tgas*8.617343d-5
-@var: invT = 1d0/Tgas
-
-@format:idx,R,R,R,P,P,P,Tmin,Tmax,rate
-9,He,H+,,He+,H,,NONE,1d4,1.26d-9*Tgas**(-.75)*exp(-127500d0*invT)
-10,He,H+,,He+,H,,1d4,NONE,4d-37*Tgas**4.74
-```
-
-The two lines cover adjacent temperature ranges of the same reaction, so JAFF merges
-them into **one reaction with a piecewise rate**.
+KROME networks are **comma-separated reaction lines** whose columns are set by an
+`@format:` header, with Fortran rate expressions and `@var:` aliases. They have their
+own page: [KROME Format](formats/krome.md) (columns, species names and suffixes,
+densities in rates, reaction categories, reactions on grains, conditional rates and
+built-in shortcuts).
 
 ---
 
@@ -237,13 +149,41 @@ C,CO+,NAN,CO,C+,NAN,NAN,1.1e-10,0.0,0.0,10.0,41000.0,0.0,False
 UCLCHEM encodes the reaction *mechanism* **as a keyword in a reactant slot**
 (`CRP`, `CRPHOT`, `PHOTON`, `FREEZE`, `THERM`, `DESCR`, `DEUVCR`, `DESOH2`,
 `LH`, `LHDES`, `ER`, `ERDES`, `H2FORM`, `BULKSWAP`, `SURFSWAP`). JAFF reads this
-keyword to (a) set the reaction [`type`](../working-with-networks/reactions.md#reaction-types)
-and (b) select the rate-coefficient formula. The radiation and cosmic-ray keywords
+keyword to (a) set the reaction
+[categories](../working-with-networks/reactions.md#reaction-categories) and (b) select
+the rate-coefficient formula. The radiation and cosmic-ray keywords
 `CRP`, `CRPHOT` and `PHOTON` are kept as the pseudo-species `_CRP`, `_CRPHOT` and
 `_PHOTON` (e.g. `H,CRP,…` becomes `H + _CRP -> H+ + e-`); the grain-mechanism
 keywords (`FREEZE`, `THERM`, `LH`, `BULKSWAP`, …) are **dropped** from the species
 list. Reactions with no keyword are two-body gas-phase reactions using the
 Kooij/Arrhenius form.
+
+The keyword gives the **driver and mechanism**:
+
+| Keyword    | Driver              | Mechanism                 |
+| ---------- | ------------------- | ------------------------- |
+| `PHOTON`   | `uv`                | —                         |
+| `CRP`      | `cosmic_ray`        | —                         |
+| `CRPHOT`   | `cosmic_ray_photon` | —                         |
+| `FREEZE`   | `thermal`           | `freeze_out`              |
+| `THERM`    | `thermal`           | `desorption`              |
+| `DESCR`    | `cosmic_ray`        | `desorption`              |
+| `DEUVCR`   | `cosmic_ray_photon` | `desorption`              |
+| `DESOH2`   | `thermal`           | `h2_formation_desorption` |
+| `LH`       | `thermal`           | `langmuir_hinshelwood`    |
+| `LHDES`    | `thermal`           | `langmuir_hinshelwood`    |
+| `ER`       | `thermal`           | `eley_rideal`             |
+| `ERDES`    | `thermal`           | `eley_rideal`             |
+| `H2FORM`   | `thermal`           | `h2_formation`            |
+| `BULKSWAP` | `thermal`           | `bulk_swap`               |
+| `SURFSWAP` | `thermal`           | `surface_swap`            |
+| none       | `thermal`           | —                         |
+
+`LHDES` and `ERDES` share the mechanism of `LH` and `ER`: they differ by their
+product, which leaves the ice (its name has no `(surf)` tag). `H2FORM` reactions
+(`H + H -> H2` on grains) get the **`@GRAIN` catalyst**. Where a reaction happens
+follows from its species: `#X` is read as `X(surf)` and `@X` as `X(bulk)` (see
+[Where a reaction happens](../working-with-networks/reactions.md#where-a-reaction-happens)).
 
 Not every mechanism has a closed-form, per-line rate. The gas-phase and grain
 non-thermal mechanisms (`CRP`, `CRPHOT`, `PHOTON`, `FREEZE`, `DESCR`, `DEUVCR`,

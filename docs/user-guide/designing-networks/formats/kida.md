@@ -102,6 +102,31 @@ KIDA splits such a reaction there into two rows (kida.uva.2024 has 546): for
 `HCl + C+` (γ = 2.34) an ionpol1 row for 10–412 K and an ionpol2 row for 413–800 K.
 They are **one continuous curve**.
 
+## Reaction categories
+
+The `itype` gives each reaction its **driver** and **mechanism** categories (see
+[Reaction categories](../../working-with-networks/reactions.md#reaction-categories));
+the collision category is counted from the reactants.
+
+| `itype` | Driver              | Mechanism                                                   |
+| ------- | ------------------- | ----------------------------------------------------------- |
+| 0       | `thermal`           | `grain_charging`                                            |
+| 1       | `cosmic_ray`        | —                                                           |
+| 2       | `cosmic_ray_photon` | —                                                           |
+| 3       | `uv`                | —                                                           |
+| 4       | `thermal`           | —                                                           |
+| 5       | `thermal`           | `charge_exchange`                                           |
+| 6       | `thermal`           | `radiative_association`                                     |
+| 7       | `thermal`           | `associative_detachment`                                    |
+| 8       | `thermal`           | `electron_capture`                                          |
+| 9       | `thermal`           | `recombination` (cation + `e-`), `h2_formation` (`H + H -> H2`), else — |
+| 11      | `thermal`           | `freeze_out`                                                |
+
+**itype 9 reactions are grain-assisted**: JAFF adds the `@GRAIN` catalyst to their
+reactants. itype 4 covers both ion–neutral and neutral–neutral reactions, so it
+names no mechanism. **Any other `itype` says nothing** (10, "other special
+reactions", or an unknown code): driver and mechanism are left unset.
+
 ## Temperature ranges
 
 KIDA writes `-9999` and `9999` for a bound that is "not relevant" (kida.uva.2024

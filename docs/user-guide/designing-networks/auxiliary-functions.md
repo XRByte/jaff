@@ -133,6 +133,7 @@ following conventions:
 | `n_e`             | Density of the electron (`e-`)                                         |
 | `n_<element>_nuc` | Element-nucleus sum, e.g. `n_H_nuc`, `n_He_nuc`, `n_C_nuc` (see below) |
 | `n_<species>`     | Density of the named species (see suffix rules below)                  |
+| `n("<species>")`  | Density of the species of exactly that name, e.g. `n("o-H2")`, `n("CO(ice)")` |
 
 For the general `n_<species>` form, the part after `n_` is matched against the
 network's species by its j/k-normalized identifier:
@@ -142,6 +143,20 @@ network's species by its j/k-normalized identifier:
   `H` (the single species, not a sum).
 - **The electron**: `n_e` → `e-`.
 - **Any other species**: `n_<species>` resolves to that exact species' density, e.g. `n_CO` → `CO`.
+
+A name with a **prefix or a phase tag** (`o-H2`, `CO(ice)`, see the
+[name grammar](../working-with-networks/species.md#the-name-grammar)) has no `n_`
+spelling: write it as **`n("<species>")`**, in quotes (single or double), in a
+function body, an `@var` or a network-file rate:
+
+```text
+@function freezeCO(tgas)
+    @return 1e-17 * sqrt(tgas) * n("CO(ice)") / n("p-H2")
+```
+
+The quoted name is matched **exactly**, case included, against the network's
+species names; a name that matches none raises a `ParserError` listing close
+matches. It is a density, not a parameter: it cannot name a function argument.
 
 For the element-nucleus form, `n_<element>_nuc` gives the **atom-count-weighted
 sum** of that element's density over every species bearing it (including ions),

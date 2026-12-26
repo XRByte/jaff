@@ -40,7 +40,9 @@ net.reactions.verbatim()  # ['H + _PHOTON -> H+ + e-', 'H+ + e- -> H']
     pseudo-species give a photo/CR reaction its distinct identity and
     serialization, but they are **not** real species — they are excluded from
     the kinetics and the integrated ODE state, and never appear in
-    `net.species`. See [reaction types](#reaction-types).
+    `net.species`. A **catalyst** such as `@GRAIN` is special in the same way
+    (see [Where a reaction happens](#where-a-reaction-happens)). See
+    [reaction categories](#reaction-categories).
 
 ---
 
@@ -101,8 +103,8 @@ sympy.diff(rec.get_sympy(), "tgas")  # analytic dk/dT, also symbolic
 ```
 
 A photo-reaction's rate is instead an **unevaluated** `photorates(...)` call. The
-reaction is classified as photochemical **by the parser** (via its `_PHOTON`
-reactant), not by inspecting the rate — see [reaction types](#reaction-types):
+parser gives the reaction its `uv` driver from its `_PHOTON` reactant, not by
+inspecting the rate — see [reaction categories](#reaction-categories):
 
 ```python
 net.reactions[0].rate.coefficient  # photorates(1, 13.6, 1000…000.0)
@@ -171,15 +173,17 @@ see [Analysis mode](analysis.md).
 | `rate`                | `Rate`                       | Rate per unit volume: `rate.coefficient` (symbolic rate coefficient, units depend on reaction order; read-only: the photo band rate with radiation, else the merged `rate_segments`), `rate.expanded` (`rate.coefficient` × each core reactant's density), `rate.reduced` (the same with `krate[r]`)                                                                                                                                                                                                                       |
 | `tmin`                | `float or None`              | Lower temperature bound of rate validity (K); `None` = unbounded                                                                                                                                                                                                                                                                                                                                                                           |
 | `tmax`                | `float or None`              | Upper temperature bound of rate validity (K); `None` = unbounded                                                                                                                                                                                                                                                                                                                                                                           |
-| `dE`                  | `sympy.Basic`                | Energy released per reaction event (erg), from a `.jfunc` aux function                                                                                                                                                                                                                                                                                                                                                                     |
+| `energy`              | `ReactionEnergy`             | The reaction's energy component: `energy.per_event` is the energy one event adds to the gas (erg: the `.jfunc` `deltaE<N>`, else an energy-change plugin, else the file's value, else 0), `energy.change()` its `dE/dt` term |
 | `verbatim`            | `str`                        | Human-readable equation `"R1 + R2 -> P1 + P2"`                                                                                                                                                                                                                                                                                                                                                                                             |
 | `index`               | `int`                        | File-side source number: file-order row number, **gapped** when rows merge (look one up with `net.reactions.by_source_index(n)`). Not an array subscript                                                                                                                                                                                                                                                                                  |
 | `catalogue_index`     | `int`                        | Dense `0..count-1` position inside `net.reactions`; the array subscript used by generated code                                                                                                                                                                                                                                                                                                                                             |
 | `serialized`          | `str`                        | Canonical **name-level** identity (isomer-sensitive)                                                                                                                                                                                                                                                                                                                                                                                       |
 | `serialized_exploded` | `str`                        | Canonical **atom-level** identity (isomer-insensitive)                                                                                                                                                                                                                                                                                                                                                                                     |
-| `type`                | `str`                        | Reaction type concluded by the parser (verbatim): gas-phase `"photo"`/`"cosmic_ray"`/`"3_body"`/`"unknown"`, a KIDA `itype` type (`"two_body"`, `"recombination"`, …), or a grain surface-mechanism type — see [Reaction types](#reaction-types)                                                                                                                                                                                          |
+| `categories`          | `ReactionCategories`         | One category per axis concluded by the parser: `collision`, `driver`, `mechanism` (`None` when the source does not say), and their `key` `'1_body|uv|-'` — see [Reaction categories](#reaction-categories) |
+| `phases`              | `frozenset[str]`             | Phases of the real species, from their names (`{'gas'}`, `{'gas', 'surf'}` for a freeze-out) — see [Where a reaction happens](#where-a-reaction-happens) |
+| `catalysis`           | `ReactionCatalysis`          | Whether a catalyst (`@GRAIN`) takes part: `catalysis.is_catalysed`, `catalysis.catalyst` |
 | `photo`               | `PhotoReaction or None` | The photo-reaction component, `None` for non-photo reactions: `config` (the resolved photo settings, same as `rxn.config.photo`), `xsec` (cross sections), `xsec_total` (the spectrum-averaged σ), `custom_rad_rate` (rate from a `.jfunc`, not cross-sections), `bands` (per-band data, each with its radiation `group`), `band_xsecs` (per-band table), `shielding_tables`, and `plot_xsecs()` — see [Photo-reactions](#photo-reactions-a-special-citizen) |
-| `t_cutoff`            | `str`                        | Behaviour past the outermost temperature bounds: `"clip"` or `"extrapolate"` (from [`t_cutoff`](../configuration/reference.md#networkreactions))                                                                                                                                                                                                                                                                                             |
+| `config`              | `ReactionConfig`             | The reaction's resolved settings, every key set, e.g. `config.t_cutoff`: behaviour past the outermost temperature bounds, `"clip"`, `"extrapolate"` or `"zero"` (from [`t_cutoff`](../configuration/reference.md#networkreactions)) |
 | `rate_segments`       | `RateSegments`               | The per-temperature-range pieces merged into `rate.coefficient` — see [Temperature ranges](#temperature-ranges-and-piecewise-rates)                                                                                                                                                                                                                                                                                                         |
 | `rad`                 | `ReactionRadiation`          | The reaction's radiation component: `spectral_yield` (its `.jfunc` `spectralYield`, or `None`) and `group_yields` (per radiation group, or `None`)                                                                                                                                                                                                                                                                                                |
 | `species`             | `Species`                    | Unique species on either side (reactants ∪ products), cached                                                                                                                                                                                                                                                                                                                                                                               |
@@ -276,8 +280,8 @@ sorted([r1, r0])  # [ReactionObject(H+ + e- -> H), ReactionObject(H + _PHOTON ->
 
 Because equality is by `serialized`, reactions can be used in `set`s and as
 `dict` keys. The duplicate-reaction handling at load time is **stricter** than `==`:
-two rows are duplicates only when they share the serialized form, the `type`
-_and_ the temperature range (see
+two rows are duplicates only when they share the serialized form, the
+[categories](#reaction-categories) _and_ the temperature range (see
 [Temperature ranges](#temperature-ranges-and-piecewise-rates)).
 
 Printing a reaction gives its human-readable equation; `repr` wraps it:
@@ -293,66 +297,169 @@ print(net.reactions[0])  # H + _PHOTON -> H+ + e-
 
 ---
 
-## Reaction types
+## Reaction categories
 
-The `type` attribute holds the type **concluded by the network-format parser**
-as it read the file — it does not inspect the rate expression. The parser decides
-structurally (a `_PHOTON` reactant → photo, a `_CR`/`_CRP`/`_CRPHOT` reactant →
-cosmic-ray, three or more real reactants → 3-body), so the type survives even
-custom rates. Gas-grain formats (e.g. UCLCHEM) additionally classify by the
-mechanism keyword carried in a reactant slot (`FREEZE`, `THERM`, `DESCR`, …) into
-a surface-mechanism type — see the
-[UCLCHEM format notes](../designing-networks/network-formats.md#uclchem-format).
+Each reaction carries **one category per axis** in `reaction.categories`,
+concluded by the network-format parser as it reads the file. The parser never
+inspects the rate expression, so the categories survive custom rates.
 
-Generic gas-phase types:
+- **`collision`**: how many particles meet (`1_body`, `2_body`, `3_body`,
+  `many_body`). It is counted from the reactants: electrons and grain species
+  count, agents (`_PHOTON`, `_CR`, ...) and catalysts (`@GRAIN`) do not. A parser
+  that finds an implied third body (PRIZMO's `ntot` in a rate) makes it `3_body`.
+- **`driver`**: what supplies the energy (`thermal`, `uv`, `cosmic_ray`, ...).
+- **`mechanism`**: what happens to the species (`dissociative_recombination`,
+  `freeze_out`, ...).
 
-| Type           | Meaning                                         |
-| -------------- | ----------------------------------------------- |
-| `"photo"`      | Radiation-driven (photodissociation/ionisation) |
-| `"cosmic_ray"` | Cosmic-ray driven                               |
-| `"3_body"`     | Three-body reaction                             |
-| `"unknown"`    | Unclassified                                    |
-
-The KIDA parser instead maps each reaction's `itype` to a type (a reaction with
-three or more real reactants is still `"3_body"`):
-
-| KIDA `itype` | Type                                                |
-| ------------ | --------------------------------------------------- |
-| 1, 2         | `"cosmic_ray"`                                      |
-| 3            | `"photo"`                                           |
-| 4, 5         | `"two_body"`                                        |
-| 6            | `"radiative_association"`                           |
-| 7            | `"associative_detachment"`                          |
-| 8            | `"recombination"`                                   |
-| 9            | `"grain"`                                           |
-| 10           | `"special"`                                         |
-
-Grain/ice surface-mechanism types (gas-grain networks):
-
-| Type                                                           | Mechanism                                                       |
-| -------------------------------------------------------------- | --------------------------------------------------------------- |
-| `"freeze"`                                                     | Freeze-out (accretion) onto grains                              |
-| `"desorption_thermal"`                                         | Thermal desorption                                              |
-| `"desorption_cr"`                                              | Cosmic-ray desorption                                           |
-| `"desorption_uvcr"`                                            | CR-induced UV photodesorption                                   |
-| `"desorption_h2"`                                              | H₂-formation desorption                                         |
-| `"eley_rideal"` / `"eley_rideal_desorption"`                   | Eley-Rideal surface reaction (+ reactive desorption)            |
-| `"langmuir_hinshelwood"` / `"langmuir_hinshelwood_desorption"` | Langmuir-Hinshelwood diffusion reaction (+ reactive desorption) |
-| `"h2_formation"`                                               | Parameterised H₂ formation                                      |
-| `"bulk_swap"` / `"surface_swap"`                               | Bulk↔surface ice exchange                                       |
-
-The set is **open-ended**: any string a parser supplies is stored verbatim.
+**Nothing is guessed.** When the source file does not say, the driver or
+mechanism is `None`. The PRIZMO line `H+ + E -> H` names no mechanism, so the
+recombination of the running example has neither:
 
 ```python
-net.reactions[0].type  # 'photo'
-net.reactions[1].type  # 'unknown'
-net.reactions.types()  # ['photo', 'unknown']
+rxn = net.reactions[0]
+
+rxn.categories.collision  # Category('1_body')
+rxn.categories.driver  # Category('uv')
+rxn.categories.mechanism  # None
+rxn.categories.key  # '1_body|uv|-'
+net.reactions[1].categories.key  # '2_body|-|-'
+```
+
+The **key** joins the three names (`-` for `None`) and is **part of the
+reaction's identity**: the same species under another key are another reaction,
+such as the thermal and cosmic-ray desorption of `C(surf)` (see
+[Ways to find a reaction](#ways-to-find-a-reaction)).
+
+### Category trees
+
+The categories of an axis form **trees**: `uv` is a `photon`,
+`dissociative_recombination` a `recombination`, itself an `electron_capture`.
+`in` and the filters match a category **or any below it**:
+
+```python
+"uv" in rxn.categories  # True
+"photon" in rxn.categories  # True  — uv lies below photon
+rxn.categories.driver.parent  # Category('photon')
+rxn.categories.driver.is_a("photon")  # True
+rxn.categories.driver.description  # 'Ultraviolet photon from the external radiation field'
+```
+
+Collision categories:
+
+| Category    | Below | Meaning                                                                            |
+| ----------- | ----- | ---------------------------------------------------------------------------------- |
+| `1_body`    | —     | One particle reacts; photons, cosmic rays and other agents are not counted         |
+| `2_body`    | —     | Two particles meet; electrons and grain species count, agent pseudo-species do not |
+| `3_body`    | —     | Three particles meet, the third usually carrying away energy                       |
+| `many_body` | —     | Four or more particles meet: a net or effective reaction, not one encounter        |
+
+Drivers:
+
+| Category            | Below      | Meaning                                                                                      |
+| ------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| `thermal`           | —          | No radiation or energetic particle: thermal motion, or the energy a reaction itself releases |
+| `photon`            | —          | Driven by an absorbed photon                                                                 |
+| `uv`                | `photon`   | Ultraviolet photon from the external radiation field                                         |
+| `x_ray`             | `photon`   | X-ray photon                                                                                 |
+| `cosmic_ray_photon` | `photon`   | Ultraviolet photon emitted by H2 excited by cosmic rays inside the cloud                     |
+| `particle`          | —          | Driven by the impact of an energetic particle                                                |
+| `cosmic_ray`        | `particle` | Direct impact of a cosmic-ray particle                                                       |
+
+Mechanisms:
+
+| Category                        | Below                 | Meaning                                                                  |
+| ------------------------------- | --------------------- | ------------------------------------------------------------------------ |
+| `ionisation`                    | —                     | A species loses an electron and becomes a cation                         |
+| `dissociation`                  | —                     | A species breaks into fragments                                          |
+| `detachment`                    | —                     | An anion loses its extra electron                                        |
+| `electron_capture`              | —                     | A species captures a free electron (KIDA type 8)                         |
+| `recombination`                 | `electron_capture`    | A cation captures an electron                                            |
+| `dissociative_recombination`    | `recombination`       | Cation + electron gives neutral fragments                                |
+| `radiative_recombination`       | `recombination`       | Cation + electron gives a neutral and a photon                           |
+| `electron_attachment`           | `electron_capture`    | A neutral captures an electron and becomes an anion                      |
+| `radiative_electron_attachment` | `electron_attachment` | Neutral + electron gives an anion and a photon                           |
+| `association`                   | —                     | Two species combine into one product                                     |
+| `radiative_association`         | `association`         | Two species combine and emit a photon                                    |
+| `associative_detachment`        | `association`         | An anion and a neutral combine and release an electron                   |
+| `ion_neutral`                   | —                     | An ion reacts with a neutral                                             |
+| `neutral_neutral`               | —                     | Two neutrals react                                                       |
+| `charge_exchange`               | —                     | An electron moves from one species to another (KIDA type 5)              |
+| `mutual_neutralisation`         | —                     | A cation and an anion neutralise each other                              |
+| `collisional_dissociation`      | —                     | A collision breaks a species apart (UMIST CD)                            |
+| `grain_charging`                | —                     | Charge moves between a gas species and a grain (KIDA type 0)             |
+| `freeze_out`                    | —                     | A gas species sticks to a grain                                          |
+| `desorption`                    | —                     | An ice species returns to the gas; the driver says what heats or hits it |
+| `chemical_desorption`           | `desorption`          | A surface reaction's energy ejects its product into the gas              |
+| `encounter_desorption`          | `desorption`          | A species desorbs on meeting another on an H2-covered surface            |
+| `h2_formation_desorption`       | `desorption`          | The energy of H2 forming on the surface ejects a species                 |
+| `sputtering`                    | `desorption`          | Cosmic-ray impacts knock ice species into the gas                        |
+| `surface_reaction`              | —                     | Species react on or in the ice                                           |
+| `langmuir_hinshelwood`          | `surface_reaction`    | Two adsorbed species diffuse, meet and react                             |
+| `eley_rideal`                   | `surface_reaction`    | A gas species lands directly on an adsorbed one and reacts               |
+| `non_diffusive`                 | `surface_reaction`    | A species reacts as it forms, without diffusing                          |
+| `h2_formation`                  | `surface_reaction`    | Two H atoms form H2 on a grain                                           |
+| `complex_reaction`              | `surface_reaction`    | Surface reaction with a special rate (Nautilus type 31)                  |
+| `transfer`                      | —                     | A species moves between ice layers without reacting                      |
+| `surface_swap`                  | `transfer`            | A surface species moves into the bulk ice                                |
+| `bulk_swap`                     | `transfer`            | A bulk species moves to the surface                                      |
+| `refractory_storage`            | `transfer`            | An ice species is locked into a refractory form (Nautilus type 98)       |
+| `excited_species`               | —                     | Reactions of suprathermal (excited) ice species                          |
+| `excitation`                    | `excited_species`     | A cosmic ray excites an ice species                                      |
+| `relaxation`                    | `excited_species`     | An excited ice species returns to its ground state                       |
+| `excited_reaction`              | `excited_species`     | An excited ice species reacts                                            |
+| `radiolysis`                    | —                     | A cosmic ray breaks an ice species into fragments                        |
+
+The vocabulary is fixed (`jaff.core.reaction.categories.CATEGORIES`); naming a
+category outside it raises `KeyError` with close matches.
+
+### Where each format's categories come from
+
+| Format  | Driver                                          | Mechanism                                 | Details                                                               |
+| ------- | ----------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
+| KIDA    | `itype`                                         | `itype`, for some species                 | [KIDA](../designing-networks/formats/kida.md#reaction-categories)     |
+| UMIST   | the reaction-type code                          | the reaction-type code                    | [UMIST](../designing-networks/formats/udfa.md#reaction-categories)    |
+| UCLCHEM | agent reactant or mechanism keyword             | mechanism keyword                         | [UCLCHEM](../designing-networks/network-formats.md#mechanism-keywords) |
+| PRIZMO  | agent reactant, else a word in the rate         | dust reactions only                       | [PRIZMO](../designing-networks/formats/prizmo.md#reaction-categories) |
+| KROME   | agent reactant, `# grain` comment, rate words   | recombination on grains, photo-products   | [KROME](../designing-networks/formats/krome.md#reaction-categories) |
+
+An **agent reactant** names the driver in every format: `_PHOTON` gives `uv`,
+`_CR` and `_CRP` give `cosmic_ray`, `_CRPHOT` gives `cosmic_ray_photon`.
+
+### Where a reaction happens
+
+Where a reaction happens is **not a category**: it follows from its species.
+A species name carries its phase as a tag (`CO(ice)`, `CO(surf)`, `CO(bulk)`;
+gas is untagged; see [Species](species.md)). `reaction.phases` is the set of
+phases of its real species, and `net.reactions.with_phases(*phases)` keeps the
+reactions whose phases all lie among those given (a `ValueError` names an
+unknown phase):
+
+```python
+uc = Network("uclchem_small_gas")
+
+uc.reactions.with_category("freeze_out")[0].phases  # frozenset({'gas', 'surf'})
+len(uc.reactions.with_phases("gas"))  # 379  — gas-phase only
+len(uc.reactions.with_phases("gas", "surf", "bulk"))  # 562  — all of them
+```
+
+A reaction on a grain that the grain does not take part in, such as H₂ forming
+on dust, carries the grain as a **catalyst**: `@GRAIN`, written on the reactant
+side only. A catalyst is a special species like `_PHOTON`: kept in the reaction's
+identity, left out of the species, rates, ODEs and collision count.
+
+```python
+h2 = uc.reactions.catalysed()[0]
+
+h2.verbatim  # 'H + H + @GRAIN -> H2'
+h2.catalysis.is_catalysed  # True
+h2.catalysis.catalyst  # SpecieObject('@GRAIN')
+h2.phases  # frozenset({'gas'})  — the catalyst does not count
 ```
 
 ### Temperature ranges and piecewise rates
 
 A reaction is valid over `[tmin, tmax]`. When the **same** reaction (same species
-_and_ same `type`) appears in the network file across several **disjoint**
+_and_ same categories) appears in the network file across several **disjoint**
 temperature ranges — a common way to fit a rate accurately over a wide
 temperature span — JAFF keeps each range as a `RateSegment` and merges them into
 a single **piecewise** rate expression on `net.reactions[i].rate.coefficient`:
@@ -385,10 +492,10 @@ reaction must form a well-ordered sequence:
   warning; `error` makes it fatal).
 
 <!-- prettier-ignore -->
-!!! note "Different mechanisms are different reactions"
-    Two file rows with the same species but a different `type` (e.g. thermal vs
+!!! note "Different categories are different reactions"
+    Two file rows with the same species but different categories (e.g. thermal vs
     cosmic-ray desorption) are **not** merged — they are distinct reactions with
-    their own rates. Only same-species **and** same-`type` rows over disjoint
+    their own rates. Only same-species **and** same-category rows over disjoint
     ranges are stitched into one piecewise rate.
 
 ### Photo-reactions, a special citizen
@@ -434,7 +541,7 @@ net.reactions.photo_reaction_indices()  # [0]     — their positions
 ```
 
 When radiation is disabled, a photo-reaction's rate is a `photorates(n, lo, hi)` call,
-where `n` is its **1-based position** in `net.reactions.with_type("photo")` and `lo`/`hi`
+where `n` is its **1-based position** in `net.reactions.photo_reactions()` and `lo`/`hi`
 are the band edges:
 
 ```python
@@ -462,14 +569,19 @@ net.reactions["H._PHOTON__H+.e-"]  # by serialized form
 
 String lookup returns a **single** `Reaction` when the key is unique, and
 raises `KeyError` when it is absent. Several reactions can share one serialized
-form or verbatim string when they differ only by mechanism/`type` (e.g. thermal
-vs cosmic-ray desorption); for such an ambiguous key the lookup returns a
-`list` of all of them. To always get one reaction, use a
-`(serialized, type)` tuple:
+form or verbatim string when they differ only by their
+[categories](#reaction-categories) (e.g. thermal vs cosmic-ray desorption); for
+such an ambiguous key the lookup returns a `list` of all of them. To get one
+reaction, add a category: the lookup succeeds when **exactly one** of them has
+that category or one below it.
 
 ```python
-net.reactions["C(surf)__C", "desorption_thermal"]  # exact reaction
-net.reactions["C(surf)__C", "desorption_cr"]  # the other mechanism
+uc = Network("uclchem_small_gas")
+
+uc.reactions["C(surf)__C"]  # list of 4: cosmic_ray, cosmic_ray_photon, thermal (2)
+uc.reactions["C(surf)__C", "cosmic_ray"]  # the cosmic-ray desorption
+uc.reactions["C(surf)__C", "h2_formation_desorption"]  # one of the thermal two
+uc.reactions["C(surf)__C", "thermal"]  # KeyError: two thermal desorptions
 ```
 
 The typed helpers:
@@ -478,10 +590,10 @@ The typed helpers:
 net.reactions.from_verbatim("H + _PHOTON -> H+ + e-")  # Reaction or None
 net.reactions.from_serialized(
     "H._PHOTON__H+.e-"
-)  # list[Reaction] (all types); KeyError if none
+)  # list[Reaction] (all categories); KeyError if none
 net.reactions.all("H._PHOTON__H+.e-")  # Vector[Reaction], [] if none
 net.reactions.get(
-    "H + _PHOTON -> H+ + e-", type="photo"
+    "H + _PHOTON -> H+ + e-", category="uv"
 )  # Reaction or None; never raises
 net.reactions.by_source_index(0)  # by file-side number (Reaction.index), or None
 ```
@@ -489,8 +601,8 @@ net.reactions.by_source_index(0)  # by file-side number (Reaction.index), or Non
 `from_serialized` always returns a **list** (every reaction with that serialized
 form) and raises `KeyError` when there is none; `all` is the same but yields an
 empty `Vector` instead of raising when the key is absent. `get` resolves a
-`(serialized, type)` pair and returns `None` rather than raising on a miss or
-ambiguity; called without `type`, a key shared by several mechanisms returns
+`(serialized, category)` pair and returns `None` rather than raising on a miss or
+ambiguity; called without `category`, a key shared by several reactions returns
 their `list`, as `net.reactions[key]` does.
 
 ### Iteration and count
@@ -503,7 +615,7 @@ equals `rxn.reactants.count`.)
 
 ```python
 for rxn in net.reactions:
-    print(f"{rxn.index:>3}  {rxn.verbatim:<16}  {rxn.type}")
+    print(f"{rxn.index:>3}  {rxn.verbatim:<16}  {rxn.categories.key}")
 
 net.reactions.count  # 2
 len(net.reactions)  # 2   — identical
@@ -516,13 +628,12 @@ Each returns a `Vector` **aligned to catalogue order**.
 | Method                  | Returns                 | h_photo result                               |
 | ----------------------- | ----------------------- | -------------------------------------------- |
 | `verbatim()`            | `Vector[str]`           | `['H + _PHOTON -> H+ + e-', 'H+ + e- -> H']` |
-| `types()`               | `Vector[str]`           | `['photo', 'unknown']`                       |
+| `categories()`          | `Vector[ReactionCategories]` | keys `1_body\|uv\|-`, `2_body\|-\|-`  |
 | `rate_coefficients()`   | `Vector[Basic]`         | the two symbolic rate coefficients           |
 | `rates()`               | `Vector[Basic]`         | the two rates (coefficient × densities)      |
 | `reactants()`           | `Vector[Species]`       | one `Species` catalogue per reaction         |
 | `products()`            | `Vector[Species]`       | one `Species` catalogue per reaction         |
 | `tmins()` / `tmaxes()`  | `Vector[float or None]` | `[None, None]` / `[None, None]`              |
-| `dE()`                  | `Vector[Basic]`         | energy expressions                           |
 | `serialized()`          | `Vector[str]`           | `['H._PHOTON__H+.e-', 'H+.e-__H']`           |
 | `serialized_exploded()` | `Vector[str]`           | atom-level serialized strings                |
 
@@ -531,20 +642,23 @@ Each returns a `Vector` **aligned to catalogue order**.
     Each element is a full [`Species`](species.md) catalogue, not a list of
     strings. Call `.names()` on it if you want the names.
 
-### Filter by type
+### Filters
 
 ```python
-net.reactions.photo_reactions()  # the photo subset
-net.reactions.with_type("cosmic_ray")  # cosmic-ray reactions
-net.reactions.with_type("unknown")  # everything unclassified
+net.reactions.photo_reactions()  # the photo subset (uv driver, a photo component)
+net.reactions.with_category("photon")  # uv, x_ray and cosmic_ray_photon reactions
+net.reactions.with_category("2_body")  # two-body reactions
+net.reactions.with_category("recombination")  # every kind of recombination
+net.reactions.with_phases("gas")  # gas-phase reactions
+net.reactions.catalysed()  # reactions with a catalyst (@GRAIN)
 net.reactions.with_format("prizmo")  # reactions read by the PRIZMO parser
 net.reactions.radiation_emitters()  # reactions with a spectralYield<N>
 ```
 
-The type key is **whatever string the parser stored** — the gas-phase set
-`"photo"`, `"cosmic_ray"`, `"3_body"`, `"unknown"` (there is no `"CR"`), the
-KIDA `itype` types (`"two_body"`, `"recombination"`, …), plus any grain
-surface-mechanism type (see [Reaction types](#reaction-types)).
+`with_category` takes **any name of the vocabulary**, on any axis, and matches it
+or a category below it (see [Category trees](#category-trees)); an unknown name
+raises `KeyError`. Reactions whose source says nothing on an axis are found by
+leaving them out: `[r for r in net.reactions if r.categories.driver is None]`.
 
 ---
 
@@ -640,7 +754,7 @@ Without `grid` everything **shares one axes**; with `grid` each top-level item i
 from jaff.plotting import plot_rates, plot_xsecs
 
 big = Network("uclchem_small_gas")  # h_photo has only two reactions
-r = list(big.reactions.with_type("unknown"))
+r = list(big.reactions.with_category("thermal"))
 plot_rates(r[:5])  # five curves, one axes
 plot_rates([r[0], [r[1], r[2]]], grid=(1, 2))  # two panels
 plot_rates(r[:12], grid=(3, 4))  # one panel per reaction (12 cells)
@@ -700,12 +814,15 @@ def pathways(net, species_name):
 pathways(net, "H+")
 ```
 
-### Group reactions by type
+### Group reactions by category
 
 ```python
 from collections import Counter
 
-Counter(net.reactions.types())  # Counter({'photo': 1, 'unknown': 1})
+Counter(c.key for c in net.reactions.categories())
+# Counter({'1_body|uv|-': 1, '2_body|-|-': 1})
+Counter(str(c.driver) for c in net.reactions.categories())
+# Counter({'uv': 1, 'None': 1})
 ```
 
 ### Export to CSV
@@ -715,13 +832,15 @@ import csv
 
 with open("reactions.csv", "w", newline="") as f:
     w = csv.writer(f)
-    w.writerow(["index", "reaction", "type", "tmin", "tmax", "n_reactants", "n_products"])
+    w.writerow(
+        ["index", "reaction", "categories", "tmin", "tmax", "n_reactants", "n_products"]
+    )
     for rxn in net.reactions:
         w.writerow(
             [
                 rxn.index,
                 rxn.verbatim,
-                rxn.type,
+                rxn.categories.key,
                 rxn.tmin,
                 rxn.tmax,
                 len(rxn.reactants),

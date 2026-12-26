@@ -209,10 +209,14 @@ expanded into this form:
 | `n_<element>_nuc` (e.g. `n_H_nuc`, `n_He_nuc`) | sum over element-bearing species, **weighted** by atom count |
 | `n_e`                                          | electron density                                             |
 | `n_<species>` (e.g. `n_CO`, `n_Hj`, `n_Hk`)    | `nden[idx_X]` for that one species (`j`→`+`, `k`→`-`)        |
+| `n("<species>")` (e.g. `n("o-H2")`, `n("CO(ice)")`) | `nden[idx_X]` for the species of exactly that name       |
 | `rc_<N>` (e.g. `rc_12`)                        | rate of the reaction numbered `<N>` in the source file       |
 | `chi_pe`                                       | the dust photoelectric `chi` (needs radiation and dust)      |
 
-Name matching is **case-insensitive**.
+Name matching is **case-insensitive**, except in `n("<species>")`: a name with a
+prefix or a phase tag (`p-H2(ice)`) has no `n_` spelling, so it is written in
+quotes and matched **exactly**. A name that matches no species raises a
+`ParserError` listing close matches.
 
 For example, a cosmic-ray ionization rate written with the `n_H_nuc` shorthand
 comes out as a weighted `nden` sum (note `2*nden[3]` — H₂ contributes two H
@@ -220,7 +224,7 @@ atoms):
 
 ```python
 g = Network("networks/GOW/GOW.jet")
-g.reactions.with_type("cosmic_ray")[0].rate.coefficient
+g.reactions.with_category("cosmic_ray")[0].rate.coefficient
 # crate*(1.5*nden[0]/(nden[0] + nden[10] + nden[14] + nden[15] + 3*nden[16] + nden[1] + 2*nden[3] + 2*nden[4]) + ...)
 ```
 

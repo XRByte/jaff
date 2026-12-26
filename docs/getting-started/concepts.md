@@ -124,7 +124,10 @@ H.latex()  # '{\\rm H}'      ← latex() is a method, not an attribute
 
 The attributes worth knowing up front:
 
-- `name` — the formula exactly as written in the file;
+- `name` — the species in JAFF's name grammar,
+  `[prefix-]formula[charge][(phase)]`: `H2`, `o-H2` (ortho), `HCO+`, `CO(ice)`.
+  Each parser writes it from its format's own notation (UCLCHEM `#CO` becomes
+  `CO(surf)`, PRIZMO `CO_DUST` becomes `CO(ice)`);
 - `mass` — total mass in **grams (CGS)**, summed over the constituent atoms;
 - `charge` — net charge in elementary-charge units (`0` neutral, `>0` cation,
   `<0` anion);
@@ -154,7 +157,7 @@ an energy budget.
 rxn = net.reactions[0]
 
 rxn.verbatim  # 'H + _PHOTON -> H+ + e-'   ← verbatim is an attribute
-rxn.type  # 'photo'                     ← type is an attribute
+rxn.categories.key  # '1_body|uv|-'        ← one category per axis
 rxn.rate.coefficient  # a SymPy expression for the rate coefficient
 rxn.rate.expanded  # the coefficient times the reactant densities
 rxn.reactants  # species consumed
@@ -167,9 +170,10 @@ rxn.products  # species created
   and emitted as code;
 - `rate.expanded` — `rate.coefficient` times the number density of each reactant
   (also a SymPy expression; pseudo-species such as `_PHOTON` carry no density);
-- `type` — the classification (`photo`, `cosmic_ray`, `3_body`, `unknown`, or a
-  grain surface-mechanism type such as `freeze`/`desorption_*` in gas-grain
-  networks), concluded by the network-format parser as it reads the file;
+- `categories` — one category per axis, concluded by the network-format parser
+  as it reads the file: `collision` (`1_body`, `2_body`, ...), `driver` (`thermal`,
+  `uv`, `cosmic_ray`, ...) and `mechanism` (`dissociative_recombination`,
+  `freeze_out`, ...); a driver or mechanism the file does not give is `None`;
 - `tmin` / `tmax` — the temperature window the rate is valid over (`None` means
   unbounded);
 - `verbatim` — the human-readable reaction string.
@@ -181,10 +185,10 @@ $$k(T) = \alpha \left(\frac{T}{300}\right)^\beta e^{-\gamma/T}$$
 with $\alpha$ the pre-exponential factor, $\beta$ the temperature exponent,
 $\gamma$ the activation parameter, and $T$ the temperature in Kelvin.
 Photo-reactions instead carry a `photorates(...)` call and a `_PHOTON`
-pseudo-reactant — the parser uses the latter to classify them as photo-reactions
-(the `type` attribute no longer inspects the rate). The
+pseudo-reactant — the parser gives them the `uv` driver from the latter, never
+from the rate. The
 [Reactions page](../user-guide/working-with-networks/reactions.md)
-goes through every reaction type and the catalogue API.
+goes through the reaction categories and the catalogue API.
 
 ---
 
@@ -356,7 +360,7 @@ for sp in net.species:
     print(f"{sp.name}: {sp.mass:.3e} g  charge {sp.charge:+d}")
 
 for rxn in net.reactions:
-    print(f"{rxn.verbatim}  [{rxn.type}]")
+    print(f"{rxn.verbatim}  [{rxn.categories.key}]")
 ```
 
 The code-generation pass is a `jaffgen` invocation over your templates, exactly
