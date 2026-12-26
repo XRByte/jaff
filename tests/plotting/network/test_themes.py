@@ -1,5 +1,5 @@
 # ABOUTME: Tests for network-visualisation colour themes: registry, resolution and
-# ABOUTME: reaction-type colour assignment (first appearance, unknown, overflow)
+# ABOUTME: reaction-category colour assignment (commonest first, unknown, overflow)
 
 from dataclasses import fields
 
@@ -9,9 +9,9 @@ from matplotlib.colors import is_color_like
 from jaff.plotting.network._themes import (
     NETWORK_THEMES,
     NetworkTheme,
-    legend_types,
+    legend_labels,
     resolve_theme,
-    type_colours,
+    label_colours,
 )
 
 NAMES = ["vivid", "okabe", "neutral", "muted", "print", "dark"]
@@ -43,32 +43,36 @@ def test_unknown_theme_lists_choices():
         resolve_theme("nope")
 
 
-def test_vivid_has_ten_type_colours():
-    assert len(NETWORK_THEMES["vivid"].types) == 10
+def test_vivid_has_ten_category_colours():
+    assert len(NETWORK_THEMES["vivid"].categories) == 10
 
 
-def test_type_colours_by_first_appearance():
+def test_category_colours_commonest_first():
     theme = NETWORK_THEMES["vivid"]
-    colours = type_colours(theme, ["photo", "two_body", "photo", "unknown"])
+    colours = label_colours(theme, ["photo", "two_body", "photo", "unknown"])
 
     assert colours == {
-        "photo": theme.types[0],
-        "two_body": theme.types[1],
+        "photo": theme.categories[0],
+        "two_body": theme.categories[1],
         "unknown": theme.other,
     }
 
 
-def test_overflow_types_share_other():
-    theme = NetworkTheme(**{**NETWORK_THEMES["vivid"].__dict__, "types": ("#000000",)})
-    colours = type_colours(theme, ["a", "b", "c"])
+def test_overflow_categories_share_other():
+    theme = NetworkTheme(
+        **{**NETWORK_THEMES["vivid"].__dict__, "categories": ("#000000",)}
+    )
+    colours = label_colours(theme, ["a", "b", "c"])
 
     assert colours == {"a": "#000000", "b": theme.other, "c": theme.other}
 
 
-def test_legend_types_collapse_other():
-    theme = NetworkTheme(**{**NETWORK_THEMES["vivid"].__dict__, "types": ("#000000",)})
+def test_legend_labels_collapse_other():
+    theme = NetworkTheme(
+        **{**NETWORK_THEMES["vivid"].__dict__, "categories": ("#000000",)}
+    )
 
-    assert legend_types(theme, ["a", "unknown", "b", "c"]) == [
+    assert legend_labels(theme, ["a", "unknown", "b", "c"]) == [
         ("a", "#000000"),
         ("other", theme.other),
     ]
@@ -77,7 +81,7 @@ def test_legend_types_collapse_other():
 def test_legend_labels_are_readable():
     theme = NETWORK_THEMES["vivid"]
 
-    assert legend_types(theme, ["two_body"])[0][0] == "two body"
+    assert legend_labels(theme, ["two_body"])[0][0] == "two body"
 
 
 def _contrast(a: str, b: str) -> float:
@@ -118,7 +122,7 @@ def test_text_on_picks_the_higher_contrast(name):
     from jaff.plotting.network._common import text_on
 
     theme = NETWORK_THEMES[name]
-    for fill in [*theme.types, theme.other, *theme.consumed]:
+    for fill in [*theme.categories, theme.other, *theme.consumed]:
         chosen = text_on(fill, theme)
         other = theme.ink if chosen == theme.surface else theme.surface
         assert _contrast(fill, chosen) >= _contrast(fill, other), fill
@@ -128,9 +132,9 @@ def test_legend_entries_keep_the_network_colours():
     from jaff.plotting.network._themes import legend_entries
 
     theme = NETWORK_THEMES["vivid"]
-    colours = type_colours(theme, ["two_body", "photo", "unknown"])
+    colours = label_colours(theme, ["two_body", "photo", "unknown"])
 
     assert legend_entries(theme, colours, ["photo", "unknown", "photo"]) == [
-        ("photo", theme.types[1]),
+        ("photo", theme.categories[1]),
         ("other", theme.other),
     ]

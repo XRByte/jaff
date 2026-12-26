@@ -98,6 +98,7 @@ class NetworkVisualizer:
         self,
         *,
         theme: str | NetworkTheme = "vivid",
+        category: str = "auto",
         save: str | Path | None = None,
         show: bool = True,
         close: bool = True,
@@ -108,7 +109,7 @@ class NetworkVisualizer:
         """Draw the species and reactions as a layered graph.
 
         Species sit in columns by atom count; each reaction is a square, coloured
-        by its type and labelled with its position in ``net.reactions``, with its
+        by its category and labelled with its position in ``net.reactions``, with its
         equation above it. Grey lines lead from reactants into the reaction and
         arrows lead out to its products.
 
@@ -117,6 +118,12 @@ class NetworkVisualizer:
         theme : str or NetworkTheme, optional
             Colour theme: a name in :data:`~jaff.plotting.NETWORK_THEMES` or a
             theme object, by default ``"vivid"``.
+        category : {"auto", "driver", "mechanism", "collision"}, optional
+            Reaction category the colours and shapes show, by default
+            ``"auto"``: the mechanism, else the driver. The commonest seven
+            categories get their own colour and shape; the rest, and reactions
+            with none, share the "other" entry. The legend is headed by the
+            choice (``REACTION CATEGORY`` for ``"auto"``).
         save : str or Path, optional
             File to save the figure to; the format follows the suffix.
         show : bool, optional
@@ -135,10 +142,10 @@ class NetworkVisualizer:
             enabled (see :class:`~jaff.core.analysis.Analysis`). Colours go
             logarithmically from the smallest value drawn to the largest along
             the theme's colormap; values more than 12 decades below the largest
-            get the lowest colour. The reaction type is then shown by the marker
+            get the lowest colour. The reaction category is then shown by the marker
             shape alone; the colour bar heads the legend panel, and the
             labelled analysis values close it. By default reactions are
-            coloured by type.
+            coloured by category.
         rate_cmap : str or Colormap, optional
             With *colour_by*: a matplotlib colormap (or its name) to use, as
             given, instead of the theme's ``rates`` colormap.
@@ -151,14 +158,15 @@ class NetworkVisualizer:
         Raises
         ------
         ValueError
-            If *theme* names no registered theme, *colour_by* is unknown or
+            If *theme* names no registered theme, *category* is unknown,
+            *colour_by* is unknown or
             given with analysis mode off, a value is missing, or *rate_cmap* is
             given without *colour_by*.
         """
         th = resolve_theme(theme)
         everything = range(len(self.network.reactions))
         rated = self._rate_colours(everything, th, colour_by, rate_cmap)
-        legend = legend_widths(self.network, th)
+        legend = legend_widths(self.network, th, category)
         layout = graph_layout(
             self.network,
             text_width,
@@ -166,7 +174,7 @@ class NetworkVisualizer:
             colour_bar=rated is not None,
             values=rated.values if rated is not None else (),
         )
-        fig, ax = draw_graph(self.network, layout, th, rated)
+        fig, ax = draw_graph(self.network, layout, th, category, rated)
 
         return finish(fig, ax, theme=th, save=save, show=show, close=close, tight=tight)
 
@@ -174,6 +182,7 @@ class NetworkVisualizer:
         self,
         *,
         theme: str | NetworkTheme = "vivid",
+        category: str = "auto",
         save: str | Path | None = None,
         show: bool = True,
         close: bool = True,
@@ -182,7 +191,7 @@ class NetworkVisualizer:
         """Draw the net stoichiometry matrix: products minus reactants.
 
         One row per reaction (its equation, then its position in
-        ``net.reactions`` in a circle coloured by type) and one column per
+        ``net.reactions`` in a circle coloured by category) and one column per
         species, grouped by atom count. A cell shows how many of the species the
         reaction consumes or produces; the theme's colours tell which.
 
@@ -191,6 +200,12 @@ class NetworkVisualizer:
         theme : str or NetworkTheme, optional
             Colour theme: a name in :data:`~jaff.plotting.NETWORK_THEMES` or a
             theme object, by default ``"vivid"``.
+        category : {"auto", "driver", "mechanism", "collision"}, optional
+            Reaction category the colours and shapes show, by default
+            ``"auto"``: the mechanism, else the driver. The commonest seven
+            categories get their own colour and shape; the rest, and reactions
+            with none, share the "other" entry. The legend is headed by the
+            choice (``REACTION CATEGORY`` for ``"auto"``).
         save : str or Path, optional
             File to save the figure to; the format follows the suffix.
         show : bool, optional
@@ -211,12 +226,12 @@ class NetworkVisualizer:
         Raises
         ------
         ValueError
-            If *theme* names no registered theme.
+            If *theme* names no registered theme or *category* is unknown.
         """
         th = resolve_theme(theme)
-        widths = stoichiometry_legend_widths(self.network, th)
+        widths = stoichiometry_legend_widths(self.network, th, category)
         layout = matrix_layout(self.network, text_width, widths)
-        fig, ax = draw_stoichiometry(self.network, layout, th)
+        fig, ax = draw_stoichiometry(self.network, layout, th, category)
 
         return finish(fig, ax, theme=th, save=save, show=show, close=close, tight=tight)
 
@@ -225,6 +240,7 @@ class NetworkVisualizer:
         name: str,
         *,
         theme: str | NetworkTheme = "vivid",
+        category: str = "auto",
         save: str | Path | None = None,
         show: bool = True,
         close: bool = True,
@@ -237,7 +253,7 @@ class NetworkVisualizer:
         The species sits in the middle. On its left are the reactions forming
         it, each with its other reactants further left; on its right the
         reactions destroying it, each with its other products further right.
-        Reactions are numbered squares coloured by type with their equation
+        Reactions are numbered squares coloured by category with their equation
         above, as in :meth:`graph`. A reaction with the species on both sides
         and no net change is left out.
 
@@ -248,6 +264,12 @@ class NetworkVisualizer:
         theme : str or NetworkTheme, optional
             Colour theme: a name in :data:`~jaff.plotting.NETWORK_THEMES` or a
             theme object, by default ``"vivid"``.
+        category : {"auto", "driver", "mechanism", "collision"}, optional
+            Reaction category the colours and shapes show, by default
+            ``"auto"``: the mechanism, else the driver. The commonest seven
+            categories get their own colour and shape; the rest, and reactions
+            with none, share the "other" entry. The legend is headed by the
+            choice (``REACTION CATEGORY`` for ``"auto"``).
         save : str or Path, optional
             File to save the figure to; the format follows the suffix.
         show : bool, optional
@@ -266,10 +288,10 @@ class NetworkVisualizer:
             enabled (see :class:`~jaff.core.analysis.Analysis`). Colours go
             logarithmically from the smallest value drawn to the largest along
             the theme's colormap; values more than 12 decades below the largest
-            get the lowest colour. The reaction type is then shown by the marker
+            get the lowest colour. The reaction category is then shown by the marker
             shape alone; the colour bar heads the legend panel, and the
             labelled analysis values close it. By default reactions are
-            coloured by type.
+            coloured by category.
         rate_cmap : str or Colormap, optional
             With *colour_by*: a matplotlib colormap (or its name) to use, as
             given, instead of the theme's ``rates`` colormap.
@@ -284,7 +306,8 @@ class NetworkVisualizer:
         KeyError
             If the network has no species *name*.
         ValueError
-            If *theme* names no registered theme, *colour_by* is unknown or
+            If *theme* names no registered theme, *category* is unknown,
+            *colour_by* is unknown or
             given with analysis mode off, a value is missing, or *rate_cmap* is
             given without *colour_by*.
         """
@@ -293,7 +316,7 @@ class NetworkVisualizer:
         rated = self._rate_colours(
             involved(self.network, specie), th, colour_by, rate_cmap
         )
-        legend = species_legend_widths(self.network, specie, th)
+        legend = species_legend_widths(self.network, specie, th, category)
         layout = species_layout(
             self.network,
             specie,
@@ -302,6 +325,6 @@ class NetworkVisualizer:
             colour_bar=rated is not None,
             values=rated.values if rated is not None else (),
         )
-        fig, ax = draw_species(self.network, layout, th, rated)
+        fig, ax = draw_species(self.network, layout, th, category, rated)
 
         return finish(fig, ax, theme=th, save=save, show=show, close=close, tight=tight)

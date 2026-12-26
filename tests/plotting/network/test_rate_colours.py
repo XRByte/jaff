@@ -140,7 +140,7 @@ def _expected_colours(net, indices, cmap, rates=False):
     return {i: to_hex(cmap(p)) for i, p in zip(indices, pos)}
 
 
-def test_without_colour_by_the_type_colours_stay(net):
+def test_without_colour_by_the_category_colours_stay(net):
     _, ax = NetworkVisualizer(net).graph(show=False)
 
     assert len(ax.images) == 0
@@ -201,7 +201,7 @@ def test_rate_cmap_overrides_the_theme(net):
         assert to_hex(marker.get_facecolor()) == expected[int(gid.split(":")[1])]
 
 
-def test_type_legend_shows_shapes_only(net):
+def test_category_legend_shows_shapes_only(net):
     _, ax = NetworkVisualizer(net).graph(show=False, colour_by=K)
     theme = NETWORK_THEMES["vivid"]
     markers = [

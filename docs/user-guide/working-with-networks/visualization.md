@@ -34,10 +34,11 @@ the full reference.
   ("0–1 ATOMS", "2 ATOMS", ...): reading left to right follows molecules being
   built up. Electrons and other atom-free species share the first column.
 - **Reactions** are small markers labelled with their position in
-  `net.reactions`, with the equation written above. The reaction type sets both
-  the marker's colour and its shape (square, circle, diamond, triangle,
-  hexagon, pentagon, inverted triangle, in order of first appearance), so the
-  type stays readable in print and for colour-blind readers. A reaction between species of one column sits beside that column; one
+  `net.reactions`, with the equation written above. The reaction's category
+  (see [Category colouring](#category-colouring)) sets both the marker's colour
+  and its shape (square, circle, diamond, triangle, hexagon, pentagon, inverted
+  triangle, commonest category first), so the category stays readable in print
+  and for colour-blind readers. A reaction between species of one column sits beside that column; one
   linking columns sits between them. Crowded gutters split into several
   sub-columns, reactions reaching further right placed further right.
 - **Edges**: thin grey lines lead from each reactant into its reaction; coloured
@@ -50,7 +51,7 @@ short.
 ## The stoichiometry matrix
 
 `stoichiometry()` draws the **net change** `product_matrix - reactant_matrix`: one
-row per reaction (its equation, then its number in a circle coloured by type)
+row per reaction (its equation, then its number in a circle coloured by category)
 and one column per species, grouped by number of atoms. A cell shows **how many of
 the species** the reaction consumes or produces; colour tells which (in the
 default theme consumed cells are filled, produced cells outlined). A species
@@ -63,7 +64,7 @@ stays readable in networks of any size:
 
 - the species sits **in the middle**, outlined in bold;
 - on its left, the reactions **forming** it (numbered markers, shaped and
-  coloured by type, equation above), each linked to its other reactants
+  coloured by category, equation above), each linked to its other reactants
   further left;
 - on its right, the reactions **destroying** it, each linked to its other
   products further right.
@@ -72,7 +73,7 @@ A reaction forms the species when it **produces more of it than it consumes**, a
 destroys it when it consumes more; one with the species on both sides and no
 net change (a catalyst) is **left out**. Co-products of forming reactions and
 co-reactants of destroying ones appear only in the equations. The legend lists
-the reaction types shown, in the colours of the whole network.
+the reaction categories shown, in the colours of the whole network.
 
 ---
 
@@ -119,10 +120,10 @@ net.visualize.species("CO", colour_by="rate_coefficient", save="gow_co.pdf")
   lines are unchanged.
 - **Legend panel.** Under the drawing, top to bottom: the scale (a rounded
   colour bar, 4 in, centred, with up to six powers of ten, headed by the
-  quantity), the REACTION TYPE legend, then the input values. Without
-  `colour_by` only the REACTION TYPE row is drawn. The panel never makes the
-  figure wider: the type legend and the value groups wrap instead.
-- **Types.** The colour now shows the rate, so the reaction type is read from
+  quantity), the REACTION CATEGORY legend, then the input values. Without
+  `colour_by` only the REACTION CATEGORY row is drawn. The panel never makes the
+  figure wider: the category legend and the value groups wrap instead.
+- **Categories.** The colour now shows the rate, so the category is read from
   the marker shape alone; the legend draws the shapes empty.
 - **Values.** Every analysis entry with a label is listed at the bottom of the
   panel, in headed groups side by side: parameters, number densities and
@@ -151,6 +152,7 @@ All three take **the same keywords** (`species` takes the species name first):
 | keyword | default   | meaning                                                                     |
 | ------- | --------- | --------------------------------------------------------------------------- |
 | `theme` | `"vivid"` | colour theme: a name below or a `NetworkTheme`                              |
+| `category` | `"auto"` | reaction category shown: `"auto"`, `"driver"`, `"mechanism"`, `"collision"` |
 | `save`  | `None`    | file to save the figure to; the format follows the suffix                   |
 | `show`  | `True`    | show the figure (skipped on non-interactive backends)                       |
 | `close` | `True`    | close the figure in pyplot afterwards; the returned figure still works      |
@@ -161,7 +163,7 @@ All three take **the same keywords** (`species` takes the species name first):
 
 ### Themes
 
-| theme     | reaction types                         | matrix cells                         | rate colormap       |
+| theme     | reaction categories                    | matrix cells                         | rate colormap       |
 | --------- | -------------------------------------- | ------------------------------------ | ------------------- |
 | `vivid`   | saturated colours (default)            | consumed filled / produced outlined  | `YlGnBu`            |
 | `okabe`   | Okabe–Ito (colour-blind safe)          | red / blue                           | `cividis` (reversed) |
@@ -174,13 +176,29 @@ A theme's `rates` field (a `RateColormap`: a matplotlib colormap name and the
 part of it used, e.g. `RateColormap("YlGnBu", 0.3, 1.0)`) sets its rate
 colormap; the **light end is trimmed** so slow reactions stay visible.
 
-Reaction types get colours and marker shapes **in order of first appearance**. At
-most **seven types** get their own: reactions of type `unknown`, and any types
-beyond the seventh or beyond a theme's palette, share a grey "other" colour and
-an octagon.
-
 ```python
 net.visualize.graph(theme="print", save="water_co_graph.pdf", show=False)
+```
+
+### Category colouring
+
+`category` picks the **reaction category** the colours and shapes show (see
+[Reaction categories](reactions.md)):
+
+- **`"auto"`** (default): the mechanism, else the driver. One legend mixes both,
+  so `thermal` there means a thermal reaction whose source names no mechanism.
+- **`"driver"`**: what drives it (`thermal`, `uv`, `cosmic_ray`, ...).
+- **`"mechanism"`**: how it proceeds (`charge_exchange`, `freeze_out`, ...).
+- **`"collision"`**: how many bodies collide (`1_body`, `2_body`, `3_body`).
+
+The legend is headed by the choice (REACTION CATEGORY, DRIVER, MECHANISM or
+COLLISION). The **commonest seven** categories get their own colour and shape
+(ties in order of first appearance); the rest, beyond a theme's palette too,
+and reactions with nothing on the axis share a grey "other" colour and an
+octagon.
+
+```python
+net.visualize.graph(category="driver", save="water_co_drivers.pdf", show=False)
 ```
 
 ---

@@ -62,8 +62,8 @@ PANEL_SPACE = 0.25
 PANEL_GAP = 0.14
 PANEL_HEAD = 0.24
 RATE_BODY = 0.38
-#: Row pitch of the reaction-type legend in the panel (10 pt, 0.5 label spacing).
-TYPE_ROW = 0.21
+#: Row pitch of the reaction-category legend in the panel (10 pt, 0.5 label spacing).
+LEGEND_ROW = 0.21
 BAR_LENGTH = 4.0
 VALUE_ROW = 0.2
 VALUE_COLUMNS = 2
@@ -110,7 +110,7 @@ class LegendPanel:
     Attributes
     ----------
     x0 : float
-        Left edge of the type legend and value rows, inches.
+        Left edge of the category legend and value rows, inches.
     rate : bool
         Whether the rate colour bar row is drawn.
     lines : tuple of tuple of ValueBlock
@@ -122,7 +122,7 @@ class LegendPanel:
     x0: float = MARGIN
     rate: bool = False
     lines: tuple[tuple[ValueBlock, ...], ...] = ()
-    height: float = PANEL_SPACE + PANEL_HEAD + TYPE_ROW
+    height: float = PANEL_SPACE + PANEL_HEAD + LEGEND_ROW
 
 
 def _value_block(
@@ -182,11 +182,11 @@ def legend_panel(
     colour_bar: bool = False,
     values: Sequence[ValueGroup] = (),
 ) -> tuple[int, int, LegendPanel]:
-    """Type-legend columns and rows, and the panel under a drawing *width* wide.
+    """Category-legend columns and rows, and the panel under a drawing *width* wide.
 
     Rows top to bottom: the rate colour bar (with *colour_bar*), the reaction
-    types (entries *widths* inches wide, as many columns as fit) and the value
-    groups, side by side and wrapping. The type and value rows share a left
+    categories (entries *widths* inches wide, as many columns as fit) and the value
+    groups, side by side and wrapping. The category and value rows share a left
     edge, the widest of them centred; the panel never needs more than *width*.
     """
     available = width - 2 * MARGIN
@@ -194,7 +194,7 @@ def legend_panel(
     rows = max(math.ceil(len(widths) / columns), 1)
     lines = _value_lines(values, available, measure)
     content = max([_table_width(widths, columns), *(line_width(ln) for ln in lines)])
-    height = PANEL_SPACE + PANEL_HEAD + rows * TYPE_ROW
+    height = PANEL_SPACE + PANEL_HEAD + rows * LEGEND_ROW
     if colour_bar:
         height += PANEL_HEAD + RATE_BODY + PANEL_GAP
     for line in lines:

@@ -29,9 +29,9 @@ from ._layout import (
 from ._themes import (
     NetworkTheme,
     heading_colour,
-    legend_types,
-    reaction_types,
-    type_colours,
+    legend_labels,
+    reaction_labels,
+    label_colours,
 )
 
 if TYPE_CHECKING:
@@ -41,22 +41,28 @@ INSET = 0.02
 RADIUS = 0.085
 
 
-def stoichiometry_legend_widths(net: Network, theme: NetworkTheme) -> list[float]:
+def stoichiometry_legend_widths(
+    net: Network, theme: NetworkTheme, category: str = "auto"
+) -> list[float]:
     """Width in inches of each entry of the stoichiometry legend of *net*."""
-    labels = [t for t, _ in legend_types(theme, reaction_types(net.reactions))]
+    entries = legend_labels(theme, reaction_labels(net.reactions, category))
 
     return [
         text_width(t, EQUATION_FONT) + LEGEND_ENTRY
-        for t in ["consumed", "produced", *labels]
+        for t in ["consumed", "produced", *(t for t, _ in entries)]
     ]
 
 
 def draw_stoichiometry(
-    net: Network, layout: MatrixLayout, theme: NetworkTheme
+    net: Network, layout: MatrixLayout, theme: NetworkTheme, category: str = "auto"
 ) -> tuple[Figure, Axes]:
-    """Draw *layout* of *net* in *theme*; the axes are in inches, y down."""
-    types = reaction_types(net.reactions)
-    colours = type_colours(theme, types)
+    """Draw *layout* of *net* in *theme*; the axes are in inches, y down.
+
+    Each reaction's circle takes the colour of its *category* label
+    (:func:`~jaff.plotting.network._themes.reaction_labels`).
+    """
+    labels = reaction_labels(net.reactions, category)
+    colours = label_colours(theme, labels)
     width, height = layout.size
     with plt.rc_context(FONT_RC):
         fig = plt.figure(figsize=layout.size, facecolor=theme.surface)
@@ -66,9 +72,9 @@ def draw_stoichiometry(
         ax.set_axis_off()
         _groups(ax, layout, theme)
         _species(ax, net, layout, theme)
-        _rows(ax, layout, theme, colours, types)
+        _rows(ax, layout, theme, colours, labels)
         _cells(ax, net, layout, theme)
-        _legend(ax, layout, theme, types)
+        _legend(ax, layout, theme, labels)
 
     return fig, ax
 
@@ -115,9 +121,9 @@ def _species(ax, net, layout, theme) -> None:
         )
 
 
-def _rows(ax, layout, theme, colours, types) -> None:
+def _rows(ax, layout, theme, colours, labels) -> None:
     for i, (y, label) in enumerate(zip(layout.row_y, layout.labels)):
-        colour = colours[types[i]]
+        colour = colours[labels[i]]
         ax.text(
             layout.equation_x,
             y,
@@ -194,7 +200,7 @@ def _nonzero(layout: MatrixLayout):
         yield (i, j), int(layout.values[i, j])
 
 
-def _legend(ax, layout, theme, types) -> None:
+def _legend(ax, layout, theme, labels) -> None:
     produced = (
         Patch(facecolor=theme.surface, edgecolor=theme.outline, label="produced")
         if theme.produced_outline
@@ -215,7 +221,7 @@ def _legend(ax, layout, theme, types) -> None:
             markeredgecolor="none",
             label=t,
         )
-        for t, c in legend_types(theme, types)
+        for t, c in legend_labels(theme, labels)
     ]
     width, height = layout.size
     ax.legend(

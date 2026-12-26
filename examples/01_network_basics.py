@@ -231,12 +231,12 @@ def _(mo, net):
 def _(mo):
     mo.md("""
     `net.visualize` draws this structure as figures, with reactions coloured by
-    type. Most of demo1's reactions are written in formats that carry no
-    reaction type, so here we draw `networks/demos/water_co.jet`: a small,
+    category. Most of demo1's reactions are written in formats that name no
+    category, so here we draw `networks/demos/water_co.jet`: a small,
     chemically consistent network (cosmic-ray-driven formation of water and CO)
-    whose every reaction is typed. `stoichiometry()` is the net-change matrix as
+    whose every reaction has one. `stoichiometry()` is the net-change matrix as
     a figure: consumed species filled, produced species outlined, each row
-    numbered and coloured by reaction type. `graph()` lays the network out with
+    numbered and coloured by reaction category. `graph()` lays the network out with
     species in columns by atom count and each reaction as a numbered square
     between its reactants and products.
     """)

@@ -1,6 +1,6 @@
-# ABOUTME: Reaction-type marker shapes of the network figures: assignment by first
-# ABOUTME: appearance, drawing a numbered marker, and matching legend handles
-"""Marker shapes encoding the reaction type in the graph and species views."""
+# ABOUTME: Reaction-category marker shapes of the network figures: commonest category
+# ABOUTME: first, drawing a numbered marker, and matching legend handles
+"""Marker shapes encoding the reaction category in the graph and species views."""
 
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ from matplotlib.patches import Circle, FancyBboxPatch, Patch, RegularPolygon
 
 from ._common import text_on
 from ._layout import INDEX_FONT, MARKER
-from ._themes import NetworkTheme
+from ._themes import NetworkTheme, ordered_labels
 
-#: Shapes given to reaction types in order of first appearance (``TYPE_LIMIT``).
+#: Shapes given to reaction categories, commonest first (``CATEGORY_LIMIT``).
 SHAPES = (
     "square",
     "circle",
@@ -26,7 +26,7 @@ SHAPES = (
     "pentagon",
     "triangle_down",
 )
-#: Shape of ``unknown`` reactions and of types beyond :data:`SHAPES`.
+#: Shape of ``unknown`` reactions and of categories beyond :data:`SHAPES`.
 OTHER_SHAPE = "octagon"
 #: Matplotlib marker of each shape, for legend handles.
 MPL_MARKERS = {
@@ -54,16 +54,16 @@ _POLYGONS = {
 }
 
 
-def type_shapes(types: Sequence[str], limit: int | None = None) -> dict[str, str]:
-    """Shape of each reaction type in *types*, by first appearance.
+def category_shapes(labels: Sequence[str], limit: int | None = None) -> dict[str, str]:
+    """Shape of each reaction category in *labels*, commonest first.
 
-    ``unknown`` and the types after the first *limit* (at most ``len(SHAPES)``)
+    ``unknown`` and the labels after the first *limit* (at most ``len(SHAPES)``)
     get :data:`OTHER_SHAPE`.
     """
     count = len(SHAPES) if limit is None else min(limit, len(SHAPES))
-    ordered = [t for t in dict.fromkeys(types) if t != "unknown"]
+    ordered = ordered_labels(labels)
     shapes = {t: SHAPES[k] if k < count else OTHER_SHAPE for k, t in enumerate(ordered)}
-    if "unknown" in types:
+    if "unknown" in labels:
         shapes["unknown"] = OTHER_SHAPE
 
     return shapes
@@ -131,11 +131,11 @@ def draw_marker(
     return patch
 
 
-def label_shapes(theme: NetworkTheme, types: Sequence[str]) -> dict[str, str]:
-    """Shape per legend label (``other`` included) for a network's *types*."""
+def label_shapes(theme: NetworkTheme, labels: Sequence[str]) -> dict[str, str]:
+    """Shape per legend label (``other`` included) for a network's *labels*."""
     shapes = {
         t.replace("_", " "): s
-        for t, s in type_shapes(types, len(theme.types)).items()
+        for t, s in category_shapes(labels, len(theme.categories)).items()
         if s != OTHER_SHAPE
     }
 

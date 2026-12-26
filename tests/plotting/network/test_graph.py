@@ -7,7 +7,7 @@ from matplotlib.colors import to_hex
 
 from jaff import Network
 from jaff.plotting.network import NETWORK_THEMES, NetworkVisualizer
-from jaff.plotting.network._themes import reaction_types
+from jaff.plotting.network._themes import reaction_labels
 from tests.plotting.network.test_layout import LINES
 
 
@@ -38,12 +38,12 @@ def test_one_marker_per_reaction(drawn):
     }
 
 
-def test_marker_colour_follows_type(drawn):
+def test_marker_colour_follows_category(drawn):
     net, _, ax = drawn
     theme = NETWORK_THEMES["vivid"]
     marker = _gid(ax, "reaction:")["reaction:0"]
-    label = reaction_types([net.reactions[0]])[0]
-    expected = theme.other if label == "unknown" else theme.types[0]
+    label = reaction_labels([net.reactions[0]])[0]
+    expected = theme.other if label == "unknown" else theme.categories[0]
 
     assert to_hex(marker.get_facecolor()) == expected
 
@@ -108,7 +108,7 @@ def test_arrowheads_are_readable(drawn):
 def test_legend_hangs_under_its_heading(drawn):
     _, _, ax = drawn
     legend = ax.get_legend()
-    (heading,) = [t for t in ax.texts if t.get_text() == "REACTION TYPE"]
+    (heading,) = [t for t in ax.texts if t.get_text() == "REACTION CATEGORY"]
     x0 = ax.transData.transform(heading.get_position())[0]
 
     assert legend._loc == 2  # "upper left"

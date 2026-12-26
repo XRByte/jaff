@@ -158,7 +158,7 @@ def test_values_make_the_figure_taller(net):
     assert with_values.get_size_inches()[1] > without.get_size_inches()[1]
 
 
-def test_values_sit_inside_the_figure_below_the_type_legend(net):
+def test_values_sit_inside_the_figure_below_the_category_legend(net):
     fig, ax = NetworkVisualizer(net).graph(show=False, close=False, colour_by=K)
     fig.canvas.draw()
     legend = ax.get_legend().get_window_extent()

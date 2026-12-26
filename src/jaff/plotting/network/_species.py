@@ -20,7 +20,7 @@ from ._graph import (
     entry_widths,
     pill,
     role_handles,
-    type_handles,
+    category_handles,
 )
 from ._layout import (
     drawing_bottom,
@@ -32,11 +32,12 @@ from ._layout import (
 from ._markers import label_shapes
 from ._rates import RateColours
 from ._themes import (
+    CATEGORY_HEADINGS,
     NetworkTheme,
     heading_colour,
     legend_entries,
-    reaction_types,
-    type_colours,
+    reaction_labels,
+    label_colours,
 )
 
 if TYPE_CHECKING:
@@ -53,11 +54,11 @@ def involved(net: Network, specie: Specie) -> list[int]:
 
 
 def species_legend_widths(
-    net: Network, specie: Specie, theme: NetworkTheme
+    net: Network, specie: Specie, theme: NetworkTheme, category: str = "auto"
 ) -> list[float]:
     """Width in inches of each entry of the legend of the species view of *specie*."""
-    colours = type_colours(theme, reaction_types(net.reactions))
-    shown = reaction_types(net.reactions[i] for i in involved(net, specie))
+    colours = label_colours(theme, reaction_labels(net.reactions, category))
+    shown = reaction_labels((net.reactions[i] for i in involved(net, specie)), category)
     labels = [t for t, _ in legend_entries(theme, colours, shown)]
 
     return entry_widths([*labels, *ROLES])
@@ -67,15 +68,16 @@ def draw_species(
     net: Network,
     layout: SpeciesLayout,
     theme: NetworkTheme,
+    category: str = "auto",
     rated: RateColours | None = None,
 ) -> tuple[Figure, Axes]:
     """Draw *layout* of *net* in *theme*; the axes are in inches, y down.
 
-    *rated* colours the reactions by rate, as in
+    *category* and *rated* colour the reactions as in
     :func:`~jaff.plotting.network._graph.draw_graph`.
     """
-    types = reaction_types(net.reactions)
-    colours = type_colours(theme, types)
+    labels = reaction_labels(net.reactions, category)
+    colours = label_colours(theme, labels)
     width, height = layout.size
     with plt.rc_context(FONT_RC):
         fig = plt.figure(figsize=layout.size, facecolor=theme.surface)
@@ -84,11 +86,12 @@ def draw_species(
         ax.set_ylim(height, 0)
         ax.set_axis_off()
         _lanes(ax, layout, theme)
-        _edges(ax, layout, theme, colours, types, rated)
-        _reactions(ax, layout, theme, colours, types, rated)
+        _edges(ax, layout, theme, colours, labels, rated)
+        _reactions(ax, layout, theme, colours, labels, rated)
         _pills(ax, net, layout, theme)
-        shown = [types[i] for i in sorted(layout.formation + layout.destruction)]
-        _legend(ax, layout, theme, colours, shown, rated)
+        shown = [labels[i] for i in sorted(layout.formation + layout.destruction)]
+        title = CATEGORY_HEADINGS[category]
+        _legend(ax, layout, theme, colours, shown, title, rated)
 
     return fig, ax
 
@@ -143,8 +146,9 @@ def _legend(
     theme: NetworkTheme,
     colours: dict[str, str],
     shown: list[str],
+    title: str,
     rated: RateColours | None = None,
 ) -> None:
     entries = legend_entries(theme, colours, shown)
-    handles = type_handles(theme, entries, label_shapes(theme, list(colours)), rated)
-    draw_legends(ax, layout, theme, [*handles, *role_handles(theme)], rated)
+    handles = category_handles(theme, entries, label_shapes(theme, list(colours)), rated)
+    draw_legends(ax, layout, theme, [*handles, *role_handles(theme)], title, rated)

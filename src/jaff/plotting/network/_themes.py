@@ -1,9 +1,10 @@
 # ABOUTME: Colour themes of the network figures (net.visualize): NetworkTheme,
-# ABOUTME: the NETWORK_THEMES registry and reaction-type colour assignment
+# ABOUTME: the NETWORK_THEMES registry and reaction-category colour assignment
 """Colour themes for :class:`~jaff.plotting.NetworkVisualizer` figures."""
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -16,8 +17,16 @@ if TYPE_CHECKING:
 
 OKABE_ITO = ("#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#f0e442")
 SLATE = ("#cbd2d9", "#46525e")
-#: Most reaction types with their own colour and shape; one marker shape each.
-TYPE_LIMIT = 7
+#: Most reaction categories with their own colour and shape; one marker shape each.
+CATEGORY_LIMIT = 7
+
+#: Legend heading of each ``category`` choice of the network figures.
+CATEGORY_HEADINGS = {
+    "auto": "REACTION CATEGORY",
+    "driver": "DRIVER",
+    "mechanism": "MECHANISM",
+    "collision": "COLLISION",
+}
 
 
 @dataclass(frozen=True)
@@ -58,15 +67,15 @@ class NetworkTheme:
     halo : str
         Outline behind equations, so edges do not cut through them.
     edge : str
-        Reactant edges (and product edges when ``typed_edges`` is off).
-    typed_edges : bool
-        Draw product edges in their reaction-type colour.
-    typed_arrows : bool
-        Draw product arrowheads in their reaction-type colour.
-    types : tuple of str
-        Reaction-type colours, given out in order of first appearance.
+        Reactant edges (and product edges when ``category_edges`` is off).
+    category_edges : bool
+        Draw product edges in their reaction-category colour.
+    category_arrows : bool
+        Draw product arrowheads in their reaction-category colour.
+    categories : tuple of str
+        Reaction-category colours, given out to the commonest categories first.
     other : str
-        Colour of ``unknown`` reactions and of types beyond ``types``.
+        Colour of ``unknown`` reactions and of categories beyond ``categories``.
     consumed : tuple of str
         Cell fill for a consumed species: count 1, count 2 or more.
     produced : tuple of str
@@ -87,9 +96,9 @@ class NetworkTheme:
     muted: str
     halo: str
     edge: str
-    typed_edges: bool
-    typed_arrows: bool
-    types: tuple[str, ...]
+    category_edges: bool
+    category_arrows: bool
+    categories: tuple[str, ...]
     other: str
     consumed: tuple[str, str]
     produced: tuple[str, str]
@@ -114,9 +123,9 @@ _LIGHT: dict[str, Any] = dict(
 NETWORK_THEMES: dict[str, NetworkTheme] = {
     "vivid": NetworkTheme(
         **_LIGHT,
-        typed_edges=True,
-        typed_arrows=True,
-        types=(
+        category_edges=True,
+        category_arrows=True,
+        categories=(
             "#2e86ab",
             "#d1495b",
             "#3c9d4e",
@@ -134,9 +143,9 @@ NETWORK_THEMES: dict[str, NetworkTheme] = {
     ),
     "okabe": NetworkTheme(
         **_LIGHT,
-        typed_edges=True,
-        typed_arrows=True,
-        types=OKABE_ITO,
+        category_edges=True,
+        category_arrows=True,
+        categories=OKABE_ITO,
         consumed=("#f4a582", "#d6604d"),
         produced=("#92c5de", "#4393c3"),
         produced_outline=False,
@@ -144,18 +153,18 @@ NETWORK_THEMES: dict[str, NetworkTheme] = {
     ),
     "neutral": NetworkTheme(
         **_LIGHT,
-        typed_edges=False,
-        typed_arrows=True,
-        types=OKABE_ITO,
+        category_edges=False,
+        category_arrows=True,
+        categories=OKABE_ITO,
         consumed=SLATE,
         produced=("#ffffff", "#ffffff"),
         produced_outline=True,
     ),
     "muted": NetworkTheme(
         **_LIGHT,
-        typed_edges=True,
-        typed_arrows=True,
-        types=(
+        category_edges=True,
+        category_arrows=True,
+        categories=(
             "#5b7fa6",
             "#b5835a",
             "#6f9a7d",
@@ -171,9 +180,9 @@ NETWORK_THEMES: dict[str, NetworkTheme] = {
     ),
     "print": NetworkTheme(
         **_LIGHT,
-        typed_edges=False,
-        typed_arrows=False,
-        types=("#1d2025", "#6b7280", "#a7adb5"),
+        category_edges=False,
+        category_arrows=False,
+        categories=("#1d2025", "#6b7280", "#a7adb5"),
         consumed=SLATE,
         produced=("#ffffff", "#ffffff"),
         produced_outline=True,
@@ -187,9 +196,9 @@ NETWORK_THEMES: dict[str, NetworkTheme] = {
         muted="#8b949e",
         halo="#1e2228",
         edge="#6e7681",
-        typed_edges=True,
-        typed_arrows=True,
-        types=(
+        category_edges=True,
+        category_arrows=True,
+        categories=(
             "#56b4e9",
             "#e69f00",
             "#2bc49b",
@@ -242,59 +251,81 @@ def resolve_theme(theme: str | NetworkTheme) -> NetworkTheme:
     return NETWORK_THEMES[theme]
 
 
-def reaction_types(reactions: Iterable[Reaction]) -> list[str]:
-    """The label each reaction is coloured by: its mechanism, else its driver.
+def reaction_labels(reactions: Iterable[Reaction], category: str = "auto") -> list[str]:
+    """The label each reaction is coloured by: one of its categories.
 
-    A reaction with neither is ``unknown`` (drawn in the "other" colour).
+    *category* picks the axis: ``"driver"``, ``"mechanism"`` or ``"collision"``;
+    ``"auto"`` takes the mechanism, else the driver.  A reaction with nothing on
+    that axis is ``unknown`` (drawn in the "other" colour).
+
+    Raises
+    ------
+    ValueError
+        If *category* is not one of :data:`CATEGORY_HEADINGS`.
     """
+    if category not in CATEGORY_HEADINGS:
+        raise ValueError(
+            f"Unknown category {category!r}; choose one of {', '.join(CATEGORY_HEADINGS)}"
+        )
     labels = []
     for r in reactions:
-        named = r.categories.mechanism or r.categories.driver
+        cats = r.categories
+        named = (
+            cats.mechanism or cats.driver
+            if category == "auto"
+            else getattr(cats, category)
+        )
         labels.append(named.name if named is not None else "unknown")
 
     return labels
 
 
-def _ordered(types: Sequence[str]) -> list[str]:
-    """Distinct types in order of first appearance, ``unknown`` left out."""
-    return [t for t in dict.fromkeys(types) if t != "unknown"]
+def ordered_labels(labels: Sequence[str]) -> list[str]:
+    """Distinct labels, commonest first (ties in order of first appearance).
+
+    ``unknown`` is left out.  The first :data:`CATEGORY_LIMIT` get their own
+    colour and shape.
+    """
+    counts = Counter(t for t in labels if t != "unknown")
+
+    return sorted(counts, key=lambda t: -counts[t])
 
 
-def type_colours(theme: NetworkTheme, types: Sequence[str]) -> dict[str, str]:
-    """Colour of each reaction type in *types* (one entry per distinct type)."""
-    count = min(len(theme.types), TYPE_LIMIT)
+def label_colours(theme: NetworkTheme, labels: Sequence[str]) -> dict[str, str]:
+    """Colour of each label in *labels* (one entry per distinct label)."""
+    count = min(len(theme.categories), CATEGORY_LIMIT)
     colours = {
-        t: theme.types[k] if k < count else theme.other
-        for k, t in enumerate(_ordered(types))
+        t: theme.categories[k] if k < count else theme.other
+        for k, t in enumerate(ordered_labels(labels))
     }
-    if "unknown" in types:
+    if "unknown" in labels:
         colours["unknown"] = theme.other
 
     return colours
 
 
-def legend_types(theme: NetworkTheme, types: Sequence[str]) -> list[tuple[str, str]]:
-    """Legend entries ``(label, colour)``: one per coloured type, then ``other``."""
-    ordered = _ordered(types)
-    named = ordered[: min(len(theme.types), TYPE_LIMIT)]
-    entries = [(t.replace("_", " "), theme.types[k]) for k, t in enumerate(named)]
-    if "unknown" in types or len(ordered) > len(named):
+def legend_labels(theme: NetworkTheme, labels: Sequence[str]) -> list[tuple[str, str]]:
+    """Legend entries ``(label, colour)``: one per coloured label, then ``other``."""
+    ordered = ordered_labels(labels)
+    named = ordered[: min(len(theme.categories), CATEGORY_LIMIT)]
+    entries = [(t.replace("_", " "), theme.categories[k]) for k, t in enumerate(named)]
+    if "unknown" in labels or len(ordered) > len(named):
         entries.append(("other", theme.other))
 
     return entries
 
 
 def legend_entries(
-    theme: NetworkTheme, colours: dict[str, str], types: Sequence[str]
+    theme: NetworkTheme, colours: dict[str, str], labels: Sequence[str]
 ) -> list[tuple[str, str]]:
-    """Legend entries ``(label, colour)`` for the reaction *types* drawn.
+    """Legend entries ``(label, colour)`` for the reaction *labels* drawn.
 
-    *colours* is the whole network's assignment (:func:`type_colours`), so a
-    figure showing only some reactions keeps their colours; types drawn in the
+    *colours* is the whole network's assignment (:func:`label_colours`), so a
+    figure showing only some reactions keeps their colours; labels drawn in the
     "other" colour share one ``other`` entry, listed where it first appears.
     """
     entries: dict[str, str] = {}
-    for t in types:
+    for t in labels:
         label = "other" if colours[t] == theme.other else t.replace("_", " ")
         entries.setdefault(label, colours[t])
 

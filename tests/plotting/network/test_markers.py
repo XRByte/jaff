@@ -1,5 +1,5 @@
-# ABOUTME: Tests for reaction-type marker shapes in net.visualize: assignment by
-# ABOUTME: first appearance, "other" shape, drawing, legend handles and the views
+# ABOUTME: Tests for reaction-category marker shapes in net.visualize: commonest
+# ABOUTME: first, "other" shape, drawing, legend handles and the views
 
 import matplotlib.pyplot as plt
 import pytest
@@ -11,9 +11,9 @@ from jaff.plotting.network._markers import (
     OTHER_SHAPE,
     SHAPES,
     draw_marker,
-    type_shapes,
+    category_shapes,
 )
-from jaff.plotting.network._themes import reaction_types
+from jaff.plotting.network._themes import reaction_labels
 
 TYPED = [
     "H2 -> H + H  []  PHOTO, 11.2",
@@ -34,22 +34,22 @@ def test_seven_distinct_shapes_and_an_other():
     assert set(MPL_MARKERS) == {*SHAPES, OTHER_SHAPE}
 
 
-def test_shapes_by_first_appearance():
-    shapes = type_shapes(["photo", "two_body", "photo", "cosmic_ray"])
+def test_shapes_commonest_first():
+    shapes = category_shapes(["photo", "two_body", "photo", "cosmic_ray"])
 
     assert shapes == {"photo": SHAPES[0], "two_body": SHAPES[1], "cosmic_ray": SHAPES[2]}
 
 
 def test_unknown_gets_the_other_shape():
-    assert type_shapes(["unknown", "photo"]) == {
+    assert category_shapes(["unknown", "photo"]) == {
         "unknown": OTHER_SHAPE,
         "photo": SHAPES[0],
     }
 
 
-def test_types_beyond_the_shapes_get_the_other_shape():
+def test_categories_beyond_the_shapes_get_the_other_shape():
     types = [f"t{i}" for i in range(9)]
-    shapes = type_shapes(types)
+    shapes = category_shapes(types)
 
     assert [shapes[t] for t in types[:7]] == list(SHAPES)
     assert shapes["t7"] == shapes["t8"] == OTHER_SHAPE
@@ -100,20 +100,20 @@ def _legend_markers(ax):
     }
 
 
-def test_graph_markers_follow_the_type(make_network):
+def test_graph_markers_follow_the_category(make_network):
     net = make_network(TYPED)
     _, ax = NetworkVisualizer(net).graph(show=False)
-    labels = reaction_types(net.reactions)
-    shapes = type_shapes(labels)
+    labels = reaction_labels(net.reactions)
+    shapes = category_shapes(labels)
 
     for i, label in enumerate(labels):
         assert _markers(ax)[f"reaction:{i}"].get_label() == shapes[label]
 
 
-def test_graph_legend_shows_each_type_shape(make_network):
+def test_graph_legend_shows_each_category_shape(make_network):
     net = make_network(TYPED)
     _, ax = NetworkVisualizer(net).graph(show=False)
-    shapes = type_shapes(reaction_types(net.reactions))
+    shapes = category_shapes(reaction_labels(net.reactions))
     legend = _legend_markers(ax)
 
     for t, shape in shapes.items():
@@ -124,8 +124,8 @@ def test_graph_legend_shows_each_type_shape(make_network):
 def test_species_view_keeps_the_network_shapes(make_network):
     net = make_network(TYPED)
     _, ax = NetworkVisualizer(net).species("H", show=False)
-    labels = reaction_types(net.reactions)
-    shapes = type_shapes(labels)
+    labels = reaction_labels(net.reactions)
+    shapes = category_shapes(labels)
 
     for gid, patch in _markers(ax).items():
         i = int(gid.split(":")[1])

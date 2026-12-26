@@ -158,7 +158,7 @@ class TestSpeciesView:
 
         assert self._gids(ax, "reaction:") == {f"reaction:{i}" for i in range(4)}
 
-    def test_legend_lists_only_the_types_shown(self, make_network):
+    def test_legend_lists_only_the_categories_shown(self, make_network):
         net = make_network(
             ["H2 -> H + H  []  PHOTO, 11.2", "H + H -> H2 [10,1000] 1e-10"]
         )
@@ -168,7 +168,7 @@ class TestSpeciesView:
         colour = {t: to_hex(h.get_markerfacecolor()) for t, h in zip(labels[:2], handles)}
 
         assert labels[:2] == ["uv", "other"]
-        assert colour["uv"] == NETWORK_THEMES["vivid"].types[0]
+        assert colour["uv"] == NETWORK_THEMES["vivid"].categories[0]
 
     def test_unknown_species_raises(self, net):
         with pytest.raises(KeyError):

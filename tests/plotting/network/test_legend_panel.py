@@ -1,5 +1,5 @@
 # ABOUTME: Tests for the legend panel under the graph and species views: rate bar,
-# ABOUTME: reaction-type legend and value groups as headed rows, order and geometry
+# ABOUTME: reaction-category legend and value groups as headed rows, order and geometry
 
 import matplotlib.pyplot as plt
 import pytest
@@ -27,7 +27,7 @@ LINES = [
 K = "rate_coefficient"
 HEADINGS = (
     "RATE COEFFICIENT $k$",
-    "REACTION TYPE",
+    "REACTION CATEGORY",
     "PARAMETERS",
     r"NUMBER DENSITIES (cm$^{-3}$)",
 )
@@ -76,22 +76,22 @@ def _extent(artist):
 
 
 @pytest.mark.parametrize("view", ["graph", "species"])
-def test_without_colour_by_only_the_type_row(net, view):
+def test_without_colour_by_only_the_category_row(net, view):
     fig, ax = _drawn(net, view)
     texts = [t.get_text() for t in ax.texts]
     plt.close(fig)
 
-    assert "REACTION TYPE" in texts
+    assert "REACTION CATEGORY" in texts
     assert not {"RATE COEFFICIENT $k$", "PARAMETERS"} & set(texts)
     assert len(ax.images) == 0
 
 
 @pytest.mark.parametrize("view", ["graph", "species"])
-def test_rows_run_rate_types_values_top_to_bottom(net, view):
+def test_rows_run_rate_categories_values_top_to_bottom(net, view):
     fig, ax = _drawn(net, view, colour_by=K)
     rate = _extent(_text(ax, "RATE COEFFICIENT $k$"))
     bar = _extent(ax.images[0])
-    types = _extent(_text(ax, "REACTION TYPE"))
+    types = _extent(_text(ax, "REACTION CATEGORY"))
     legend = _extent(ax.get_legend())
     values = _extent(_text(ax, "PARAMETERS"))
     plt.close(fig)
@@ -122,9 +122,9 @@ def test_bar_is_centred_and_full_length(net):
     assert x1 - x0 == pytest.approx(min(BAR_LENGTH, width - 0.5))
 
 
-def test_types_and_values_share_a_left_edge(net):
+def test_categories_and_values_share_a_left_edge(net):
     fig, ax = _drawn(net, "species", colour_by=K)
-    types = _text(ax, "REACTION TYPE").get_position()[0]
+    types = _text(ax, "REACTION CATEGORY").get_position()[0]
     values = _text(ax, "PARAMETERS").get_position()[0]
     legend_x = ax.transData.inverted().transform(
         (ax.get_legend().get_bbox_to_anchor().bounds[0], 0)

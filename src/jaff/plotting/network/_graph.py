@@ -20,7 +20,7 @@ from ._layout import (
     PANEL_HEAD,
     PANEL_SPACE,
     RATE_BODY,
-    TYPE_ROW,
+    LEGEND_ROW,
     drawing_bottom,
     EQUATION_FONT,
     HEADER,
@@ -32,15 +32,16 @@ from ._layout import (
     SPECIES_FONT,
     GraphLayout,
 )
-from ._markers import draw_marker, label_shapes, marker_handle, type_shapes
+from ._markers import draw_marker, label_shapes, marker_handle, category_shapes
 from ._rates import RateColours, draw_colour_bar
 from ._values import draw_values
 from ._themes import (
     NetworkTheme,
     heading_colour,
-    legend_types,
-    reaction_types,
-    type_colours,
+    CATEGORY_HEADINGS,
+    legend_labels,
+    reaction_labels,
+    label_colours,
 )
 
 if TYPE_CHECKING:
@@ -64,15 +65,18 @@ def draw_graph(
     net: Network,
     layout: GraphLayout,
     theme: NetworkTheme,
+    category: str = "auto",
     rated: RateColours | None = None,
 ) -> tuple[Figure, Axes]:
     """Draw *layout* of *net* in *theme*; the axes are in inches, y down.
 
-    With *rated*, markers and product arrows take each reaction's rate colour
-    and a colour bar sits below the legend; otherwise they take the type colours.
+    Reactions take the colour and shape of their *category* label
+    (:func:`~jaff.plotting.network._themes.reaction_labels`).  With *rated*,
+    markers and product arrows take each reaction's rate colour and a colour bar
+    sits below the legend; otherwise they take the category colours.
     """
-    types = reaction_types(net.reactions)
-    colours = type_colours(theme, types)
+    labels = reaction_labels(net.reactions, category)
+    colours = label_colours(theme, labels)
     width, height = layout.size
     with plt.rc_context(FONT_RC):
         fig = plt.figure(figsize=layout.size, facecolor=theme.surface)
@@ -81,23 +85,25 @@ def draw_graph(
         ax.set_ylim(height, 0)
         ax.set_axis_off()
         _columns(ax, layout, theme)
-        _edges(ax, layout, theme, colours, types, rated)
-        _reactions(ax, layout, theme, colours, types, rated)
+        _edges(ax, layout, theme, colours, labels, rated)
+        _reactions(ax, layout, theme, colours, labels, rated)
         _species(ax, net, layout, theme)
-        _legend(ax, layout, theme, types, rated)
+        _legend(ax, layout, theme, labels, CATEGORY_HEADINGS[category], rated)
 
     return fig, ax
 
 
-def legend_widths(net: Network, theme: NetworkTheme) -> list[float]:
+def legend_widths(
+    net: Network, theme: NetworkTheme, category: str = "auto"
+) -> list[float]:
     """Width in inches of each entry of the graph legend of *net* in *theme*."""
-    labels = [t for t, _ in legend_types(theme, reaction_types(net.reactions))]
+    entries = legend_labels(theme, reaction_labels(net.reactions, category))
 
-    return entry_widths([*labels, *ROLES])
+    return entry_widths([*(t for t, _ in entries), *ROLES])
 
 
 def entry_widths(labels: Sequence[str]) -> list[float]:
-    """Widths in inches of the legend panel's reaction-type entries."""
+    """Widths in inches of the legend panel's reaction-category entries."""
     return [text_width(t, LEGEND_FONT) + PANEL_ENTRY for t in labels]
 
 
@@ -126,11 +132,11 @@ def _columns(ax: Axes, layout: GraphLayout, theme: NetworkTheme) -> None:
         )
 
 
-def _edges(ax, layout, theme, colours, types, rated=None) -> None:
+def _edges(ax, layout, theme, colours, labels, rated=None) -> None:
     """Reactant lines and product arrows; *rated* colours the arrows by rate."""
     for edge in layout.edges:
         path = bezier_path(edge.points)
-        typed = colours[types[edge.reaction]]
+        coloured = colours[labels[edge.reaction]]
         gid = f"edge:{edge.role}:{edge.reaction}"
         if edge.role == "reactant":
             ax.add_patch(
@@ -146,8 +152,8 @@ def _edges(ax, layout, theme, colours, types, rated=None) -> None:
             continue
         if rated is None:
             lw = PRODUCT_WIDTH
-            line = typed if theme.typed_edges else theme.edge
-            head = typed if theme.typed_arrows else line
+            line = coloured if theme.category_edges else theme.edge
+            head = coloured if theme.category_arrows else line
         else:
             lw = RATED_WIDTH
             line = head = rated.colours[edge.reaction]
@@ -172,16 +178,16 @@ def _edges(ax, layout, theme, colours, types, rated=None) -> None:
         )
 
 
-def _reactions(ax, layout, theme, colours, types, rated=None) -> None:
+def _reactions(ax, layout, theme, colours, labels, rated=None) -> None:
     """Reaction markers with their index, equations above on a halo.
 
-    The shape follows the type; the fill is the type colour, or with *rated*
+    The shape follows the category; the fill is its colour, or with *rated*
     the rate colour inside an ink outline.
     """
     halo = [patheffects.withStroke(linewidth=HALO, foreground=theme.halo)]
-    shapes = type_shapes(types, len(theme.types))
+    shapes = category_shapes(labels, len(theme.categories))
     for i, (x, y) in layout.reaction_xy.items():
-        t = types[i]
+        t = labels[i]
         fill = colours[t] if rated is None else rated.colours[i]
         edge = "none" if rated is None else theme.ink
         draw_marker(ax, x, y, shapes[t], fill, theme, i, gid=f"reaction:{i}", edge=edge)
@@ -247,8 +253,8 @@ def role_handles(theme) -> list[Artist]:
     ]
 
 
-def type_handles(theme, entries, shapes, rated) -> list[Artist]:
-    """Legend handles of the reaction types: their shape, filled with their colour.
+def category_handles(theme, entries, shapes, rated) -> list[Artist]:
+    """Legend handles of the reaction categories: their shape, filled with their colour.
 
     With rate colouring the colour shows the rate, so the shapes are drawn
     empty (surface fill, ink outline).
@@ -259,10 +265,10 @@ def type_handles(theme, entries, shapes, rated) -> list[Artist]:
     return [marker_handle(t, shapes[t], theme.surface, theme.ink) for t, _ in entries]
 
 
-def _legend(ax, layout, theme, types, rated=None) -> None:
-    entries = legend_types(theme, types)
-    handles = type_handles(theme, entries, label_shapes(theme, types), rated)
-    draw_legends(ax, layout, theme, [*handles, *role_handles(theme)], rated)
+def _legend(ax, layout, theme, labels, title, rated=None) -> None:
+    entries = legend_labels(theme, labels)
+    handles = category_handles(theme, entries, label_shapes(theme, labels), rated)
+    draw_legends(ax, layout, theme, [*handles, *role_handles(theme)], title, rated)
 
 
 def draw_legends(
@@ -270,12 +276,13 @@ def draw_legends(
     layout,
     theme: NetworkTheme,
     handles: list[Artist],
+    title: str,
     rated: RateColours | None,
 ) -> None:
     """The legend panel under the drawing (see :func:`legend_panel`).
 
-    Top to bottom: the rate colour bar when *rated*, the REACTION TYPE legend of
-    *handles*, then the analysis values *rated* lists. Everything is placed in
+    Top to bottom: the rate colour bar when *rated*, the legend of *handles*
+    headed *title* (e.g. ``REACTION CATEGORY``), then the analysis values *rated* lists. Everything is placed in
     inches, so cropping (tight) leaves it in place.
     """
     panel = layout.panel
@@ -285,7 +292,7 @@ def draw_legends(
             ax, layout.size[0], top, theme, rated.cmap, rated.span, rated.quantity
         )
         top += PANEL_HEAD + RATE_BODY + PANEL_GAP
-    heading(ax, panel.x0, top, "REACTION TYPE", theme)
+    heading(ax, panel.x0, top, title, theme)
     ax.legend(
         handles=handles,
         loc="upper left",
@@ -300,6 +307,6 @@ def draw_legends(
         handlelength=1.4,
         columnspacing=1.2,
     )
-    top += PANEL_HEAD + layout.legend_rows * TYPE_ROW
+    top += PANEL_HEAD + layout.legend_rows * LEGEND_ROW
     if rated is not None and rated.values:
         draw_values(ax, panel, theme, rated.values, top + PANEL_GAP)
