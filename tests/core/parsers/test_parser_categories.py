@@ -84,13 +84,69 @@ class TestUdfa:
             ("CP", "cosmic_ray"),
             ("CR", "cosmic_ray_photon"),
             ("PH", "uv"),
-            ("NN", "thermal"),
         ],
     )
     def test_driver_from_code(self, code, driver):
         (segment,) = UdfaReaction().parse(self.LINES[code], 1, {}, "r.rates")
 
         assert segment["categories"] == _cats(driver, None)
+
+    #: One RATE22 line per collisional code (Millar et al. 2024, Table 1).
+    COLLISIONAL = {
+        "AD": (
+            '1:AD:C-:C:C2:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"":"":',
+            "associative_detachment",
+        ),
+        "CD": (
+            '143:CD:H+:HNC:HCN:H+:::1:1.00e-09:0.00:0.0:10:41000:L:C:"":"":',
+            "collisional_dissociation",
+        ),
+        "CE": (
+            '157:CE:C+:C10H:C10H+:C:::1:5.00e-09:-0.50:0.0:10:41000:L:C:"":"":',
+            "charge_exchange",
+        ),
+        "DR": (
+            '1261:DR:C10+:e-:C8:C2:::1:1.00e-06:-0.30:0.0:10:300:L:C:"":"":',
+            "dissociative_recombination",
+        ),
+        "IN": (
+            '238:IN:C2H2:C2N2+:C2H2+:NCCN:::1:5.80e-10:0.00:0.0:10:41000:M:A:"":"":',
+            "ion_neutral",
+        ),
+        "MN": (
+            '5538:MN:C-:C+:C:C:::1:7.51e-08:-0.50:0.0:10:41000:E:D:"":"":',
+            "mutual_neutralisation",
+        ),
+        "NN": (
+            '7039:NN:C2:C2H2:C4H:H:::1:2.88e-10:-1.14:77.0:24:300:M:A:"":"":',
+            "neutral_neutral",
+        ),
+        "RA": (
+            '8566:RA:C+:C10:C11+:PHOTON:::1:1.00e-09:0.00:0.0:10:41000:L:C:"":"":',
+            "radiative_association",
+        ),
+        "REA": (
+            '8718:REA:C10:e-:C10-:PHOTON:::1:1.70e-07:-0.50:0.0:10:300:C:C:"":"":',
+            "radiative_electron_attachment",
+        ),
+        "RR": (
+            '8748:RR:C+:e-:C:PHOTON:::1:2.36e-12:-0.29:-17.6:10:41000:C:B:"":"":',
+            "radiative_recombination",
+        ),
+    }
+
+    @pytest.mark.parametrize("code", COLLISIONAL)
+    def test_mechanism_from_code(self, code):
+        line, mechanism = self.COLLISIONAL[code]
+        (segment,) = UdfaReaction().parse(line, 1, {}, "r.rates")
+
+        assert segment["categories"] == _cats("thermal", mechanism)
+
+    def test_unknown_code_says_nothing(self):
+        line = '1:XX:C-:C:C2:e-:::1:5.00e-10:0.00:0.0:10:41000:L:C:"":"":'
+        (segment,) = UdfaReaction().parse(line, 1, {}, "r.rates")
+
+        assert segment["categories"] == _cats(None, None)
 
 
 class TestUclchem:

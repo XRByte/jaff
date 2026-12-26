@@ -221,7 +221,7 @@
     "7.40e-11",
     {
       "driver": "thermal",
-      "mechanism": null
+      "mechanism": "charge_exchange"
     }
   ],
   [

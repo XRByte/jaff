@@ -240,18 +240,31 @@ class UdfaReaction:
 
         return tokens
 
-    #: UMIST codes that name the driver; every other code is a collisional
-    #: (thermal) process (Millar et al. 2024, Table 1).
-    _CODE_DRIVER = {"CP": "cosmic_ray", "CR": "cosmic_ray_photon", "PH": "uv"}
+    #: UMIST reaction code -> ``(driver, mechanism)`` category names (Millar et al.
+    #: 2024, Table 1; every RATE22 line checked).  ``CP`` / ``CR`` / ``PH`` name the
+    #: driver only; the others are collisional (``thermal``) processes.
+    CODE_CATEGORIES: dict[str, tuple[str, str | None]] = {
+        "AD": ("thermal", "associative_detachment"),
+        "CD": ("thermal", "collisional_dissociation"),
+        "CE": ("thermal", "charge_exchange"),
+        "CP": ("cosmic_ray", None),
+        "CR": ("cosmic_ray_photon", None),
+        "DR": ("thermal", "dissociative_recombination"),
+        "IN": ("thermal", "ion_neutral"),
+        "MN": ("thermal", "mutual_neutralisation"),
+        "NN": ("thermal", "neutral_neutral"),
+        "PH": ("uv", None),
+        "RA": ("thermal", "radiative_association"),
+        "REA": ("thermal", "radiative_electron_attachment"),
+        "RR": ("thermal", "radiative_recombination"),
+    }
 
     @staticmethod
     def _categories(rtype: str) -> dict[str, str | None]:
         """The reaction categories of a UMIST reaction code.
 
-        ``CP`` is a direct cosmic-ray reaction, ``CR`` one driven by the UV
-        photons cosmic rays make, ``PH`` a photoprocess in the external field;
-        every other code is collisional (``thermal``).  The mechanism is left
-        ``None`` for now; the collision category is counted from the reactants.
+        See :data:`CODE_CATEGORIES`.  An unknown code says nothing: driver and
+        mechanism ``None``.  The collision category is counted from the reactants.
 
         Parameters
         ----------
@@ -263,7 +276,9 @@ class UdfaReaction:
         dict[str, str or None]
             The record's ``categories`` field.
         """
-        return categories(UdfaReaction._CODE_DRIVER.get(rtype, "thermal"), None)
+        driver, mechanism = UdfaReaction.CODE_CATEGORIES.get(rtype, (None, None))
+
+        return categories(driver, mechanism)
 
 
 class UdfaReactionFallback(UdfaReaction):

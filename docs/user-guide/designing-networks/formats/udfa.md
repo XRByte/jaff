@@ -73,6 +73,29 @@ The rate expression depends on `type`:
 file gives them, and the `CP` / `CR` prefactors are computed from them at full
 precision. A temperature factor whose parameter is zero is left out.
 
+## Reaction categories
+
+The `type` code gives each reaction its **driver** and **mechanism** categories
+(Millar et al. 2024, Table 1); the collision category is counted from the reactants.
+
+| Code  | Driver              | Mechanism                       |
+| ----- | ------------------- | ------------------------------- |
+| `AD`  | `thermal`           | `associative_detachment`        |
+| `CD`  | `thermal`           | `collisional_dissociation`      |
+| `CE`  | `thermal`           | `charge_exchange`               |
+| `CP`  | `cosmic_ray`        | —                               |
+| `CR`  | `cosmic_ray_photon` | —                               |
+| `DR`  | `thermal`           | `dissociative_recombination`    |
+| `IN`  | `thermal`           | `ion_neutral`                   |
+| `MN`  | `thermal`           | `mutual_neutralisation`         |
+| `NN`  | `thermal`           | `neutral_neutral`               |
+| `PH`  | `uv`                | —                               |
+| `RA`  | `thermal`           | `radiative_association`         |
+| `REA` | `thermal`           | `radiative_electron_attachment` |
+| `RR`  | `thermal`           | `radiative_recombination`       |
+
+**An unknown code says nothing**: driver and mechanism are left unset.
+
 ## Temperature ranges
 
 A `Tmin` of zero or below means **no lower bound**, and a `Tmax` of `41000` K or above
