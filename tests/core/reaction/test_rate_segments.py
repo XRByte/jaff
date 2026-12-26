@@ -399,3 +399,15 @@ def test_zero_is_a_reactions_setting(tmp_path):
 
     assert float(rate.subs(TGAS, 50)) == pytest.approx(1e-9)
     assert float(rate.subs(TGAS, 1000)) == 0.0
+
+
+class TestNotes:
+    def test_notes_default_to_none_given(self):
+        assert RateSegment(Integer(1), None, None).notes == ()
+
+    def test_notes_are_provenance_not_identity(self):
+        a = RateSegment(Integer(1), 10.0, 100.0, notes=({"accuracy": "A"},))
+        b = RateSegment(Integer(1), 10.0, 100.0)
+
+        assert a == b
+        assert hash(a) == hash(b)

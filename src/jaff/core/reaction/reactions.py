@@ -287,8 +287,7 @@ class Reactions(Catalogue[Reaction]):
         rate segments.  A second rate over a range the reaction already has
         is resolved by the reaction's ``duplicate_policy``:
         ``"preserve-first"`` keeps the existing rate, ``"preserve-last"``
-        replaces it, ``"sum"`` adds the two and ``"error"`` raises.
-
+        replaces it, ``"sum"`` adds the two and ``"error"`` raises
         Parameters
         ----------
         reaction : Reaction

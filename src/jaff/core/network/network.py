@@ -565,8 +565,9 @@ class Network:
                 (r for r in self.reactions.all(srxn) if r.categories == cats), None
             )
             if existing is not None:
+                notes = (reaction.notes,) if reaction.notes else ()
                 self.reactions.add_rate(
-                    existing, RateSegment(rate_expr, tmin, tmax, source)
+                    existing, RateSegment(rate_expr, tmin, tmax, source, notes)
                 )
                 continue
 
@@ -580,6 +581,7 @@ class Network:
                 source=source,
                 categories=cats,
                 metadata=reaction.metadata,
+                notes=reaction.notes,
             )
             self.reactions.add(rea)
 

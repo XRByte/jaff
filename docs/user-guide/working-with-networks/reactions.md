@@ -474,7 +474,10 @@ a single **piecewise** rate expression on `net.reactions[i].rate.coefficient`:
   constant rate is 0 outside its range.
 
 The individual pieces live on `rxn.rate_segments`; `rxn.tmin` / `rxn.tmax` span
-the full merged range. `rate.coefficient`, `tmin` and `tmax` are derived from the
+the full merged range. Each piece's `notes` holds what the network file says about
+its rate, one mapping per contributing line (empty when the format records nothing;
+UMIST files give source type, accuracy and reference, see
+[UMIST rate metadata](../designing-networks/formats/udfa.md#rate-metadata)). `rate.coefficient`, `tmin` and `tmax` are derived from the
 segments and are **read-only**; change the rates through the segments
 (`rxn.rate_segments.map_rates(f)` applies `f` to every piece). A bound of `None` means the range is open on that side
 (each format parser maps its "no limit" convention to `None`; see

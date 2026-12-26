@@ -210,6 +210,7 @@ class Reaction:
         dE: Expr | None = None,
         categories: ReactionCategories | None = None,
         metadata: dict | None = None,
+        notes: dict[str, str] | None = None,
     ):
         """Construct a ``Reaction`` from its species and rate.
 
@@ -242,6 +243,11 @@ class Reaction:
         metadata : dict or None, optional
             Parser-private data attached at parse time; ``None`` (default)
             starts empty.
+        notes : dict or None, optional
+            What the network file says about the rate (e.g. UMIST's source
+            type and reference); the first rate segment's
+            :attr:`~jaff.core.reaction.types.RateSegment.notes` entry.  ``None``
+            (default) or ``{}`` records nothing.
 
         Raises
         ------
@@ -263,7 +269,12 @@ class Reaction:
         self.serialized: str = self.serialize(self.reactants, self.products)
         self.config: ReactionConfig = self.net.reactions.config.resolve(self.serialized)
         self.rate_segments: RateSegments = RateSegments(
-            self, [RateSegment(rate_coefficient, tmin, tmax, source)]
+            self,
+            [
+                RateSegment(
+                    rate_coefficient, tmin, tmax, source, (notes,) if notes else ()
+                )
+            ],
         )
         model_dE = self.model("energy_change")
         self.energy: ReactionEnergy = ReactionEnergy(

@@ -66,9 +66,9 @@ class ParsedRecord:
     rate : str
         The rate expression, a SymPy-parsable string.
     categories : dict[str, str or None]
-        Category names concluded by the parser: ``driver``, ``mechanism``
-        (``None`` when the source does not say) and ``phase``, plus
-        ``collision`` only for an implied third body (``"3_body"``); see
+        Category names concluded by the parser: ``driver`` and ``mechanism``
+        (``None`` when the source does not say), plus ``collision`` only for an
+        implied third body (``"3_body"``); see
         :mod:`jaff.core.reaction.categories`.
     line : str
         The network-file line the reaction came from.
@@ -78,6 +78,11 @@ class ParsedRecord:
         1-based line number of ``line`` in the network file.
     sub_order : int
         Tie-breaker for a single line expanding into several reactions.
+    notes : dict[str, str]
+        What the file says about this rate (e.g. UMIST's source type, accuracy,
+        reference and note); becomes one entry of the rate segment's
+        :attr:`~jaff.core.reaction.types.RateSegment.notes`.  ``{}`` when the
+        format records nothing.
     metadata : dict
         Parser-private data that ends up on the reaction as
         ``Reaction._metadata`` for the parser's post-processing hook (``{}``
@@ -99,6 +104,7 @@ class ParsedRecord:
         source_index: int,
         nline: int,
         sub_order: int = 0,
+        notes: dict[str, str] | None = None,
         metadata: dict | None = None,
         format: str | None = None,
     ):
@@ -113,6 +119,7 @@ class ParsedRecord:
         self.source_index: int = source_index
         self.nline: int = nline
         self.sub_order: int = sub_order
+        self.notes: dict[str, str] = notes if notes is not None else {}
         self.metadata: dict = metadata if metadata is not None else {}
         self.format: str | None = format
 

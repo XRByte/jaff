@@ -161,10 +161,38 @@ class UdfaReaction:
                     "rate": self._build_rate(rtype, *tokens[base : base + 3]),
                     "categories": cats,
                     "line": string,
+                    "notes": self._notes(tokens[base + 5 : base + fields_per_range]),
                 }
             )
 
         return segments
+
+    #: Keys of the metadata fields after a range's bounds (Millar et al. 2024,
+    #: sect. 2, entries 15-18): how the rate was determined (M measured,
+    #: C calculated, E estimated, L literature), its accuracy (A <25 %,
+    #: B <50 %, C within a factor of 2, D within an order of magnitude, E highly
+    #: uncertain; McElroy et al. 2013, Table 1), a DOI or URL, and notes.
+    NOTE_KEYS = ("source_type", "accuracy", "reference", "note")
+
+    @staticmethod
+    def _notes(fields: list[str]) -> dict[str, str]:
+        """The metadata fields of one range as its rate segment's notes.
+
+        Fields are unquoted; empty ones are left out.  Fields past the fourth
+        (a stray ``! comment`` on four RATE22 lines) join the ``note``.
+
+        Returns
+        -------
+        dict[str, str]
+            The record's ``notes`` field, keyed by :data:`NOTE_KEYS`.
+        """
+        values = [f.strip().strip('"').strip() for f in fields]
+        named = dict(zip(UdfaReaction.NOTE_KEYS, values[:4], strict=False))
+        extra = [v for v in values[4:] if v]
+        if extra:
+            named["note"] = "; ".join([named.get("note", ""), *extra]).lstrip("; ")
+
+        return {key: value for key, value in named.items() if value}
 
     @staticmethod
     def _bounds(tmin: float, tmax: float) -> dict[str, float | None]:

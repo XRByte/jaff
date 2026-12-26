@@ -35,7 +35,7 @@ ID:type:R1:R2:P1:P2:P3:P4:NTR:α:β:γ:Tmin:Tmax:<extra>...[:α:β:γ:Tmin:Tmax:
 | `NTR`       | Number of temperature ranges (parameter blocks) that follow         |
 | `α β γ`     | Arrhenius parameters of one block                                   |
 | `Tmin Tmax` | Valid temperature range (K) of one block                            |
-| `<extra>`   | Per-block metadata (accuracy, references, …); ignored               |
+| `<extra>`   | Per-block metadata: source type, accuracy, reference, notes (see [Rate metadata](#rate-metadata)) |
 
 Each of the `NTR` parameter blocks becomes one temperature segment of the reaction, so
 a reaction with several ranges is **written on a single line**. All blocks must have the
@@ -68,10 +68,39 @@ The rate expression depends on `type`:
   the database's field), as the KIDA and UCLCHEM parsers do. `chi` is a runtime
   parameter of the network. With radiation enabled, a photoreaction's rate comes from
   the spectrum and its cross sections instead, and `chi` is not used.
+  **No self-shielding is applied** to the tabulated rate: `exp(−γ av)` is dust
+  extinction only, so H₂ and CO photodissociation run unshielded. Shielding acts on
+  the band rates, so it needs radiation enabled (see
+  [Shielding](../photochemistry.md#shielding)).
 
 **The numbers are kept as written**: `α`, `β` and `γ` go into the rate exactly as the
 file gives them, and the `CP` / `CR` prefactors are computed from them at full
 precision. A temperature factor whose parameter is zero is left out.
+
+## Rate metadata
+
+After its bounds, each block says **where its rate comes from** (Millar et al. 2024,
+sect. 2). JAFF keeps it on the block's rate segment, as `notes`:
+
+| Field     | Key           | Values                                                                                        |
+| --------- | ------------- | --------------------------------------------------------------------------------------------- |
+| entry 15  | `source_type` | `M` measured, `C` calculated, `E` estimated, `L` literature                                  |
+| entry 16  | `accuracy`    | `A` <25 %, `B` <50 %, `C` within a factor of 2, `D` within an order of magnitude, `E` highly uncertain (McElroy et al. 2013, Table 1) |
+| entry 17  | `reference`   | DOI or URL of the data source                                                                 |
+| entry 18  | `note`        | free text, e.g. `Prasad and Huntress 1980`, `Millar i-d`                                      |
+
+Values are kept as written, quotes removed; an empty field is left out, and four
+lines' stray `! comment` after the last field joins the `note`.
+
+```python
+net.reactions[0].rate_segments[0].notes
+# ({'source_type': 'L', 'accuracy': 'C', 'reference': '10.1086/190665',
+#   'note': 'Prasad and Huntress 1980'},)
+```
+
+`notes` holds **one mapping per line** behind the rate: a sum of fits (see
+[Sums of fits](#sums-of-fits)) keeps both lines' entries, and a duplicate dropped by
+`duplicate_policy` takes its entry with it.
 
 ## Reaction categories
 
