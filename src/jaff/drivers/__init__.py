@@ -34,7 +34,7 @@ Query the bundled SQLite database:
 >>> from jaff.drivers import JaffDb
 >>> with JaffDb() as db:
 ...     db.get_table_names()
-['photo_reaction_cross_sections', 'atomic_masses', 'verner_cross_sections']
+['photo_reaction_cross_sections', 'verner_cross_sections', 'atomic_masses']
 
 Load a CSV file:
 

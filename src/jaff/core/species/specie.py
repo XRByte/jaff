@@ -1,5 +1,5 @@
-# ABOUTME: Specie class: one chemical species' name, mass, composition and charge
-# ABOUTME: Parses formulas into exploded atom lists and serialized identity forms
+# ABOUTME: Specie class: one chemical species' name, prefix, phase, mass, composition
+# ABOUTME: and charge; parses formulas into exploded atom lists and serialized forms
 
 """Single chemical species (:class:`Specie`) for JAFF networks.
 
@@ -27,6 +27,7 @@ from ...chemistry import periodic_table
 from ...errors import ParserError
 from ...io import JaffLogger
 from ..elements import Elements
+from ._grammar import prefixes, split_name
 from ._names import data_name, is_catalyst, is_special
 
 if TYPE_CHECKING:
@@ -48,8 +49,16 @@ class Specie:
     Attributes
     ----------
     name : str
-        Species name as it appears in the network file (e.g. ``"H2O+"``,
-        ``"e-"``).
+        Species name, ``[prefix-]formula[charge][(phase)]`` (e.g. ``"H2O+"``,
+        ``"o-H2"``, ``"CO(ice)"``, ``"e-"``).
+    prefix : str or None
+        Name prefix letter (``"o"`` in ``o-H2``, ``"c"`` in ``c-C3H2``), a key of
+        :func:`~jaff.core.species._grammar.prefixes`; ``None`` without one.
+    formula : str
+        The formula without prefix, charge or phase tag (``"H3"`` for ``o-H3+``).
+    phase : str
+        Where the species is: ``"gas"`` (no tag), ``"ice"``, ``"surf"``,
+        ``"bulk"``, or ``"grain"`` (grain species).
     mass : float or None
         Total mass in grams (CGS), summed over constituent atoms.  Populated
         by the constructor, so it is always a ``float`` on a constructed
@@ -57,7 +66,8 @@ class Specie:
     exploded : list[str]
         Sorted list of atomic symbols with repetition
         (e.g. ``["H", "H", "O"]`` for H2O).  Charge tokens (``"+"``, ``"-"``)
-        are included so that the serialized form encodes charge.
+        are included so that the serialized form encodes charge; the prefix and
+        phase hold no atoms (``p-H2(ice)`` gives ``["H", "H"]``).
     charge : int
         Net charge in units of elementary charge.  Trailing ``"+"`` or
         ``"-"`` characters at the end of *name* are counted; ``e-`` always
@@ -67,12 +77,14 @@ class Specie:
     fidx : str
         Flat index identifier, safe for use in generated C/Fortran/Python
         source.  ``"+"`` maps to ``"j"`` and ``"-"`` maps to ``"k"``, so
-        H2O+ becomes ``"idx_h2oj"``.  Electrons are special-cased to
-        ``"idx_e"``.
+        H2O+ becomes ``"idx_h2oj"``; a prefix is spelled as its meaning and a
+        phase tag appended (``p-H2(ice)`` gives ``"idx_para_h2_ice"``).
+        Electrons are special-cased to ``"idx_e"``.
     serialized : str
-        Canonical form built by sorting *exploded* and joining with ``"/"``.
-        Isomers share the same serialized form (e.g. HCO+ and HOC+ both
-        become ``"+/C/H/O"``).
+        Canonical form built by sorting *exploded*, the prefix (``"o-"``) and the
+        phase tag (``"(ice)"``) and joining with ``"/"``.  Isomers without a
+        prefix share the same serialized form (e.g. HCO+ and HOC+ both become
+        ``"+/C/H/O"``).
     elements : Elements
         Lazy-loaded ``Elements`` collection for this single species.
     thermodynamics : SpecieThermodynamics or None
@@ -103,7 +115,19 @@ class Specie:
     """
 
     _ATTRS: frozenset[str] = frozenset(
-        {"name", "mass", "exploded", "charge", "index", "fidx", "serialized", "elements"}
+        {
+            "name",
+            "prefix",
+            "formula",
+            "phase",
+            "mass",
+            "exploded",
+            "charge",
+            "index",
+            "fidx",
+            "serialized",
+            "elements",
+        }
     )
 
     def __init__(self, name: str, index: int = 0):
@@ -112,7 +136,7 @@ class Specie:
         Parameters
         ----------
         name : str
-            Chemical formula as used in the network file.  The electron must
+            Species name, ``[prefix-]formula[charge][(phase)]``.  The electron must
             be given as ``"e-"``; the names ``"E"``, ``"E-"`` and (in any case)
             ``"e"``, ``"eletron"``, ``"electrons"``, ``"el"`` and ``"els"``
             raise a fatal error.  ``"electron"`` itself is not in that list.
@@ -123,7 +147,8 @@ class Specie:
         ------
         ParserError
             If *name* is one of the electron misspellings listed under *name*
-            (the correct form is ``"e-"``).
+            (the correct form is ``"e-"``), or has an unregistered prefix or an
+            unknown phase tag.
         """
         self.logger: logging.Logger = JaffLogger().get_logger()
         if name.lower() in ["e", "eletron", "electrons", "el", "els"] or name in [
@@ -132,18 +157,43 @@ class Specie:
         ]:
             raise ParserError(f"Electrons found with name: {name}. Use e- instead")
 
-        self.name: str = name
+        self.prefix: str | None = None
+        self.phase: str = "gas"
+        self.__core: str = name.strip()
+        if not is_special(self.__core):
+            self.prefix, self.__core, self.phase = split_name(self.__core)
         self.mass: float | None = None
         self.exploded: list[str] = []
         self.charge: int = 0
         self.index: int = index
         self.__latex: str = ""
-        self.fidx: str = self.get_fidx()
         self.serialized: str = ""
         self.thermodynamics: SpecieThermodynamics | None = None
 
         self._parse(periodic_table())
+        if self.phase == "gas" and "GRAIN" in self.exploded:
+            self.phase = "grain"
+        self.name: str = self.__build_name()
+        self.formula: str = (
+            self.__core if self.__core == "e-" else self.__core.rstrip("+-")
+        )
+        self.fidx: str = self.get_fidx()
         self.serialize()
+
+    @property
+    def __tag(self) -> str:
+        """The written phase tag (``"(ice)"``); empty for gas and grain species."""
+        implied = self.phase == "gas" or (
+            self.phase == "grain" and "GRAIN" in self.exploded
+        )
+
+        return "" if implied else f"({self.phase})"
+
+    def __build_name(self) -> str:
+        """The canonical name, rebuilt from the prefix, core and phase tag."""
+        prefix = f"{self.prefix}-" if self.prefix else ""
+
+        return f"{prefix}{self.__core}{self.__tag}"
 
     def __repr__(self):
         """Return detailed string representation of this species.
@@ -237,8 +287,11 @@ class Specie:
 
         Since ``+`` and ``-`` are not valid in identifiers, they are replaced
         with ``j`` and ``k`` respectively and the result is lower-cased, giving
-        a name usable in generated C, Fortran and Python source.  Electrons
-        (``e-``) are special-cased to ``"idx_e"``.
+        a name usable in generated C, Fortran and Python source.  A prefix is
+        spelled as its meaning (``o-`` as ``ortho_``) and a written phase tag is
+        appended (``_ice``), so no two species share an identifier even in
+        case-insensitive Fortran (``p-H2`` and ``PH2``).  Electrons (``e-``) are
+        special-cased to ``"idx_e"``.
 
         Returns
         -------
@@ -252,14 +305,20 @@ class Specie:
         'idx_hcoj'
         >>> Specie("H2O+").get_fidx()
         'idx_h2oj'
+        >>> Specie("p-H2(ice)").get_fidx()
+        'idx_para_h2_ice'
         >>> Specie("e-").get_fidx()
         'idx_e'
         """
-        return (
-            "idx_e"
-            if self.name == "e-"
-            else f"idx_{self.name.replace('+', 'j').replace('-', 'k').strip().lower()}"
-        )
+        if self.name == "e-":
+            return "idx_e"
+
+        core = self.__core.replace("+", "j").replace("-", "k").lower()
+        prefix = f"{prefixes()[self.prefix].lower()}_" if self.prefix else ""
+        tag = self.__tag.strip("()")
+        suffix = f"_{tag}" if tag else ""
+
+        return f"idx_{prefix}{core}{suffix}"
 
     @property
     def is_special(self) -> bool:
@@ -305,8 +364,10 @@ class Specie:
     def serialize(self) -> str:
         """Build and store the canonical serialized form of this species.
 
-        The serialized form is ``"/".join(sorted(self.exploded))``, which
-        places isomers into the same equivalence class.  It is used for
+        The serialized form joins the sorted atoms of *exploded*, the prefix
+        (``"o-"``) and the written phase tag (``"(ice)"``) with ``"/"``, which
+        places isomers without a prefix into the same equivalence class while
+        keeping ``o-H2``, ``H2`` and ``H2(ice)`` apart.  It is used for
         lookups and comparisons that must not depend on how the species was
         originally written.  Called automatically by the constructor.
 
@@ -321,8 +382,12 @@ class Specie:
         'H/H/O'
         >>> Specie("H2O+").serialize()
         '+/H/H/O'
+        >>> Specie("o-H2(ice)").serialize()
+        '(ice)/H/H/o-'
         """
-        self.serialized = "/".join(sorted(self.exploded))
+        extra = [f"{self.prefix}-"] if self.prefix else []
+        extra += [self.__tag] if self.__tag else []
+        self.serialized = "/".join(sorted(self.exploded + extra))
 
         return self.serialized
 
@@ -339,7 +404,9 @@ class Specie:
         -------
         str
             LaTeX string with subscript digits, superscript charges, and
-            ``\\rm`` roman font for element names.  Suffixes ``_ORTHO``,
+            ``\\rm`` roman font for element names.  A prefix is written
+            before the formula (``o-H2`` gives ``oH_{2}``) and a phase tag after
+            it (``CO(ice)``).  Suffixes ``_ORTHO``,
             ``_PARA``, ``_META`` become ``o``, ``p``, ``m`` prefixes;
             ``_DUST`` becomes an ``ice`` suffix; ``_GRAIN`` becomes ``g``.
             Repeated charges are collapsed (``Fe++`` gives ``Fe^{2+}``) and
@@ -353,6 +420,8 @@ class Specie:
         ${\\rm H_{2}O^{+}}$
         >>> print(Specie("H2_ORTHO").latex())
         {\\rm oH_{2}}
+        >>> print(Specie("o-H3+(ice)").latex())
+        {\\rm oH_{3}^{+}(ice)}
         """
         return f"${self.__latex}$" if dollars else self.__latex
 
@@ -392,8 +461,9 @@ class Specie:
         proxy = {a: p for a, p in zip(atoms, ps)}
         proxy_rev = {p: a for a, p in proxy.items()}
 
-        # A catalyst is read as its pseudo-species (@GRAIN as _GRAIN).
-        pname = data_name(self.name.strip())
+        # A catalyst is read as its pseudo-species (@GRAIN as _GRAIN); the prefix
+        # and phase tag are already split off into their fields.
+        pname = data_name(self.__core)
         for a in atoms:
             pname = pname.replace(a, f"${proxy[a]}$")
 
@@ -423,7 +493,7 @@ class Specie:
         self.mass = sum([table[x].mass for x in self.exploded])
 
         # --- Build LaTeX representation ---
-        latex = data_name(self.name.strip())
+        latex = data_name(self.__core)
         latex = re.sub(r"\d+", lambda m: "_{" + m.group() + "}", latex)
         # Trailing proxy marker "x" (CHx, OHx; see
         # Reaction.normalized_proxy_reaction_str) is a subscript, placed
@@ -454,18 +524,18 @@ class Specie:
         # such as _BULK) is literal text, not a mathtext subscript.
         latex = re.sub(r"_(?!\{)", r"\\_", latex)
 
-        if self.name.strip() == "_PHOTON":
+        if self.__core == "_PHOTON":
             latex = "\\gamma"
 
-        self.__latex = f"{{\\rm {latex}}}"
+        self.__latex = f"{{\\rm {self.prefix or ''}{latex}{self.__tag}}}"
 
         # --- Determine net charge ---
-        if self.name == "e-":
+        if self.__core == "e-":
             self.charge = -1
             return
 
         self.charge = 0
-        name = self.name
+        name = self.__core
         # Count charge only at the end of the name so that mid-name hyphens
         # (e.g. compound names) are not misidentified as negative charges.
         while name.endswith("+") or name.endswith("-"):
