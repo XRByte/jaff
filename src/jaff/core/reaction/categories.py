@@ -2,7 +2,7 @@
 # ABOUTME: category per axis on each reaction, and the collision count of reactants
 """Reaction categories.
 
-Every reaction carries one category on each of four axes:
+Every reaction carries one category on each of three axes:
 
 - ``collision``: how many particles meet (``1_body``, ``2_body``, ``3_body``,
   ``many_body``).
@@ -13,8 +13,10 @@ Every reaction carries one category on each of four axes:
   or ``None`` when the source file does not say.
 - ``mechanism``: what happens to the species (``dissociative_recombination``,
   ``langmuir_hinshelwood``, ...), or ``None`` when the source file does not say.
-- ``phase``: where it happens (``gas``, ``grain_catalysed``, ``gas_grain``,
-  ``surface``, ``bulk``).
+
+Where a reaction happens is no category: it follows from its species' phases
+(:attr:`~jaff.core.reaction.Reaction.phases`) and its catalyst
+(:attr:`~jaff.core.reaction.Reaction.catalysis`).
 
 The categories form trees (``uv`` is a ``photon``; ``dissociative_recombination``
 is a ``recombination``), listed with their descriptions in ``categories.json``
@@ -44,8 +46,8 @@ __all__ = [
     "reaction_categories",
 ]
 
-AXES: tuple[str, ...] = ("collision", "driver", "mechanism", "phase")
-"""The four category axes, in the order a reaction lists them."""
+AXES: tuple[str, ...] = ("collision", "driver", "mechanism")
+"""The three category axes, in the order a reaction lists them."""
 
 _ENTRY_KEYS = ("name", "axis", "parent", "description")
 
@@ -246,14 +248,11 @@ class ReactionCategories:
         What supplies the energy, or ``None`` when the source does not say.
     mechanism : Category or None
         What happens to the species, or ``None`` when the source does not say.
-    phase : Category
-        Where the reaction happens.
     """
 
     collision: Category
     driver: Category | None
     mechanism: Category | None
-    phase: Category
 
     def __post_init__(self) -> None:
         for field in fields(self):
@@ -266,14 +265,14 @@ class ReactionCategories:
 
     @property
     def key(self) -> str:
-        """Normalised ``collision|driver|mechanism|phase`` string (``-`` for None).
+        """Normalised ``collision|driver|mechanism`` string (``-`` for None).
 
         Part of the reaction's identity: the same species with another key are
         another reaction.
         """
         return "|".join(
             "-" if c is None else c.name
-            for c in (self.collision, self.driver, self.mechanism, self.phase)
+            for c in (self.collision, self.driver, self.mechanism)
         )
 
     def __contains__(self, name: object) -> bool:
@@ -297,7 +296,6 @@ def reaction_categories(
     collision: Category | str,
     driver: Category | str | None,
     mechanism: Category | str | None,
-    phase: Category | str,
 ) -> ReactionCategories:
     """Build a :class:`ReactionCategories` from categories or their names.
 
@@ -309,8 +307,6 @@ def reaction_categories(
         The driver, its name, or ``None`` when the source does not say.
     mechanism : Category, str or None
         The mechanism, its name, or ``None`` when the source does not say.
-    phase : Category or str
-        The phase, or its name.
 
     Returns
     -------
@@ -330,10 +326,9 @@ def reaction_categories(
     ...     collision="2_body",
     ...     driver="thermal",
     ...     mechanism="dissociative_recombination",
-    ...     phase="gas",
     ... )
     >>> rc.key
-    '2_body|thermal|dissociative_recombination|gas'
+    '2_body|thermal|dissociative_recombination'
     >>> "recombination" in rc
     True
     """
@@ -345,7 +340,6 @@ def reaction_categories(
         collision=resolve(collision),
         driver=None if driver is None else resolve(driver),
         mechanism=None if mechanism is None else resolve(mechanism),
-        phase=resolve(phase),
     )
 
 

@@ -18,14 +18,14 @@ def _rxn(net, verbatim):
 def test_freeze_out_is_categorised_with_a_zero_rate(make_network):
     rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO -> CO(ice)")
 
-    assert rxn.categories.key == "1_body|thermal|freeze_out|gas_grain"
+    assert rxn.categories.key == "1_body|thermal|freeze_out"
     assert float(rxn.rate.coefficient) == pytest.approx(0.0)
 
 
 def test_evaporation_is_categorised_with_a_zero_rate(make_network):
     rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO(ice) -> CO")
 
-    assert rxn.categories.key == "1_body|thermal|desorption|gas_grain"
+    assert rxn.categories.key == "1_body|thermal|desorption"
     assert float(rxn.rate.coefficient) == pytest.approx(0.0)
 
 

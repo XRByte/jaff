@@ -30,9 +30,10 @@ Reaction categories
 Each reaction carries one category per axis in :attr:`Reaction.categories`
 (:class:`~jaff.core.reaction.categories.ReactionCategories`): ``collision`` (``1_body``
 / ``2_body`` / ``3_body`` / ``many_body``), ``driver`` (``thermal``, ``uv``, ``x_ray``,
-``cosmic_ray_photon``, ``cosmic_ray``), ``mechanism`` and ``phase``.  The network parser
-names driver, mechanism and phase from the source file (``None`` where it does not say);
-the collision category is counted from the reactants.  The vocabulary and its trees live
+``cosmic_ray_photon``, ``cosmic_ray``) and ``mechanism``.  The network parser names
+driver and mechanism from the source file (``None`` where it does not say); the collision
+category is counted from the reactants.  Where a reaction happens follows from its
+species: :attr:`Reaction.phases`.  The vocabulary and its trees live
 in :mod:`jaff.core.reaction.categories`.
 """
 
@@ -135,8 +136,8 @@ class Reaction:
         subscript in generated code (what the ``reaction_idx`` template
         property emits).  ``-1`` until catalogued.
     categories : ReactionCategories
-        The reaction's category on each axis (collision, driver, mechanism,
-        phase); see :mod:`jaff.core.reaction.categories`.
+        The reaction's category on each axis (collision, driver, mechanism);
+        see :mod:`jaff.core.reaction.categories`.
     serialized : str
         Canonical name-level (isomer-sensitive) form
         ``"<sorted_reactants>__<sorted_products>"``; see :meth:`serialize`.
@@ -190,7 +191,7 @@ class Reaction:
     >>> rxn.verbatim
     'H+ + e- -> H'
     >>> rxn.categories.key, rxn.index, rxn.catalogue_index
-    ('2_body|-|-|gas', 1, 1)
+    ('2_body|-|-', 1, 1)
     >>> rxn.rate.coefficient
     2.63e-13/(tgas/10000.0)**0.7
     >>> net.reactions[0].categories.driver
@@ -237,7 +238,7 @@ class Reaction:
         categories : ReactionCategories or None, optional
             The reaction's categories, as the network builds them from the
             parser's names.  ``None`` (default) counts the collision from the
-            reactants and leaves driver and mechanism unset, phase ``gas``.
+            reactants and leaves driver and mechanism unset.
         metadata : dict or None, optional
             Parser-private data attached at parse time; ``None`` (default)
             starts empty.
@@ -286,7 +287,6 @@ class Reaction:
                 collision=collision([r.name for r in self.reactants]),
                 driver=None,
                 mechanism=None,
-                phase="gas",
             )
         )
 
@@ -612,6 +612,30 @@ class Reaction:
         Species
         """
         return Species(list(set(self.reactants._list) | set(self.products._list)))
+
+    @property
+    def phases(self) -> frozenset[str]:
+        """The phases of the reaction's real species (reactants and products).
+
+        ``{"gas"}`` for a gas-phase reaction, ``{"gas", "ice"}`` for a freeze-out
+        or a desorption, ``{"gas", "grain"}`` for grain charging; special species
+        (``_PHOTON``, the ``@GRAIN`` catalyst) have none.
+
+        Returns
+        -------
+        frozenset[str]
+            Values of :data:`~jaff.core.species._grammar.PHASES`.
+
+        Examples
+        --------
+        >>> from jaff import Network
+        >>> net = Network("h_photoionization")
+        >>> sorted(net.reactions[0].phases)
+        ['gas']
+        """
+        return frozenset(
+            s.phase for s in (*self.reactants, *self.products) if not s.is_special
+        )
 
     @cached_property
     def elements(self) -> Elements:

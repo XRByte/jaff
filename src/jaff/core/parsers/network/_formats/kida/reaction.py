@@ -46,23 +46,23 @@ class KidaReaction:
         "PHOTON": "_PHOTON",
     }
 
-    #: KIDA ``itype`` -> ``(driver, mechanism, phase)`` category names.  Types 0-8
+    #: KIDA ``itype`` -> ``(driver, mechanism)`` category names.  Types 0-8
     #: are KIDA's own grouping (5 is "charge exchange" though it also holds ion-ion
     #: reactions; 8 is electronic recombination and attachment).  9 is
     #: grain-assisted (GOW: H2 formation, recombination; see :meth:`_categories`).
     #: 10 says nothing: GOW uses it for "other special reactions", kida.uva.2024
     #: for ``XH + XH -> H2``.  11 is kida.uva.2024's ``H -> XH``.
-    ITYPE_CATEGORIES: dict[int, tuple[str | None, str | None, str]] = {
-        0: ("thermal", "grain_charging", "grain_catalysed"),
-        1: ("cosmic_ray", None, "gas"),
-        2: ("cosmic_ray_photon", None, "gas"),
-        3: ("uv", None, "gas"),
-        4: ("thermal", None, "gas"),
-        5: ("thermal", "charge_exchange", "gas"),
-        6: ("thermal", "radiative_association", "gas"),
-        7: ("thermal", "associative_detachment", "gas"),
-        8: ("thermal", "electron_capture", "gas"),
-        11: ("thermal", "freeze_out", "gas_grain"),
+    ITYPE_CATEGORIES: dict[int, tuple[str | None, str | None]] = {
+        0: ("thermal", "grain_charging"),
+        1: ("cosmic_ray", None),
+        2: ("cosmic_ray_photon", None),
+        3: ("uv", None),
+        4: ("thermal", None),
+        5: ("thermal", "charge_exchange"),
+        6: ("thermal", "radiative_association"),
+        7: ("thermal", "associative_detachment"),
+        8: ("thermal", "electron_capture"),
+        11: ("thermal", "freeze_out"),
     }
 
     #: KIDA ``itype`` -> agent pseudo-species or catalyst injected as a reactant
@@ -167,11 +167,11 @@ class KidaReaction:
     def _categories(itype: int, rr: list[str], pp: list[str]) -> dict[str, str | None]:
         """The reaction categories a KIDA ``itype`` stands for.
 
-        See :data:`ITYPE_CATEGORIES`.  ``itype`` 9 (grain-assisted) is
-        ``thermal`` and ``grain_catalysed``, with mechanism ``recombination``
-        for a cation + ``e-``, ``h2_formation`` for ``H + H -> H2``, else
-        ``None``.  Any other ``itype`` (10, or an unknown code) says nothing:
-        driver and mechanism ``None``, phase ``gas``.  The collision category is
+        See :data:`ITYPE_CATEGORIES`.  ``itype`` 9 (grain-assisted, the ``@GRAIN``
+        catalyst added) is ``thermal``, with mechanism ``recombination`` for a
+        cation + ``e-``, ``h2_formation`` for ``H + H -> H2``, else ``None``.  Any
+        other ``itype`` (10, or an unknown code) says nothing: driver and
+        mechanism ``None``.  The collision category is
         counted later from the reactants.
 
         Parameters
@@ -195,10 +195,8 @@ class KidaReaction:
                 mechanism = "h2_formation"
             else:
                 mechanism = None
-            return categories("thermal", mechanism, "grain_catalysed")
+            return categories("thermal", mechanism)
 
-        driver, mechanism, phase = KidaReaction.ITYPE_CATEGORIES.get(
-            itype, (None, None, "gas")
-        )
+        driver, mechanism = KidaReaction.ITYPE_CATEGORIES.get(itype, (None, None))
 
-        return categories(driver, mechanism, phase)
+        return categories(driver, mechanism)

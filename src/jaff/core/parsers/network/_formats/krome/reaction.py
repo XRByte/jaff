@@ -317,7 +317,7 @@ class KromeReaction:
 
         A ``# grain`` comment (KROME itself ignores it) marks a reaction on
         grains and overrides the rate signals: driver ``thermal`` (gas species
-        hitting a grain), phase ``grain_catalysed``, and mechanism
+        hitting a grain; the parser adds the ``@GRAIN`` catalyst), and mechanism
         ``recombination`` for a cation + ``e-`` (e.g. recombination on dust,
         Weingartner & Draine 2001), else ``None``.  A rate that depends on ``av``
         through the grain charge does not make it a photo reaction.
@@ -329,7 +329,7 @@ class KromeReaction:
         """
         if grain:
             mechanism = "recombination" if is_recombination(rr) else None
-            return categories("thermal", mechanism, "grain_catalysed")
+            return categories("thermal", mechanism)
 
         return KromeReaction._signal_categories(rate, rr, pp)
 

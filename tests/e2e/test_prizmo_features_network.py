@@ -34,11 +34,11 @@ def test_reaction_categories():
     keys = collections.Counter(r.categories.key for r in _load().reactions)
 
     assert keys == {
-        "2_body|-|-|gas": 6,
-        "1_body|uv|-|gas": 3,
-        "1_body|cosmic_ray|-|gas": 1,
-        "1_body|thermal|freeze_out|gas_grain": 1,
-        "1_body|thermal|desorption|gas_grain": 1,
+        "2_body|-|-": 6,
+        "1_body|uv|-": 3,
+        "1_body|cosmic_ray|-": 1,
+        "1_body|thermal|freeze_out": 1,
+        "1_body|thermal|desorption": 1,
     }
 
 

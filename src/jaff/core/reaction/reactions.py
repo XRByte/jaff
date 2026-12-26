@@ -21,6 +21,7 @@ from ...errors import ParserError
 from ...io import JaffLogger
 from ...types import Catalogue, Vector
 from ..species import Species
+from ..species._grammar import PHASES
 from .categories import ReactionCategories, category
 from .config import ReactionsConfig
 from .rate import check_form
@@ -905,6 +906,44 @@ class Reactions(Catalogue[Reaction]):
             In catalogue order.  Unlike :meth:`with_category`, not cached.
         """
         return Vector([r for r in self if r.catalysis.is_catalysed])
+
+    def with_phases(self, *phases: str) -> Vector[Reaction]:
+        """Return the reactions whose real species are all in *phases*.
+
+        ``with_phases("gas")`` gives the gas-phase reactions (a ``@GRAIN``
+        catalyst does not count); ``with_phases("gas", "ice")`` adds freeze-out and
+        desorption.  See :attr:`Reaction.phases`.
+
+        Parameters
+        ----------
+        *phases : str
+            Values of :data:`~jaff.core.species._grammar.PHASES`.
+
+        Returns
+        -------
+        Vector[Reaction]
+            In catalogue order.  Unlike :meth:`with_category`, not cached.
+
+        Raises
+        ------
+        ValueError
+            If a phase is not one of :data:`~jaff.core.species._grammar.PHASES`.
+
+        Examples
+        --------
+        >>> from jaff import Network
+        >>> net = Network("GOW")
+        >>> len(net.reactions.with_phases("gas")) == len(net.reactions)
+        True
+        """
+        unknown = [p for p in phases if p not in PHASES]
+        if unknown:
+            raise ValueError(
+                f"Unknown phase {unknown[0]!r}: the phases are {', '.join(PHASES)}"
+            )
+        wanted = frozenset(phases)
+
+        return Vector([r for r in self if r.phases <= wanted])
 
     def photo_reactions(self) -> Vector[Reaction]:
         """Return all photo-reactions (``uv`` driver, with a ``photo`` component).

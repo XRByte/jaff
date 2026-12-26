@@ -24,7 +24,7 @@ def net(make_network):
     return make_network(NETWORK, name="r.jet")
 
 
-def _rxn(net, serialized, category="gas"):
+def _rxn(net, serialized, category="2_body"):
     return net.reactions[serialized, category]
 
 

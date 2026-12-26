@@ -35,7 +35,7 @@ def _parsed(**kwargs):
         tmin=None,
         tmax=None,
         rate="1",
-        categories={"driver": None, "mechanism": None, "phase": "gas"},
+        categories={"driver": None, "mechanism": None},
         line="H -> H",
         source_index=0,
         nline=1,

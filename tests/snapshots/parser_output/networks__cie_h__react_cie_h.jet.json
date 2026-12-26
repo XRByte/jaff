@@ -15,8 +15,7 @@
     "5.85e-11*sqrt(tgas)*exp(-157809.1/tgas)/(1+sqrt(tgas/1e5))",
     {
       "driver": null,
-      "mechanism": null,
-      "phase": "gas"
+      "mechanism": null
     }
   ],
   [
@@ -33,8 +32,7 @@
     "8.40e-11/sqrt(tgas)*(tgas/1e3)**(-0.2)/(1+(tgas/1e6)**0.7)",
     {
       "driver": null,
-      "mechanism": null,
-      "phase": "gas"
+      "mechanism": null
     }
   ]
 ]

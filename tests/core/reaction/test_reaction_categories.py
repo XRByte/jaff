@@ -34,7 +34,6 @@ class TestReactionCategories:
         assert cats.collision is category("2_body")
         assert cats.driver is None
         assert cats.mechanism is None
-        assert cats.phase is category("gas")
 
     def test_photo_line(self, net):
         cats = net.reactions["C._PHOTON__C+.e-"].categories
@@ -66,9 +65,9 @@ class TestFilters:
 
     def test_categories_vector(self, net):
         assert [c.key for c in net.reactions.categories()] == [
-            "2_body|-|-|gas",
-            "1_body|uv|-|gas",
-            "1_body|uv|-|gas",
+            "2_body|-|-",
+            "1_body|uv|-",
+            "1_body|uv|-",
         ]
 
     def test_photo_reactions(self, net):
@@ -85,7 +84,7 @@ class TestImpliedThirdBody:
     def test_both_reactions_are_kept(self, cothin):
         keys = sorted(r.categories.key for r in cothin.reactions.all("C.C__C2"))
 
-        assert keys == ["2_body|-|-|gas", "3_body|-|-|gas"]
+        assert keys == ["2_body|-|-", "3_body|-|-"]
 
     def test_tuple_lookup_by_category(self, cothin):
         three = cothin.reactions["C.C__C2", "3_body"]
@@ -94,9 +93,10 @@ class TestImpliedThirdBody:
         assert ("C.C__C2", "3_body") in cothin.reactions
         assert ("C.C__C2", "uv") not in cothin.reactions
 
-    def test_tuple_lookup_must_be_unique(self, cothin):
+    def test_tuple_lookup_must_be_unique(self):
+        # popsicle: H2 -> H + H without a driver and by cosmic rays, both 1_body
         with pytest.raises(KeyError, match="2 matches"):
-            cothin.reactions["C.C__C2", "gas"]
+            Network("popsicle").reactions["H2__H.H", "1_body"]
 
     def test_get_with_category(self, cothin):
         found = cothin.reactions.get("C.C__C2", category="2_body")

@@ -9,7 +9,6 @@ import math
 import re
 
 from ......errors import ParserError
-from .....species._names import is_special
 from .._categories import GRAIN_CATALYST, agent_driver, categories
 
 
@@ -62,10 +61,9 @@ class UclchemReaction:
         "THERM",
     }
 
-    #: Mechanism keyword -> ``(driver, mechanism)`` category names; the phase
-    #: follows the species (:meth:`_phase`).  ``LHDES`` / ``ERDES`` are an LH / ER
-    #: reaction whose product leaves the ice, so they share LH / ER's mechanism
-    #: and differ by phase.
+    #: Mechanism keyword -> ``(driver, mechanism)`` category names.  ``LHDES`` /
+    #: ``ERDES`` are an LH / ER reaction whose product leaves the ice, so they share
+    #: LH / ER's mechanism and differ by their products' phase.
     MECHANISM_CATEGORIES = {
         "FREEZE": ("thermal", "freeze_out"),
         "THERM": ("thermal", "desorption"),
@@ -219,9 +217,7 @@ class UclchemReaction:
         (:data:`MECHANISM_CATEGORIES`).  Without one, ``PHOTON`` / ``CRP`` /
         ``CRPHOT`` name the driver (mechanism ``None``), and any other row is
         what UCLCHEM calls ``TWOBODY``: a collisional (``thermal``) reaction.
-        The phase follows the species (:meth:`_phase`), except for the
-        grain-catalysed keywords (:data:`GRAIN_CATALYSED`) and ``FREEZE``, which
-        is always ``gas_grain`` (``E-,FREEZE`` has no ice product).
+        Where it happens follows from the species' phases.
 
         Parameters
         ----------
@@ -235,38 +231,11 @@ class UclchemReaction:
         dict[str, str or None]
             The record's ``categories`` field.
         """
-        if keyword in UclchemReaction.GRAIN_CATALYSED:
-            phase = "grain_catalysed"
-        elif keyword == "FREEZE":
-            phase = "gas_grain"
-        else:
-            phase = UclchemReaction._phase([*rr, *pp])
         if keyword is not None:
             driver, mechanism = UclchemReaction.MECHANISM_CATEGORIES[keyword]
-            return categories(driver, mechanism, phase)
+            return categories(driver, mechanism)
 
-        return categories(agent_driver(rr) or "thermal", None, phase)
-
-    @staticmethod
-    def _phase(species: list[str]) -> str:
-        """Where a reaction happens, from its normalised species.
-
-        Gas and ice species together: ``gas_grain``; surface (``X(surf)``) and
-        bulk (``X(bulk)``) species together: ``surface_bulk``; otherwise
-        ``surface``, ``bulk`` or ``gas``.  Special species are ignored.
-        """
-        real = [s for s in species if not is_special(s)]
-        surface = any(s.endswith("(surf)") for s in real)
-        bulk = any(s.endswith("(bulk)") for s in real)
-        gas = any(not s.endswith(("(surf)", "(bulk)")) for s in real)
-        if gas and (surface or bulk):
-            return "gas_grain"
-        if surface and bulk:
-            return "surface_bulk"
-        if bulk:
-            return "bulk"
-
-        return "surface" if surface else "gas"
+        return categories(agent_driver(rr) or "thermal", None)
 
     @staticmethod
     def _normalize_species(s: str) -> str:

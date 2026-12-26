@@ -198,7 +198,7 @@ def _(mo, net, table_names, table_row_name):
     _options = {name: name for name in table_names if name in _by_name}
     reaction_picker = mo.ui.dropdown(
         options=_options,
-        value="2_body|thermal|-|gas rate coefficient: {'H2': 1, 'C': 1} --> {'CH': 1, 'H': 1}",
+        value="2_body|thermal|- rate coefficient: {'H2': 1, 'C': 1} --> {'CH': 1, 'H': 1}",
         label="Reaction",
     )
     reaction_by_name = _by_name

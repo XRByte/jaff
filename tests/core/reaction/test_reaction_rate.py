@@ -9,7 +9,7 @@ NETWORK = (
 )
 
 
-def _rxn(net, serialized, category="gas"):
+def _rxn(net, serialized, category="2_body"):
     return net.reactions[serialized, category]
 
 

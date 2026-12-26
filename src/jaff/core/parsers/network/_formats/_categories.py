@@ -29,7 +29,6 @@ AGENT_DRIVERS: dict[str, str] = {
 def categories(
     driver: str | None,
     mechanism: str | None,
-    phase: str = "gas",
     *,
     third_body: bool = False,
 ) -> dict[str, str | None]:
@@ -39,8 +38,6 @@ def categories(
     ----------
     driver, mechanism : str or None
         Category names, ``None`` when the source does not say.
-    phase : str, optional
-        Phase name; ``"gas"`` by default.
     third_body : bool, optional
         Add ``"collision": "3_body"``: the rate carries an implied third body
         (a factor of the total density).
@@ -52,7 +49,6 @@ def categories(
     fields: dict[str, str | None] = {
         "driver": driver,
         "mechanism": mechanism,
-        "phase": phase,
     }
     if third_body:
         fields["collision"] = "3_body"

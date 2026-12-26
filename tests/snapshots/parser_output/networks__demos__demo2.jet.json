@@ -13,8 +13,7 @@
     "2e-12 * tgas**0.33",
     {
       "driver": null,
-      "mechanism": null,
-      "phase": "gas"
+      "mechanism": null
     }
   ],
   [
@@ -31,8 +30,7 @@
     "1e-12*exp(-1.222*av)",
     {
       "driver": "uv",
-      "mechanism": null,
-      "phase": "gas"
+      "mechanism": null
     }
   ]
 ]

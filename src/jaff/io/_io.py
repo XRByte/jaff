@@ -207,7 +207,7 @@ def to_jaff_file(filename: str | Path, net: "Network"):
                 "index": r.index,
                 "categories": {
                     axis: getattr(getattr(r.categories, axis), "name", None)
-                    for axis in ("collision", "driver", "mechanism", "phase")
+                    for axis in ("collision", "driver", "mechanism")
                 },
                 "format": r.source.format,
                 "pi_database": _photo_setting(r, "pi_database"),

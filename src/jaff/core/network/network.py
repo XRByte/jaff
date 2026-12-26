@@ -659,14 +659,10 @@ class Network:
         """
         names = reaction.categories
         try:
-            phase = names.get("phase")
-            if phase is None:
-                raise ValueError("no phase")
             return reaction_categories(
                 collision=names.get("collision") or collision(reaction.reactants),
                 driver=names.get("driver"),
                 mechanism=names.get("mechanism"),
-                phase=phase,
             )
         except (KeyError, ValueError) as err:
             raise ParserError(

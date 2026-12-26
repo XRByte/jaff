@@ -11,9 +11,7 @@ from jaff import Network
 from jaff.core.reaction.categories import reaction_categories
 from jaff.core.reaction.types import RateSegment, RateSegments, ReactionSource
 
-CATEGORIES = reaction_categories(
-    collision="2_body", driver=None, mechanism=None, phase="gas"
-)
+CATEGORIES = reaction_categories(collision="2_body", driver=None, mechanism=None)
 
 TGAS = symbols("tgas")
 
@@ -295,7 +293,7 @@ def _error(bounds, mode="clip"):
     ],
 )
 def test_range_error_names_reaction(bounds):
-    assert "H + H -> H2 [2_body|-|-|gas]" in _error(bounds)
+    assert "H + H -> H2 [2_body|-|-]" in _error(bounds)
 
 
 @pytest.mark.parametrize(

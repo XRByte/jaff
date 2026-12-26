@@ -103,7 +103,7 @@ A reaction handler's `parse` returns a dict with **exactly these keys** (the sam
 | `"tmin"`   | `float or None` | Lower temperature bound in Kelvin, or `None`        |
 | `"tmax"`   | `float or None` | Upper temperature bound in Kelvin, or `None`        |
 | `"rate"`   | `str`           | Rate expression as a Python/SymPy-compatible string |
-| `"categories"` | `dict[str, str or None]` | What the source says about the reaction: `driver`, `mechanism` and `phase` category names (`None` where it does not say), and `collision` only for an implied third body. Build it with `categories()` from `_formats/_categories.py` |
+| `"categories"` | `dict[str, str or None]` | What the source says about the reaction: `driver` and `mechanism` category names (`None` where it does not say), and `collision` only for an implied third body. Build it with `categories()` from `_formats/_categories.py` |
 | `"line"`   | `str`           | Original network-file line (for error reporting)    |
 
 The parser's `process` wraps this dict in a `ParsedRecord` (from `_formats/_record.py`), adding `source_index` and `sub_order` from the `Record` the engine handed it. The engine then sets each record's `format` to the parser's `name` and hands the records themselves to `Network`, which reads their attributes (`record.reactants`, `record.rate`, ...).
@@ -114,9 +114,11 @@ The parser's `process` wraps this dict in a `ParsedRecord` (from `_formats/_reco
 
 The parser decides the reaction's **categories**, one name per axis from the
 vocabulary in `core/reaction/categories.json`: `driver` (what supplies the
-energy), `mechanism` (what happens) and `phase` (where it happens). Take them
-from what the source **says** (a reaction-type code, a keyword, an agent), never
-guess: a category the source does not give is `None`. Inject the driving
+energy) and `mechanism` (what happens). Take them from what the source **says** (a
+reaction-type code, a keyword, an agent), never guess: a category the source does not
+give is `None`. Where the reaction happens is no category: **write each species in the
+JAFF name grammar** (`CO(ice)`, `CO(surf)`, `o-H2`) and the phases follow from it
+(`reaction.phases`). Inject the driving
 **agent pseudo-species** into the reactant list when the format implies one but
 the line omits it:
 

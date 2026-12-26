@@ -26,27 +26,28 @@ def test_comment_is_stripped_from_the_rate(marker):
 def test_grain_comment_marks_a_grain_reaction(comment):
     fields = _parse(f"1,H,H,H2,,3d-18*sqrt(Tgas) {comment}")
 
-    assert fields["categories"]["phase"] == "grain_catalysed"
+    assert "@GRAIN" in fields["reactants"]
+    assert fields["categories"]["driver"] == "thermal"
     assert fields["rate"] == "3e-18*sqrt(Tgas)"
 
 
 @pytest.mark.parametrize("comment", ["# migraine", "# graining", "# no surface"])
-def test_other_comments_keep_the_gas_phase(comment):
-    assert _parse(f"1,H,H,H2,,3d-18 {comment}")["categories"]["phase"] == "gas"
+def test_other_comments_add_no_catalyst(comment):
+    assert "@GRAIN" not in _parse(f"1,H,H,H2,,3d-18 {comment}")["reactants"]
 
 
 def test_grain_comment_overrides_the_inferred_driver():
     # exp(-av) would make it photo.
     cats = _parse("1,H,H,H2,,1d-10*exp(-user_Av) # grain")["categories"]
 
-    assert (cats["driver"], cats["phase"]) == ("thermal", "grain_catalysed")
+    assert cats["driver"] == "thermal"
 
 
 def test_without_a_comment_nothing_changes():
     fields = _parse("1,H,H,H2,,3d-18")
 
     assert fields["rate"] == "3e-18"
-    assert fields["categories"] == {"driver": None, "mechanism": None, "phase": "gas"}
+    assert fields["categories"] == {"driver": None, "mechanism": None}
 
 
 def test_the_source_line_keeps_its_comment():
@@ -58,5 +59,5 @@ def test_grain_reaction_in_a_network(make_network):
     (reaction,) = list(net.reactions)
 
     assert reaction.serialized == "@GRAIN.H.H__H2"
-    assert reaction.categories.key == "2_body|thermal|-|grain_catalysed"
+    assert reaction.categories.key == "2_body|thermal|-"
     assert str(reaction.rate.coefficient) == "3.0e-18*sqrt(tgas)"

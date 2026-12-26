@@ -101,18 +101,5 @@
   {"name": "excited_reaction", "axis": "mechanism", "parent": "excited_species",
    "description": "An excited ice species reacts"},
   {"name": "radiolysis", "axis": "mechanism", "parent": null,
-   "description": "A cosmic ray breaks an ice species into fragments"},
-
-  {"name": "gas", "axis": "phase", "parent": null,
-   "description": "Every species is in the gas"},
-  {"name": "grain_catalysed", "axis": "phase", "parent": null,
-   "description": "Gas species react on a grain and return to the gas; the grain may be written as a species"},
-  {"name": "gas_grain", "axis": "phase", "parent": null,
-   "description": "A species moves between the gas and the ice"},
-  {"name": "surface", "axis": "phase", "parent": null,
-   "description": "On the surface layer of the ice"},
-  {"name": "bulk", "axis": "phase", "parent": null,
-   "description": "Inside the bulk ice"},
-  {"name": "surface_bulk", "axis": "phase", "parent": null,
-   "description": "A species moves between the surface and the bulk ice"}
+   "description": "A cosmic ray breaks an ice species into fragments"}
 ]

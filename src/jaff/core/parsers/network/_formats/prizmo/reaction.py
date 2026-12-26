@@ -218,7 +218,7 @@ class PrizmoReaction:
 
         if in_products:
             return {
-                "categories": categories("thermal", "freeze_out", "gas_grain"),
+                "categories": categories("thermal", "freeze_out"),
                 "metadata": {"dust": True},
             }
 
@@ -233,7 +233,7 @@ class PrizmoReaction:
             ) from None
 
         return {
-            "categories": categories("thermal", "desorption", "gas_grain"),
+            "categories": categories("thermal", "desorption"),
             "metadata": {"dust": True, "binding_energy": binding_energy},
         }
 

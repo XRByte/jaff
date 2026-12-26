@@ -1,5 +1,5 @@
-# ABOUTME: The reaction categories each network parser reports (driver, mechanism,
-# ABOUTME: phase, and collision for an implied third body), per source-format code
+# ABOUTME: The reaction categories each network parser reports (driver, mechanism and
+# ABOUTME: collision for an implied third body), per source-format code
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from jaff.core.parsers.network._formats.uclchem.reaction import UclchemReaction
 from jaff.core.parsers.network._formats.udfa.reaction import UdfaReaction
 
 
-def _cats(driver, mechanism, phase="gas", **extra) -> dict:
-    return {"driver": driver, "mechanism": mechanism, "phase": phase, **extra}
+def _cats(driver, mechanism, **extra) -> dict:
+    return {"driver": driver, "mechanism": mechanism, **extra}
 
 
 class TestKida:
@@ -34,7 +34,7 @@ class TestKida:
     @pytest.mark.parametrize(
         ("itype", "expected"),
         [
-            (0, _cats("thermal", "grain_charging", "grain_catalysed")),
+            (0, _cats("thermal", "grain_charging")),
             (1, _cats("cosmic_ray", None)),
             (2, _cats("cosmic_ray_photon", None)),
             (3, _cats("uv", None)),
@@ -44,7 +44,7 @@ class TestKida:
             (7, _cats("thermal", "associative_detachment")),
             (8, _cats("thermal", "electron_capture")),
             (10, _cats(None, None)),
-            (11, _cats("thermal", "freeze_out", "gas_grain")),
+            (11, _cats("thermal", "freeze_out")),
         ],
     )
     def test_itype(self, itype, expected):
@@ -67,9 +67,7 @@ class TestKida:
         ],
     )
     def test_grain_assisted(self, rr, pp, mechanism):
-        assert KidaReaction._categories(9, rr, pp) == _cats(
-            "thermal", mechanism, "grain_catalysed"
-        )
+        assert KidaReaction._categories(9, rr, pp) == _cats("thermal", mechanism)
 
 
 class TestUdfa:
@@ -108,51 +106,51 @@ class TestUclchem:
             ("C,PHOTON,NAN,C+,E-,NAN,NAN", _cats("uv", None)),
             ("C,CRP,NAN,C+,E-,NAN,NAN", _cats("cosmic_ray", None)),
             ("C,CRPHOT,NAN,C+,E-,NAN,NAN", _cats("cosmic_ray_photon", None)),
-            ("#CO,PHOTON,NAN,#C,#O,NAN,NAN", _cats("uv", None, "surface")),
+            ("#CO,PHOTON,NAN,#C,#O,NAN,NAN", _cats("uv", None)),
             ("C,OH,NAN,CO,H,NAN,NAN", _cats("thermal", None)),
-            ("C,FREEZE,NAN,#C,NAN,NAN,NAN", _cats("thermal", "freeze_out", "gas_grain")),
+            ("C,FREEZE,NAN,#C,NAN,NAN,NAN", _cats("thermal", "freeze_out")),
             (
                 "E-,FREEZE,NAN,NAN,NAN,NAN,NAN",
-                _cats("thermal", "freeze_out", "gas_grain"),
+                _cats("thermal", "freeze_out"),
             ),
-            ("#C,THERM,NAN,C,NAN,NAN,NAN", _cats("thermal", "desorption", "gas_grain")),
+            ("#C,THERM,NAN,C,NAN,NAN,NAN", _cats("thermal", "desorption")),
             (
                 "#C,DESCR,NAN,C,NAN,NAN,NAN",
-                _cats("cosmic_ray", "desorption", "gas_grain"),
+                _cats("cosmic_ray", "desorption"),
             ),
             (
                 "#C,DEUVCR,NAN,C,NAN,NAN,NAN",
-                _cats("cosmic_ray_photon", "desorption", "gas_grain"),
+                _cats("cosmic_ray_photon", "desorption"),
             ),
             (
                 "#C,DESOH2,NAN,C,NAN,NAN,NAN",
-                _cats("thermal", "h2_formation_desorption", "gas_grain"),
+                _cats("thermal", "h2_formation_desorption"),
             ),
             (
                 "#H,#H,LH,#H2,NAN,NAN,NAN",
-                _cats("thermal", "langmuir_hinshelwood", "surface"),
+                _cats("thermal", "langmuir_hinshelwood"),
             ),
             (
                 "@H,@H,LH,@H2,NAN,NAN,NAN",
-                _cats("thermal", "langmuir_hinshelwood", "bulk"),
+                _cats("thermal", "langmuir_hinshelwood"),
             ),
             (
                 "#H,#H,LHDES,H2,NAN,NAN,NAN",
-                _cats("thermal", "langmuir_hinshelwood", "gas_grain"),
+                _cats("thermal", "langmuir_hinshelwood"),
             ),
-            ("H,#H,ER,#H2,NAN,NAN,NAN", _cats("thermal", "eley_rideal", "gas_grain")),
-            ("H,#H,ERDES,H2,NAN,NAN,NAN", _cats("thermal", "eley_rideal", "gas_grain")),
+            ("H,#H,ER,#H2,NAN,NAN,NAN", _cats("thermal", "eley_rideal")),
+            ("H,#H,ERDES,H2,NAN,NAN,NAN", _cats("thermal", "eley_rideal")),
             (
                 "H,H,H2FORM,H2,NAN,NAN,NAN",
-                _cats("thermal", "h2_formation", "grain_catalysed"),
+                _cats("thermal", "h2_formation"),
             ),
             (
                 "@C,BULKSWAP,NAN,#C,NAN,NAN,NAN",
-                _cats("thermal", "bulk_swap", "surface_bulk"),
+                _cats("thermal", "bulk_swap"),
             ),
             (
                 "#C,SURFSWAP,NAN,@C,NAN,NAN,NAN",
-                _cats("thermal", "surface_swap", "surface_bulk"),
+                _cats("thermal", "surface_swap"),
             ),
         ],
     )
@@ -209,11 +207,11 @@ class TestKrome:
 
     def test_grain_comment_recombination(self):
         line = "1,C+,E,,C,,,,NONE,NONE,1e-14 # grain"
-        assert _krome(line) == _cats("thermal", "recombination", "grain_catalysed")
+        assert _krome(line) == _cats("thermal", "recombination")
 
     def test_grain_comment_other_reaction(self):
         line = "1,H,H,,H2,,,,NONE,NONE,1e-17 # grain"
-        assert _krome(line) == _cats("thermal", None, "grain_catalysed")
+        assert _krome(line) == _cats("thermal", None)
 
 
 def _prizmo(reaction: str, rate: str) -> dict:
@@ -239,11 +237,7 @@ class TestPrizmo:
         assert _prizmo("H -> H+ + E", "PHOTO, 13.6") == _cats("uv", None)
 
     def test_dust_freezing(self):
-        assert _prizmo("CO -> CO_DUST", "1.0") == _cats(
-            "thermal", "freeze_out", "gas_grain"
-        )
+        assert _prizmo("CO -> CO_DUST", "1.0") == _cats("thermal", "freeze_out")
 
     def test_dust_evaporation(self):
-        assert _prizmo("CO_DUST -> CO", "1150.0") == _cats(
-            "thermal", "desorption", "gas_grain"
-        )
+        assert _prizmo("CO_DUST -> CO", "1150.0") == _cats("thermal", "desorption")

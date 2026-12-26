@@ -502,7 +502,8 @@ def plot_rates(
     >>> from jaff import Network
     >>> from jaff.plotting import plot_rates
     >>> net = Network("GOW")
-    >>> r = [x for x in net.reactions.with_category("thermal") if "gas" in x.categories]
+    >>> thermal = net.reactions.with_category("thermal")
+    >>> r = [x for x in thermal if not x.catalysis.is_catalysed]
     >>> fig, axes = plot_rates(r[:5], tmin=10, tmax=1e4)  # overlay
     >>> fig, axes = plot_rates(r)  # 22 evaluable curves: split 12 + 10
     >>> axes.shape

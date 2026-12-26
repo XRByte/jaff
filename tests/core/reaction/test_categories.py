@@ -24,7 +24,7 @@ def _entry(name: str, axis: str = "mechanism", parent: str | None = None) -> dic
 
 class TestVocabulary:
     def test_axes(self):
-        assert AXES == ("collision", "driver", "mechanism", "phase")
+        assert AXES == ("collision", "driver", "mechanism")
 
     def test_every_category_is_on_a_known_axis(self):
         assert {c.axis for c in CATEGORIES.values()} == set(AXES)
@@ -50,12 +50,6 @@ class TestVocabulary:
 
     def test_cosmic_ray_is_a_particle(self):
         assert category("cosmic_ray").parent is category("particle")
-
-    @pytest.mark.parametrize(
-        "name", ["gas", "grain_catalysed", "gas_grain", "surface", "bulk", "surface_bulk"]
-    )
-    def test_phases(self, name):
-        assert category(name).axis == "phase"
 
 
 class TestCategoryLookup:
@@ -119,7 +113,7 @@ class TestBuildCategories:
 
     def test_duplicate_name(self):
         with pytest.raises(ValueError, match="duplicate.*'a'"):
-            build_categories([_entry("a"), _entry("a", axis="phase")])
+            build_categories([_entry("a"), _entry("a", axis="driver")])
 
     def test_unknown_axis(self):
         with pytest.raises(ValueError, match="axis 'colour'"):
@@ -139,7 +133,7 @@ class TestBuildCategories:
 
     def test_missing_key(self):
         with pytest.raises(ValueError, match="description"):
-            build_categories([{"name": "a", "axis": "phase", "parent": None}])
+            build_categories([{"name": "a", "axis": "driver", "parent": None}])
 
 
 def _dr() -> ReactionCategories:
@@ -147,7 +141,6 @@ def _dr() -> ReactionCategories:
         collision="2_body",
         driver="thermal",
         mechanism="dissociative_recombination",
-        phase="gas",
     )
 
 
@@ -157,62 +150,47 @@ class TestReactionCategories:
         assert rc.collision is category("2_body")
         assert rc.driver is category("thermal")
         assert rc.mechanism is category("dissociative_recombination")
-        assert rc.phase is category("gas")
 
     def test_accepts_category_objects(self):
         rc = reaction_categories(
             collision=category("1_body"),
             driver=category("uv"),
             mechanism=None,
-            phase=category("gas"),
         )
         assert rc.mechanism is None
 
     def test_category_on_the_wrong_axis(self):
-        with pytest.raises(ValueError, match="'uv'.*driver.*phase"):
+        with pytest.raises(ValueError, match="'uv'.*driver.*mechanism"):
             ReactionCategories(
                 collision=category("1_body"),
                 driver=category("uv"),
-                mechanism=None,
-                phase=category("uv"),
+                mechanism=category("uv"),
             )
 
     def test_mechanism_on_the_wrong_axis(self):
         with pytest.raises(ValueError, match="mechanism"):
-            reaction_categories(
-                collision="1_body", driver="uv", mechanism="gas", phase="gas"
-            )
+            reaction_categories(collision="1_body", driver="uv", mechanism="thermal")
 
     def test_unknown_name(self):
         with pytest.raises(KeyError):
-            reaction_categories(
-                collision="2_body", driver="thermal", mechanism="nope", phase="gas"
-            )
+            reaction_categories(collision="2_body", driver="thermal", mechanism="nope")
 
     def test_key_lists_every_axis(self):
-        assert _dr().key == "2_body|thermal|dissociative_recombination|gas"
+        assert _dr().key == "2_body|thermal|dissociative_recombination"
 
     def test_key_marks_missing_mechanism(self):
-        rc = reaction_categories(
-            collision="1_body", driver="uv", mechanism=None, phase="gas"
-        )
-        assert rc.key == "1_body|uv|-|gas"
+        rc = reaction_categories(collision="1_body", driver="uv", mechanism=None)
+        assert rc.key == "1_body|uv|-"
 
     def test_driver_may_be_none(self):
-        rc = reaction_categories(
-            collision="2_body", driver=None, mechanism=None, phase="gas"
-        )
+        rc = reaction_categories(collision="2_body", driver=None, mechanism=None)
         assert rc.driver is None
-        assert rc.key == "2_body|-|-|gas"
-        assert [str(c) for c in rc] == ["2_body", "gas"]
+        assert rc.key == "2_body|-|-"
+        assert [str(c) for c in rc] == ["2_body"]
 
     def test_implicit_third_body_differs_in_key(self):
-        two = reaction_categories(
-            collision="2_body", driver=None, mechanism=None, phase="gas"
-        )
-        three = reaction_categories(
-            collision="3_body", driver=None, mechanism=None, phase="gas"
-        )
+        two = reaction_categories(collision="2_body", driver=None, mechanism=None)
+        three = reaction_categories(collision="3_body", driver=None, mechanism=None)
         assert two.key != three.key
 
     def test_contains_leaf_and_ancestor(self):
@@ -221,7 +199,6 @@ class TestReactionCategories:
         assert "recombination" in rc
         assert "electron_capture" in rc
         assert "2_body" in rc
-        assert "gas" in rc
 
     def test_does_not_contain_other(self):
         rc = _dr()
@@ -233,17 +210,13 @@ class TestReactionCategories:
             "recombinaton" in _dr()  # noqa: B015
 
     def test_photon_kind_found_through_parent(self):
-        rc = reaction_categories(
-            collision="1_body", driver="x_ray", mechanism=None, phase="gas"
-        )
+        rc = reaction_categories(collision="1_body", driver="x_ray", mechanism=None)
         assert "photon" in rc
         assert "uv" not in rc
 
     def test_iter_in_axis_order_skipping_none(self):
-        rc = reaction_categories(
-            collision="1_body", driver="uv", mechanism=None, phase="gas"
-        )
-        assert [str(c) for c in rc] == ["1_body", "uv", "gas"]
+        rc = reaction_categories(collision="1_body", driver="uv", mechanism=None)
+        assert [str(c) for c in rc] == ["1_body", "uv"]
 
     def test_equal_and_hashable(self):
         assert _dr() == _dr()
@@ -251,7 +224,7 @@ class TestReactionCategories:
 
     def test_frozen(self):
         with pytest.raises(dataclasses.FrozenInstanceError):
-            _dr().phase = category("bulk")  # ty: ignore[invalid-assignment]
+            _dr().driver = category("uv")  # ty: ignore[invalid-assignment]
 
 
 class TestCollision:

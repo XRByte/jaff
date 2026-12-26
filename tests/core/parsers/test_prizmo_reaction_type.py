@@ -38,7 +38,7 @@ def test_whole_words_set_the_categories(rate, expected):
     ],
 )
 def test_names_containing_them_do_not(rate):
-    assert _categories(rate) == {"driver": None, "mechanism": None, "phase": "gas"}
+    assert _categories(rate) == {"driver": None, "mechanism": None}
 
 
 def test_photo_keyword_still_makes_a_photo_reaction():
