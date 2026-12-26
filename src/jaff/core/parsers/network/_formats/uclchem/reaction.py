@@ -251,14 +251,14 @@ class UclchemReaction:
     def _phase(species: list[str]) -> str:
         """Where a reaction happens, from its normalised species.
 
-        Gas and ice species together: ``gas_grain``; surface (``_DUST``) and
-        bulk (``_BULK``) species together: ``surface_bulk``; otherwise
+        Gas and ice species together: ``gas_grain``; surface (``X(surf)``) and
+        bulk (``X(bulk)``) species together: ``surface_bulk``; otherwise
         ``surface``, ``bulk`` or ``gas``.  Special species are ignored.
         """
         real = [s for s in species if not is_special(s)]
-        surface = any(s.endswith("_DUST") for s in real)
-        bulk = any(s.endswith("_BULK") for s in real)
-        gas = any(not s.endswith(("_DUST", "_BULK")) for s in real)
+        surface = any(s.endswith("(surf)") for s in real)
+        bulk = any(s.endswith("(bulk)") for s in real)
+        gas = any(not s.endswith(("(surf)", "(bulk)")) for s in real)
         if gas and (surface or bulk):
             return "gas_grain"
         if surface and bulk:
@@ -273,8 +273,8 @@ class UclchemReaction:
         """Normalise a UCLCHEM species token to the JAFF canonical form.
 
         Transformations applied:
-        - ``#X`` → ``X_DUST`` (grain-surface species prefix)
-        - ``@X`` → ``X_BULK`` (bulk ice species prefix)
+        - ``#X`` → ``X(surf)`` (grain-surface species prefix)
+        - ``@X`` → ``X(bulk)`` (bulk ice species prefix)
         - ``E-`` → ``e-`` (electron lower-case)
         - ``HE`` → ``He``, ``SI`` → ``Si``, ``CL`` → ``Cl``, ``MG`` → ``Mg``
 
@@ -289,14 +289,12 @@ class UclchemReaction:
             Normalised species name.
         """
         s = s.strip()
-        if s.startswith("#"):
-            s = s[1:] + "_DUST"
-        if s.startswith("@"):
-            s = s[1:] + "_BULK"
+        tag = {"#": "(surf)", "@": "(bulk)"}.get(s[:1], "")
+        s = s[1:] if tag else s
         if s == "E-":
             s = "e-"
 
         for k, v in UclchemReaction.ELEMENT_REPS.items():
             s = s.replace(k, v)
 
-        return s
+        return s + tag

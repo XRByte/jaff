@@ -468,8 +468,8 @@ vs cosmic-ray desorption); for such an ambiguous key the lookup returns a
 `(serialized, type)` tuple:
 
 ```python
-net.reactions["C_DUST__C", "desorption_thermal"]  # exact reaction
-net.reactions["C_DUST__C", "desorption_cr"]  # the other mechanism
+net.reactions["C(surf)__C", "desorption_thermal"]  # exact reaction
+net.reactions["C(surf)__C", "desorption_cr"]  # the other mechanism
 ```
 
 The typed helpers:

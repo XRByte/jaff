@@ -42,7 +42,7 @@ class TestKinds:
             ("_PHOTON", True, False),
             ("_GRAIN", True, False),
             ("@GRAIN", True, True),
-            ("H2O_DUST", False, False),
+            ("H2O(ice)", False, False),
             ("e-", False, False),
             ("GRAIN-", False, False),
         ],

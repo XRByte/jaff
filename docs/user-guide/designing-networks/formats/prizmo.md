@@ -291,6 +291,8 @@ absorbs in each band, as PRIZMO's photoheating averages over its spectrum.
 As in PRIZMO, a reaction with a `DUST` species (an ice, e.g. `CO_DUST`) is a dust
 reaction: **freeze-out** `CO -> CO_DUST []` (the rate column is ignored) or **thermal
 evaporation** `CO_DUST -> CO [] 1390.` (the rate column is the binding energy in K).
+JAFF names the ice species `CO(ice)` (see the species name grammar), so the
+reactions read `CO -> CO(ice)` and `CO(ice) -> CO`.
 They get the types `freeze` and `desorption_thermal`.
 
 <!-- prettier-ignore -->

@@ -22,9 +22,8 @@ serialized form and the categories, so the same species under two mechanisms are
 distinct reactions; the hash uses ``serialized`` alone.
 
 The ``"."`` species joiner (rather than ``"_"``) is required because special
-pseudo-species names start with an underscore (e.g. ``_PHOTON``, ``_GRAIN``)
-and underscore-suffixed grain/ice species exist (``X_DUST``); a ``"_"`` joiner
-would collide with those and make the form ambiguous.
+pseudo-species names start with an underscore (e.g. ``_PHOTON``, ``_GRAIN``);
+a ``"_"`` joiner would collide with those and make the form ambiguous.
 
 Reaction categories
 -------------------
@@ -687,8 +686,7 @@ class Reaction:
         Species names are sorted alphabetically and joined with ``"."``.
         Reactants and products are separated by ``"__"``.  The ``"."``
         joiner (not ``"_"``) is used because special pseudo-species names
-        start with ``_`` (e.g. ``_PHOTON``) and grain/ice species end in
-        ``_DUST``-style suffixes.  A static method: the instance's form is
+        start with ``_`` (e.g. ``_PHOTON``).  A static method: the instance's form is
         stored as :attr:`serialized`.
 
         Parameters

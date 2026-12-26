@@ -11,6 +11,7 @@ from ......common import f90_convert
 from ......errors import ParserError
 from .....species._names import is_special
 from .._categories import agent_driver, categories
+from .._suffixes import from_suffixes
 
 #: Whole words of a rate that name the driver, checked in this order.
 _DRIVER_WORDS = (
@@ -26,9 +27,9 @@ _ELECTRON_NAMES = frozenset({"E", "e", "e-"})
 def normalise_species(name: str) -> str:
     """A PRIZMO species name as JAFF writes it.
 
-    The electron (``E``, ``e`` or ``e-``) becomes ``e-`` and ``HE`` becomes
-    ``He`` (``HE+`` → ``He+``); any other name is kept, so ``NE`` is not read
-    as an anion.
+    The electron (``E``, ``e`` or ``e-``) becomes ``e-``, ``HE`` becomes
+    ``He`` (``HE+`` → ``He+``) and an ice species ``X_DUST`` becomes ``X(ice)``;
+    any other name is kept, so ``NE`` is not read as an anion.
 
     Parameters
     ----------
@@ -40,7 +41,10 @@ def normalise_species(name: str) -> str:
     str
         The normalised name.
     """
-    return "e-" if name in _ELECTRON_NAMES else name.replace("HE", "He")
+    if name in _ELECTRON_NAMES:
+        return "e-"
+
+    return from_suffixes(name.replace("HE", "He"))
 
 
 def strip_comment(text: str) -> str:
@@ -185,9 +189,10 @@ class PrizmoReaction:
     ) -> dict | None:
         """The type and metadata of a dust reaction, or ``None`` for any other.
 
-        As in PRIZMO, a reaction with a ``DUST`` species is a dust reaction:
-        freeze-out (``X -> X_DUST``, rate column ignored) or thermal evaporation
-        (``X_DUST -> X``, rate column = binding energy in K, kept as the
+        As in PRIZMO, a reaction with a ``DUST`` species (``X(ice)`` once
+        normalised) is a dust reaction: freeze-out (``X -> X_DUST``, rate column
+        ignored) or thermal evaporation (``X_DUST -> X``, rate column = binding
+        energy in K, kept as the
         ``binding_energy`` metadata).  JAFF has no grain physics yet, so the
         caller sets their rate to 0; ``PrizmoParser.post_process`` reports them
         (the ``dust`` metadata flag).
@@ -198,8 +203,8 @@ class PrizmoReaction:
             If both sides hold a ``DUST`` species, or an evaporation's rate
             column is not a number.
         """
-        in_reactants = any("DUST" in r for r in rr)
-        in_products = any("DUST" in p for p in pp)
+        in_reactants = any(r.endswith("(ice)") for r in rr)
+        in_products = any(p.endswith("(ice)") for p in pp)
         if not (in_reactants or in_products):
             return None
 

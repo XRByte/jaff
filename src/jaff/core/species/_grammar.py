@@ -32,6 +32,7 @@ PHASES: tuple[str, ...] = ("gas", "ice", "surf", "bulk", "grain")
 _TAGS = PHASES[1:]
 _PREFIX_RE = re.compile(r"^([a-z])-(?=.)")
 _PHASE_RE = re.compile(r"\(([^()]*)\)$")
+_SUFFIX_RE = re.compile(r"_[A-Za-z]")
 
 
 @cache
@@ -76,7 +77,8 @@ def split_name(name: str) -> tuple[str | None, str, str]:
     Raises
     ------
     ParserError
-        If the name has an unregistered prefix or an unknown phase tag.
+        If the name has an unregistered prefix, an unknown phase tag, or a suffix
+        such as ``_DUST`` or ``_ORTHO`` (no species name: ``CO(ice)``, ``o-H2``).
 
     Examples
     --------
@@ -86,6 +88,13 @@ def split_name(name: str) -> tuple[str | None, str, str]:
     >>> split_name("HCO+")
     (None, 'HCO+', 'gas')
     """
+    if _SUFFIX_RE.search(name):
+        raise ParserError(
+            f"Species {name!r}: a spin or phase is written as a prefix or a tag "
+            "(o-H2, CO(ice), CO(surf), CO(bulk)), not as a suffix such as _ORTHO or "
+            "_DUST"
+        )
+
     prefix, core, phase = None, name, "gas"
     if match := _PHASE_RE.search(core):
         tag = match.group(1)

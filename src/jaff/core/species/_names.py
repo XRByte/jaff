@@ -104,8 +104,8 @@ def is_special(name: str) -> bool:
 
     Special species carry the reaction's identity but no density: they are left
     out of the species catalogue, the rates, the ODEs and the collision count.
-    Real species never start with ``_`` or ``@`` (suffixes such as ``H2O_DUST``
-    sit mid-name).
+    Real species never start with ``_`` or ``@`` (nor hold an underscore: a
+    phase is a tag, ``H2O(ice)``).
 
     Parameters
     ----------

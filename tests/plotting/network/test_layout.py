@@ -61,7 +61,7 @@ def net(make_network):
         ("e-", 0),
         ("H2O", 3),
         ("c-C3H2+", 5),
-        ("CO_DUST", 2),
+        ("CO(ice)", 2),
         ("GRAIN0", 0),
     ],
 )

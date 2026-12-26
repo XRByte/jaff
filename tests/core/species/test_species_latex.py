@@ -12,12 +12,12 @@ from jaff.core.species import Specie
     [
         ("_PHOTON", r"{\rm \gamma}"),
         ("_CR", r"{\rm \_CR}"),
-        ("H3_BULK", r"{\rm H_{3}\_BULK}"),
-        ("H2O_DUST", r"{\rm H_{2}Oice}"),
-        ("H2_ORTHO", r"{\rm oH_{2}}"),
+        ("H3(bulk)", r"{\rm H_{3}(bulk)}"),
+        ("H2O(ice)", r"{\rm H_{2}O(ice)}"),
+        ("o-H2", r"{\rm oH_{2}}"),
         ("C+", r"{\rm C^{+}}"),
         ("C60", r"{\rm C_{60}}"),
-        ("C60_BULK", r"{\rm C_{60}\_BULK}"),
+        ("C60(bulk)", r"{\rm C_{60}(bulk)}"),
         ("H2", r"{\rm H_{2}}"),
         ("CHx", r"{\rm CH_{x}}"),
         ("OHx", r"{\rm OH_{x}}"),
@@ -31,7 +31,7 @@ def test_latex(name, latex):
 
 @pytest.mark.parametrize(
     "name",
-    ["_PHOTON", "H3_BULK", "_CRP", "CO_BULK", "C60", "C60_BULK", "CHx", "C2Hx", "CHx+"],
+    ["_PHOTON", "H3(bulk)", "_CRP", "CO(surf)", "C60", "C60(bulk)", "CHx", "C2Hx", "CHx+"],
 )
 def test_mathtext_parses(name):
     MathTextParser("agg").parse(Specie(name).latex(dollars=True), dpi=72)

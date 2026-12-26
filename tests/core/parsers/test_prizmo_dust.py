@@ -16,21 +16,21 @@ def _rxn(net, verbatim):
 
 
 def test_freeze_out_is_categorised_with_a_zero_rate(make_network):
-    rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO -> CO_DUST")
+    rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO -> CO(ice)")
 
     assert rxn.categories.key == "1_body|thermal|freeze_out|gas_grain"
     assert float(rxn.rate.coefficient) == pytest.approx(0.0)
 
 
 def test_evaporation_is_categorised_with_a_zero_rate(make_network):
-    rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO_DUST -> CO")
+    rxn = _rxn(make_network([FREEZE, EVAPORATE]), "CO(ice) -> CO")
 
     assert rxn.categories.key == "1_body|thermal|desorption|gas_grain"
     assert float(rxn.rate.coefficient) == pytest.approx(0.0)
 
 
 def test_evaporation_keeps_its_binding_energy(make_network):
-    rxn = _rxn(make_network([FREEZE, "CO_DUST -> CO [] 1.39d3"]), "CO_DUST -> CO")
+    rxn = _rxn(make_network([FREEZE, "CO_DUST -> CO [] 1.39d3"]), "CO(ice) -> CO")
 
     assert rxn._metadata["binding_energy"] == pytest.approx(1390.0)
 
@@ -62,8 +62,8 @@ def test_dust_reactions_are_warned_about(make_network, caplog):
 
     warnings = [r.message for r in caplog.records if "grain physics" in r.message]
     assert len(warnings) == 1
-    assert "CO -> CO_DUST" in warnings[0]
-    assert "CO_DUST -> CO" in warnings[0]
+    assert "CO -> CO(ice)" in warnings[0]
+    assert "CO(ice) -> CO" in warnings[0]
 
 
 def test_dust_reactions_are_an_error_when_strict(make_network):

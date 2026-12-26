@@ -329,8 +329,8 @@ class Specie:
         present in a reaction and left unchanged by it.  Both carry the
         reaction's identity but do not participate in the mass-action kinetics
         or the integrated ODE state.  They are identified by a leading ``_`` or
-        ``@`` — real species never start with either (underscore-suffixed
-        grain/ice species such as ``H2O_DUST`` have the underscore mid-name).
+        ``@`` — real species never start with either (nor hold an underscore:
+        a phase is a tag, ``H2O(ice)``).
 
         Returns
         -------
@@ -406,9 +406,7 @@ class Specie:
             LaTeX string with subscript digits, superscript charges, and
             ``\\rm`` roman font for element names.  A prefix is written
             before the formula (``o-H2`` gives ``oH_{2}``) and a phase tag after
-            it (``CO(ice)``).  Suffixes ``_ORTHO``,
-            ``_PARA``, ``_META`` become ``o``, ``p``, ``m`` prefixes;
-            ``_DUST`` becomes an ``ice`` suffix; ``_GRAIN`` becomes ``g``.
+            it (``CO(ice)``); ``_GRAIN`` becomes ``g``.
             Repeated charges are collapsed (``Fe++`` gives ``Fe^{2+}``) and
             ``_PHOTON`` is rendered as ``\\gamma``.
 
@@ -418,7 +416,7 @@ class Specie:
         {\\rm H_{2}O}
         >>> print(Specie("H2O+").latex(dollars=True))
         ${\\rm H_{2}O^{+}}$
-        >>> print(Specie("H2_ORTHO").latex())
+        >>> print(Specie("o-H2").latex())
         {\\rm oH_{2}}
         >>> print(Specie("o-H3+(ice)").latex())
         {\\rm oH_{3}^{+}(ice)}
@@ -510,18 +508,9 @@ class Specie:
             lambda m: f"^{{{len(m.group()) if len(m.group()) > 1 else ''}-}}",
             latex,
         )
-        if "_ORTHO" in latex:
-            latex = "o" + latex.replace("_ORTHO", "")
-        if "_PARA" in latex:
-            latex = "p" + latex.replace("_PARA", "")
-        if "_META" in latex:
-            latex = "m" + latex.replace("_META", "")
-        if "_DUST" in latex:
-            latex = latex.replace("_DUST", "") + "ice"
-
         latex = latex.replace("_GRAIN", "g")
-        # Any remaining underscore (pseudo-species such as _PHOTON, suffixes
-        # such as _BULK) is literal text, not a mathtext subscript.
+        # Any remaining underscore (pseudo-species such as _PHOTON) is literal
+        # text, not a mathtext subscript.
         latex = re.sub(r"_(?!\{)", r"\\_", latex)
 
         if self.__core == "_PHOTON":

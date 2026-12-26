@@ -26,7 +26,7 @@ def _value(net, verbatim, tgas):
 
 def test_species_end_with_the_dummy_species():
     assert list(_load().species.names()) == [
-        "H", "H2", "H+", "e-", "He+", "He", "H2_DUST", "CO", "O",
+        "H", "H2", "H+", "e-", "He+", "He", "H2(ice)", "CO", "O",
     ]  # fmt: skip
 
 

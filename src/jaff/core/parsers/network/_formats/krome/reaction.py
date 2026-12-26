@@ -10,6 +10,7 @@ import re
 from ......common import f90_convert
 from ......errors import ParserError
 from .....species._names import is_special
+from .._suffixes import from_suffixes
 from .._categories import (
     GRAIN_CATALYST,
     agent_driver,
@@ -177,6 +178,10 @@ class KromeReaction:
         for k, v in self.SUBSTRING_MAP.items():
             rr = [x.replace(k, v) for x in rr]
             pp = [x.replace(k, v) for x in pp]
+
+        # Qualifier suffixes (H2_ortho, CO_ice) as the JAFF prefix / phase tag.
+        rr = [from_suffixes(r) for r in rr]
+        pp = [from_suffixes(p) for p in pp]
 
         rr = [r for r in rr if r != ""]
         pp = [p for p in pp if p != ""]
