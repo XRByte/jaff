@@ -12,6 +12,7 @@ package's initialisation (``io``, ``core.reaction``, ``physics``) must therefore
 
 from __future__ import annotations
 
+from difflib import get_close_matches
 from functools import cached_property, reduce
 from typing import TYPE_CHECKING, ClassVar, Collection
 
@@ -334,8 +335,10 @@ class NetworkSymbols:
         ``n_e`` → electron density; ``n_<element>_nuc`` → :meth:`element_sum`
         (or the free symbol ``n<element>_nuc`` when the network was built with
         ``expand_nuclei=False``); ``chi_pe`` → ``net.dust.pe.chi`` (needs
-        radiation and dust).  Name matching is case-insensitive, except ``n_e``,
-        which is recognised only in lower case.  ``rc_<int>`` references to
+        radiation and dust); ``n("<species>")`` (the symbol of a density call, see
+        :mod:`jaff.core.parsers._density_calls`) → the density of the species of
+        exactly that name.  The ``n_*`` names match case-insensitively, except
+        ``n_e``, which is recognised only in lower case.  ``rc_<int>`` references to
         another reaction's rate are left alone: see
         :meth:`~jaff.core.reaction.Reactions.link`.
 
@@ -399,6 +402,9 @@ class NetworkSymbols:
             assert chi is not None
             return sympify(chi)
 
+        if name.startswith('n("') and name.endswith('")'):
+            return self._named_density(name[3:-2])
+
         if low_name.startswith("n_"):
             return self._density_replacement(name)
 
@@ -449,7 +455,26 @@ class NetworkSymbols:
             raise ParserError(
                 f"Density symbol '{name}' does not match any species in this network"
             )
+
         return self.ndens[sp.index]
+
+    def _named_density(self, species: str) -> Basic:
+        """The density of the species named exactly *species* (a ``n("...")`` call).
+
+        Raises
+        ------
+        ParserError
+            If no real species has that name; the closest names are suggested.
+        """
+        core = self._net.species.core
+        if species in core:
+            return self.ndens[core[species].index]
+
+        close = get_close_matches(species, core.names(), n=3)
+        hint = f"; did you mean {', '.join(repr(c) for c in close)}?" if close else ""
+        raise ParserError(
+            f"n({species!r}) does not match any species in this network{hint}"
+        )
 
     def log_summary(self) -> None:
         """Log the network's free variables, interpolation and undefined functions."""

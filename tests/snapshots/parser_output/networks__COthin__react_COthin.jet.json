@@ -4237,7 +4237,7 @@
     ],
     null,
     null,
-    "3e-18*sqrt(tgas)*fa/(1e0+0.04e0*sqrt(tgas+user_tdust)+0.002e0*tgas+8e-6*tgas**2)/n(idx_h)*hnuclei",
+    "3e-18*sqrt(tgas)*fa/(1e0+0.04e0*sqrt(tgas+user_tdust)+0.002e0*tgas+8e-6*tgas**2)/n_h*hnuclei",
     {
       "driver": null,
       "mechanism": null,

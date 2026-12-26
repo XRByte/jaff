@@ -55,9 +55,6 @@ class KromeParser(Parser):
         "user_tdust": "tdust",
         "user_av": "av",
         "get_hnuclei(n)": "n_H_nuc",
-        "n(idx_h2)": "n_H2",
-        "n(idx_h)": "n_H",
-        "n_global(idx_h2)": "n_H2",
     }
 
     def __init__(self):

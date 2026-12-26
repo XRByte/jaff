@@ -5,10 +5,9 @@
 
 import re
 
-from sympy import parse_expr
-
 from ......common import f90_convert
 from ......errors import ParserError
+from ...._density_calls import lower_outside_density_calls, parse_with_density_calls
 from ..._typing import prizmoFormatProps
 from .reaction import strip_comment
 
@@ -67,8 +66,9 @@ class PrizmoVars:
 
         if local.group("var") and local.group("expr") and state["parse_vars"]:
             try:
-                globals[local.group("var").lower()] = parse_expr(
-                    f90_convert(strip_comment(local.group("expr")).lower())
+                expr = strip_comment(local.group("expr"))
+                globals[local.group("var").lower()] = parse_with_density_calls(
+                    f90_convert(lower_outside_density_calls(expr))
                 )
 
             except (SyntaxError, NameError, TypeError):

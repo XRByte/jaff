@@ -45,9 +45,8 @@ SHORTCUTS = {
 def test_base_globals_use_n_x_grammar():
     bg = KromeParser.BASE_GLOBALS
     assert bg["get_hnuclei(n)"] == "n_H_nuc"
-    assert bg["n(idx_h)"] == "n_H"
-    assert bg["n(idx_h2)"] == "n_H2"
-    assert bg["n_global(idx_h2)"] == "n_H2"
+    # n(idx_X) / n_global(idx_X) are rewritten as n_X for every species
+    assert not any(key.startswith(("n(", "n_global(")) for key in bg)
     # temperature/user shorthands unchanged
     assert bg["t32"] == "tgas/3e2"
     assert bg["user_av"] == "av"

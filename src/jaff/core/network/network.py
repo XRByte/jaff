@@ -32,7 +32,6 @@ import numpy as np
 from sympy import (
     Basic,
     Expr,
-    parse_expr,
     symbols,
 )
 
@@ -61,6 +60,7 @@ from ..reaction import (
     Reactions,
     ReactionSource,
 )
+from ..parsers._density_calls import parse_with_density_calls
 from ..reaction.categories import ReactionCategories, collision, reaction_categories
 from ..reaction.config import ReactionsConfig
 from ..species import Specie, Species
@@ -84,9 +84,10 @@ def _parse_rate_expr(rate: str) -> Expr:
     KIDA-2024 rates repeat), and the parsed expression depends only on the
     string — species substitution happens later in ``NetworkSymbols.standardize`` —
     so results are cached across reactions and networks.  SymPy expressions are
-    immutable, making the shared objects safe to reuse.
+    immutable, making the shared objects safe to reuse.  A ``n("<species>")``
+    call is read as that species' density symbol.
     """
-    return parse_expr(rate, evaluate=False)
+    return parse_with_density_calls(rate, evaluate=False)
 
 
 def _keyword_layer(**kwargs: Any) -> Dict[str, Any]:

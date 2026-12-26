@@ -5,10 +5,13 @@
 
 import re
 
-from sympy import parse_expr
-
 from ......common import f90_convert
 from ......errors import ParserError
+from ...._density_calls import (
+    lower_outside_density_calls,
+    parse_with_density_calls,
+)
+from .reaction import index_calls
 
 
 class KromeVar:
@@ -40,8 +43,9 @@ class KromeVar:
             )
 
         try:
-            globals[local.group("var").lower()] = parse_expr(
-                f90_convert(local.group("expr").lower())
+            expr = index_calls(local.group("expr"))
+            globals[local.group("var").lower()] = parse_with_density_calls(
+                f90_convert(lower_outside_density_calls(expr))
             )
         except (SyntaxError, NameError, TypeError):
             logger.warning(

@@ -44,6 +44,7 @@ from ....common import float_piecewise_branches, resolve_symbolic_dependencies
 from ....errors import ParserError
 from ....physics import constants as _c
 from ....physics import units
+from .._density_calls import parse_with_density_calls
 from .function_props import AuxiliaryFunctionProps
 
 #: The unit conversions of :mod:`jaff.physics.units`, by lower-cased name: a
@@ -368,7 +369,7 @@ class AuxiliaryFunctionParser:
         self.__check_name(var, "Variable")
 
         try:
-            self.globals[str(var)] = sp.parse_expr(expr)
+            self.globals[str(var)] = parse_with_density_calls(expr)
         except (SyntaxError, TokenError, TypeError, sp.SympifyError) as e:
             raise ParserError(
                 f"Invalid expression encountered: {e}",
@@ -457,7 +458,9 @@ class AuxiliaryFunctionParser:
         var, expr = splitline[0].strip(), splitline[1].strip()
         self.__check_name(var, "Variable")
         try:
-            self.func_dict[self.current_func]._locals[str(var)] = sp.parse_expr(expr)
+            self.func_dict[self.current_func]._locals[str(var)] = (
+                parse_with_density_calls(expr)
+            )
         except (SyntaxError, TokenError, TypeError, sp.SympifyError) as e:
             raise ParserError(
                 f"Invalid expression encountered: {e}",
@@ -508,7 +511,7 @@ class AuxiliaryFunctionParser:
         )
 
         try:
-            funcdef = sp.parse_expr(
+            funcdef = parse_with_density_calls(
                 line.removeprefix("@return").strip(),
                 local_dict={
                     **self.globals,

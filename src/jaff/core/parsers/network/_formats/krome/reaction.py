@@ -19,6 +19,18 @@ from .._categories import (
 )
 
 
+_INDEX_CALL_RE = re.compile(r"\bn(?:_global)?\(\s*idx_(\w+)\s*\)", flags=re.I)
+
+
+def index_calls(text: str) -> str:
+    """*text* with each KROME ``n(idx_X)`` / ``n_global(idx_X)`` written as ``n_X``.
+
+    ``X`` is KROME's identifier of the species (``Cj`` for ``C+``), which the ``n_X``
+    shorthand matches the same way (case-insensitively, ``j`` / ``k`` for charges).
+    """
+    return _INDEX_CALL_RE.sub(r"n_\1", text)
+
+
 class KromeReaction:
     """KROME comma-delimited reaction line handler."""
 
@@ -180,6 +192,7 @@ class KromeReaction:
             t_max = float(tmax)
 
         rate = self._RATE_REPS_RE.sub(lambda m: self.RATE_REPS[m[1].lower()], rate)
+        rate = index_calls(rate)
 
         rate = f90_convert(rate)
         # ``KromeParser.post_process`` turns krome_if(cond, k) into a Piecewise.

@@ -50,6 +50,7 @@ from sympy import Basic
 from ....common import resolve_symbolic_dependencies
 from ....errors import ParserError
 from ....io import JaffLogger, jaff_progress
+from .._density_calls import lower_outside_density_calls
 from ._formats import ParsedRecord, Parser, Record, all_parsers
 
 
@@ -364,7 +365,10 @@ class NetworkParser:
                 )
 
     def __normalize_rates(self):
-        """Lower-case all rate strings so SymPy ``parse_expr`` is case-insensitive."""
+        """Lower-case all rate strings so SymPy ``parse_expr`` is case-insensitive.
+
+        The species names inside ``n("...")`` density calls keep their case.
+        """
         for record in self.__parsed_list:
             assert isinstance(record.rate, str)
-            record.rate = record.rate.lower()
+            record.rate = lower_outside_density_calls(record.rate)
