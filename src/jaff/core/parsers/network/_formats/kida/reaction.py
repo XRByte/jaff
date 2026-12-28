@@ -14,6 +14,13 @@ from .._categories import GRAIN_CATALYST, categories, is_recombination
 
 KIDA_OPEN_TMAX = 9999.0
 
+#: Formulas whose rate needs grain physics JAFF does not have yet (0: grain charging;
+#: 10, 11: kida.uva.2024's H2 formation through ``XH``); their rows get rate 0.
+KIDA_GRAIN_FORMULAS = (0, 10, 11)
+
+#: Formulas JAFF computes (1-5) or takes from the ``.jfunc`` file (7).
+KIDA_FORMULAS = (1, 2, 3, 4, 5, 7)
+
 
 class KidaReaction:
     """KIDA fixed-width reaction line handler."""
@@ -120,6 +127,7 @@ class KidaReaction:
             "rate": rate,
             "categories": self._categories(itype, rr, pp),
             "line": line.strip(),
+            "metadata": {} if formula in KIDA_FORMULAS else {"formula": formula},
         }
 
     @staticmethod
@@ -135,7 +143,9 @@ class KidaReaction:
         so for KIDA's cosmic-ray and photo formulas (1, 2) ``itype`` wins.  Any
         other formula keeps its meaning: 3-5 are the two-body laws, and 7 (a
         rate given by ``chemRateCoeff<N>`` in the ``.jfunc`` file, as in
-        ``networks/GOW``) or an unknown one is a ``0.0`` placeholder.
+        ``networks/GOW``), a grain formula (:data:`KIDA_GRAIN_FORMULAS`) or an
+        unknown one is a ``0.0`` placeholder; :meth:`KidaParser.post_process`
+        reports the last two.
 
         ``crate`` is the H2 cosmic-ray ionisation rate, so a CRP row is
         ``alpha * zeta * n(H2) / (n_H / 2)`` (Wakelam et al. 2012, eq. 7).

@@ -1,11 +1,10 @@
 # ABOUTME: PRIZMO dust lines (species with DUST) while grain physics is unsupported:
 # ABOUTME: categorised freeze_out / desorption with rate 0, warned about (an error if strict)
 
-import logging
-
 import pytest
 
 from jaff.errors import ParserError
+from tests.helpers.jaff_logs import jaff_records
 
 FREEZE = "CO -> CO_DUST         []"
 EVAPORATE = "CO_DUST -> CO         []    1390."
@@ -53,14 +52,10 @@ def test_an_empty_rate_is_an_error(make_network):
 
 
 def test_dust_reactions_are_warned_about(make_network, caplog):
-    logging.disable(logging.NOTSET)  # conftest globally disables logging
-    try:
-        with caplog.at_level(logging.WARNING, logger="JAFF"):
-            make_network([FREEZE, EVAPORATE])
-    finally:
-        logging.disable(logging.CRITICAL)
+    with jaff_records(caplog) as records:
+        make_network([FREEZE, EVAPORATE])
 
-    warnings = [r.message for r in caplog.records if "grain physics" in r.message]
+    warnings = [r.message for r in records if "grain physics" in r.message]
     assert len(warnings) == 1
     assert "CO -> CO(ice)" in warnings[0]
     assert "CO(ice) -> CO" in warnings[0]
@@ -72,11 +67,7 @@ def test_dust_reactions_are_an_error_when_strict(make_network):
 
 
 def test_no_warning_without_dust_reactions(make_network, caplog):
-    logging.disable(logging.NOTSET)
-    try:
-        with caplog.at_level(logging.WARNING, logger="JAFF"):
-            make_network(["H + H -> H2 [] 1e-17", "H2 -> H + H [] 1e-17"])
-    finally:
-        logging.disable(logging.CRITICAL)
+    with jaff_records(caplog) as records:
+        make_network(["H + H -> H2 [] 1e-17", "H2 -> H + H [] 1e-17"])
 
-    assert not [r for r in caplog.records if "grain physics" in r.message]
+    assert not [r for r in records if "grain physics" in r.message]

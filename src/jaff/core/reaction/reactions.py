@@ -287,7 +287,9 @@ class Reactions(Catalogue[Reaction]):
         rate segments.  A second rate over a range the reaction already has
         is resolved by the reaction's ``duplicate_policy``:
         ``"preserve-first"`` keeps the existing rate, ``"preserve-last"``
-        replaces it, ``"sum"`` adds the two and ``"error"`` raises
+        replaces it, ``"sum"`` adds the two (keeping both lines' ``notes``) and
+        ``"error"`` raises.
+
         Parameters
         ----------
         reaction : Reaction
@@ -320,7 +322,11 @@ class Reactions(Catalogue[Reaction]):
 
         if policy == "sum":
             reaction.rate_segments.add(
-                replace(existing, rate=existing.rate + segment.rate)
+                replace(
+                    existing,
+                    rate=existing.rate + segment.rate,
+                    notes=existing.notes + segment.notes,
+                )
             )
             return
 

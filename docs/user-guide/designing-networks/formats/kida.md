@@ -80,17 +80,20 @@ fully molecular gas.
     of a formula 1 or 2 row from its `itype`. The 9 `Photon` rows of itype 2 are
     thus cosmic-ray-induced rates of ~1e-26 s⁻¹, as in Nautilus.
 
-Any other formula **keeps its own meaning**: formula `7` (and any formula not listed)
-is a rate of `0.0`, to be given by a `chemRateCoeff<N>` function in an
+Any other formula **keeps its own meaning**: formula `7` is a rate of `0.0`, to be
+given by a `chemRateCoeff<N>` function in an
 [auxiliary function file](../auxiliary-functions.md), as `networks/GOW/GOW.jfunc`
-does.
+does. A formula KIDA does not define also gets a rate of `0.0`, and JAFF **reports
+it**: a warning listing the reactions, or a `ParserError` when the network is
+`strict`.
 
 <!-- prettier-ignore -->
 !!! warning "Not yet supported"
     itype 0 (gas–grain charge exchange, formula 0, e.g. `GRAIN- + C+`) and itypes
     10, 11 (H2 formation through the `XH` species) get a rate of `0.0`. Nautilus
     computes itype 0 as `α (tgas/300)^β` and itypes 10, 11 from the grain-to-gas
-    number ratio; JAFF will follow.
+    number ratio; JAFF will follow. Until then these reactions are reported like
+    an unknown formula: a warning, or an error when the network is `strict`.
 
 ### Ion–polar reactions (ionpol1, ionpol2)
 
