@@ -22,9 +22,11 @@ where Nautilus is wrong (see [Checked against Nautilus](#checked-against-nautilu
 
 <!-- prettier-ignore -->
 !!! warning "Columns are fixed-width, not just whitespace-separated"
-    The reactant and product blocks are **read by character position**. Reactants
-    occupy the first 34 columns and products the next 57; species names are
-    padded with spaces to fit. Keep the column alignment of an existing KIDA
+    The reactant and product blocks are **read by character position**, as
+    the format's Fortran layout (`3A11, 1x, 5A11`) gives them: three reactants
+    of 11 columns each (1–33), a blank column, then five products (35–89);
+    species names are padded with spaces to fit. The numbers from column 90 on
+    are split on whitespace. Keep the column alignment of an existing KIDA
     file intact — adding or dropping spaces shifts the fields and misreads the
     reaction.
 
@@ -36,8 +38,8 @@ R1 R2 R3 | P1 P2 P3 P4 P5 | α  β  γ  F  g  err  itype  Tmin  Tmax  formula  I
 
 | Column           | Meaning                                                                    | Read by JAFF |
 | ---------------- | -------------------------------------------------------------------------- | ------------ |
-| `R1`–`R3`        | Reactants (columns 1–34)                                                   | yes          |
-| `P1`–`P5`        | Products (columns 35–91)                                                   | yes          |
+| `R1`–`R3`        | Reactants (columns 1–33)                                                   | yes          |
+| `P1`–`P5`        | Products (columns 35–89)                                                   | yes          |
 | `α`, `β`, `γ`    | Rate parameters; their meaning depends on `itype` and `formula`            | yes          |
 | `F`, `g`, `err`  | Uncertainty: factor `F`, its temperature dependence `g`, distribution type | no           |
 | `itype`          | Reaction type (below)                                                      | yes          |

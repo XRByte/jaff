@@ -6,6 +6,7 @@ import logging
 import pytest
 
 from jaff.physics.photo_reactions.config import RadiationConfig
+from tests.helpers.jaff_logs import jaff_records
 
 BANDS = [6.0, 13.6, 100.0]
 PHOTO = "C -> C+ + E  []  PHOTO, 11.3\n"
@@ -30,12 +31,9 @@ def custom_network(make_network, tmp_path):
 @pytest.fixture
 def warnings(caplog):
     """Messages of the JAFF warnings logged while the test runs."""
-    logging.disable(logging.NOTSET)  # conftest globally disables logging
-    try:
-        with caplog.at_level(logging.WARNING, logger="JAFF"):
-            yield lambda: [r.message for r in caplog.records]
-    finally:
-        logging.disable(logging.CRITICAL)
+    # caplog.records is read when called: setup and call phases keep separate lists.
+    with jaff_records(caplog):
+        yield lambda: [r.message for r in caplog.records if r.levelno >= logging.WARNING]
 
 
 def test_without_radiation_custom_rate_is_kept(custom_network):

@@ -31,9 +31,13 @@ class KidaReaction:
 
     global_re = re.compile(r"^(?!\s*[!#@]).{34}.{57}")
 
+    #: Species come from the format's fixed columns (Fortran ``3A11, 1x, 5A11``:
+    #: reactants 1-33, products 35-89), so a number filling its 11-column field from
+    #: column 90 (a negative alpha) is never read as a product; the numbers that
+    #: follow are split on whitespace.
     local_re = re.compile(
-        r"^(?P<reactants>.{34})"
-        r"(?P<products>.{57})"
+        r"^(?P<reactants>.{33})."
+        r"(?P<products>.{55})"
         r"\s*(?P<ka>[^\s]+)"
         r"\s*(?P<kb>[^\s]+)"
         r"\s*(?P<kc>[^\s]+)"

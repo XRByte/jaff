@@ -1,11 +1,10 @@
 # ABOUTME: PRIZMO FUNCTION{} blocks (custom Fortran functions) are unsupported: detected,
 # ABOUTME: warned about by default (pointing to .jfunc / plugins), an error when strict
 
-import logging
-
 import pytest
 
 from jaff.errors import ParserError
+from tests.helpers.jaff_logs import jaff_records
 
 NETWORK = [
     "H + H -> H2 [] 1e-17",
@@ -22,14 +21,10 @@ NETWORK = [
 
 
 def _warnings(make_network, caplog, lines):
-    logging.disable(logging.NOTSET)  # conftest globally disables logging
-    try:
-        with caplog.at_level(logging.WARNING, logger="JAFF"):
-            net = make_network(lines)
-    finally:
-        logging.disable(logging.CRITICAL)
+    with jaff_records(caplog) as records:
+        net = make_network(lines)
 
-    return net, [r.message for r in caplog.records if "FUNCTION{}" in r.message]
+    return net, [r.message for r in records if "FUNCTION{}" in r.message]
 
 
 def test_the_block_is_skipped(make_network, caplog):

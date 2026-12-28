@@ -1,12 +1,11 @@
 # ABOUTME: Conservation (mass/charge) enforcement through Network loading
 # ABOUTME: strict=True raises NetworkCheckError; non-strict must warn naming the reaction
 
-import logging
-
 import pytest
 
 from jaff.core.network import ConservationReport
 from jaff.errors import NetworkCheckError
+from tests.helpers.jaff_logs import jaff_records
 
 
 # H <-> H2 conserves every species (no sink/source), but each reaction breaks
@@ -80,16 +79,10 @@ class TestNetworkCheck:
 class TestWarningNamesReaction:
     def test_warning_includes_reaction_index(self, make_network, caplog):
         # Even non-strict, the warning must identify which reaction failed.
-        logging.disable(logging.NOTSET)  # conftest globally disables logging
-        try:
-            with caplog.at_level(logging.WARNING, logger="JAFF"):
-                make_network(_MASS_VIOLATION, strict=False)
-        finally:
-            logging.disable(logging.CRITICAL)
+        with jaff_records(caplog) as records:
+            make_network(_MASS_VIOLATION, strict=False)
 
-        mass_msgs = [
-            r.message for r in caplog.records if "Mass not conserved" in r.message
-        ]
+        mass_msgs = [r.message for r in records if "Mass not conserved" in r.message]
         assert mass_msgs, "expected a mass-conservation warning"
         # Reaction index (0-based) must appear so the offending reaction is
         # identifiable in a large network.

@@ -1,9 +1,9 @@
 # ABOUTME: PRIZMO PROTOTYPE[...]{ } blocks (a Fortran vectorisation hint) are ignored with
 # ABOUTME: one warning: their reactions are parsed as written, temperature limits kept
 
-import logging
-
 import pytest
+
+from tests.helpers.jaff_logs import jaff_records
 
 NETWORK = [
     "PROTOTYPE[VAR1_01 * Tgas32**(VAR2_01)]{",
@@ -27,14 +27,10 @@ BALANCED = [
 
 
 def _load(make_network, caplog, lines=NETWORK, **kwargs):
-    logging.disable(logging.NOTSET)  # conftest globally disables logging
-    try:
-        with caplog.at_level(logging.WARNING, logger="JAFF"):
-            net = make_network(lines, **kwargs)
-    finally:
-        logging.disable(logging.CRITICAL)
+    with jaff_records(caplog) as records:
+        net = make_network(lines, **kwargs)
 
-    return net, [r.message for r in caplog.records if "PROTOTYPE" in r.message]
+    return net, [r.message for r in records if "PROTOTYPE" in r.message]
 
 
 def test_the_reactions_inside_are_parsed(make_network, caplog):
