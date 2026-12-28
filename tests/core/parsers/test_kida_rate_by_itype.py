@@ -1,5 +1,5 @@
-# ABOUTME: KIDA rate laws of ITYPE 1-3 come from the ITYPE column, as in Nautilus
-# ABOUTME: (ode_solver.f90), even where the row's formula column disagrees
+# ABOUTME: KIDA rate laws of ITYPE 1-3 come from the ITYPE column, as in Nautilus, even
+# ABOUTME: where the formula disagrees; a contradicting CR/CRP/Photon reactant wins
 
 import math
 
@@ -69,13 +69,42 @@ def coefficients(tmp_path_factory):
         (247, 2, 4.0e3, 0.0),
         (269, 3, 1.9e-9, 1.64),
         (7593, 3, 1.9e-9, 1.7),
-        (7587, 2, 1.9e-9, 1.7),
+        # a Photon reactant with ITYPE 2: the reactant wins, a photo rate (not Nautilus)
+        (7587, 3, 1.9e-9, 1.7),
     ],
 )
 def test_rate_follows_itype(coefficients, kida_id, itype, a, c):
     assert coefficients[kida_id] == pytest.approx(
         _nautilus(itype, a, c), rel=1e-12, abs=0
     )
+
+
+@pytest.fixture(scope="module")
+def mislabelled(tmp_path_factory):
+    """The Photon row with ITYPE 2 (ID 7587) and a CRP row (ID 12), as reactions."""
+    path = tmp_path_factory.mktemp("kida") / "mislabelled.dat"
+    path.write_text("\n".join([ROWS[8], ROWS[12], ROWS[7587]]) + "\n", encoding="utf-8")
+    net = Network(str(path), funcfile=False)
+
+    return {int(str(r.source).split()[-3]): r for r in net.reactions}
+
+
+def test_photon_reactant_wins_over_itype_2(mislabelled):
+    """kida.uva.2024's 9 Photon rows of ITYPE 2 have UV parameters (alpha ~1e-9,
+    gamma ~2) and a separate CRP row each: they are photo reactions."""
+    reaction = mislabelled[7587]
+
+    assert sorted(s.name for s in reaction.reactants) == ["HCCP", "_PHOTON"]
+    assert reaction.categories.driver.name == "uv"
+    assert reaction.photo is not None
+
+
+def test_agreeing_crp_row_is_unchanged(mislabelled):
+    reaction = mislabelled[12]
+
+    assert sorted(s.name for s in reaction.reactants) == ["HC7N", "_CRP"]
+    assert reaction.categories.driver.name == "cosmic_ray_photon"
+    assert reaction.photo is None
 
 
 def test_other_formulas_keep_their_meaning(tmp_path):

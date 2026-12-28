@@ -74,11 +74,45 @@ fully molecular gas.
 !!! note "`itype` wins over a contradicting `formula`"
     kida.uva.2024 has rows whose formula contradicts their `itype`: 14 `CRP` rows
     (itype 2) with formula 2 (photo; e.g. `CH3NCO + CRP`, with α = 4000 — as a photo
-    rate it would be ~1e3 s⁻¹), 9 `Photon` rows with itype 2 and formula 1 (e.g.
-    `HCCP`, `CH3O`) and 2 `Photon` rows with itype 3 and formula 1 (`HCCS`, `HC3S`).
-    Like Nautilus (`ode_solver.f90` lines 1090, 1518, 1540), **JAFF takes the rate law**
-    of a formula 1 or 2 row from its `itype`. The 9 `Photon` rows of itype 2 are
-    thus cosmic-ray-induced rates of ~1e-26 s⁻¹, as in Nautilus.
+    rate it would be ~1e3 s⁻¹) and 2 `Photon` rows with itype 3 and formula 1
+    (`HCCS`, `HC3S`). Like Nautilus (`ode_solver.f90` lines 1090, 1518, 1540),
+    **JAFF takes the rate law** of a formula 1 or 2 row from its `itype`.
+
+### A pseudo-reactant that contradicts `itype`
+
+**The `CR`, `CRP` or `Photon` reactant wins over `itype`** when the two disagree
+(itypes 1–3). kida.uva.2024 has 9 such rows: a `Photon` reactant with itype 2
+(cosmic-ray-induced photon) and formula 1. JAFF reads them as photo reactions
+(category `uv`, rate `α chi exp(−γ av)`). This is a deliberate choice, made because
+every sign but the `itype` says photo:
+
+- **Their parameters are a photo rate's**: α ~1e-9 and γ 1.6–2.7, the `exp(−γ Av)`
+  attenuation. A cosmic-ray-induced photon rate has α ~1e3 and γ = 0.
+- **Each reaction has its own `CRP` row** with the same products (e.g. `HCCP + CRP ->
+  H + CCP`, α = 1500), and **none has an itype 3 row**: read by `itype`, these
+  species have no UV photodissociation at all.
+- **UMIST lists the same reactions as photodissociation** (rate22 `PH` rows, e.g.
+  `H2CN`: α = 5.48e-10, γ = 2.0), next to separate `CRPHOT` rows.
+
+| ID | Reaction | α | γ |
+| -- | -------- | - | - |
+| 7587 | `HCCP + Photon -> H + CCP` | 1.9e-9 | 1.7 |
+| 7588 | `H2CN + Photon -> H + HCN` | 1.6e-9 | 2.69 |
+| 7598 | `NH2CN + Photon -> CN + NH2` | 1.9e-9 | 1.7 |
+| 7599 | `CH2OH + Photon -> CH2 + OH` | 1.9e-9 | 1.7 |
+| 7600 | `CH3O + Photon -> CH3 + O` | 1.9e-9 | 1.7 |
+| 7613 | `CH2CCH2 + Photon -> CH2 + C2H2` | 2.55e-9 | 1.7 |
+| 7615 | `CH3CHS + Photon -> CH2 + H2CS` | 1.4e-9 | 2.28 |
+| 7618 | `CH3OCH2 + Photon -> H2CO + CH3` | 1.5e-9 | 1.6 |
+| 7619 | `CH3OCH2 + Photon -> CH3CHOH+ + e-` | 4.6e-10 | 2.28 |
+
+Other codes split on these rows. Nautilus follows the `itype`, a rate of ~1e-26
+s⁻¹; so do KROME's `subkida.py` (by the formula) and UCLCHEM (a photo law, but
+with α scaled by ζ). Athena++ stops with "Wrong format in CRP reaction"
+(`src/chemistry/network/kida.cpp`). krome-x (`kida2krome.py`) follows the
+reactant, as JAFF does, and calls the rows "UV photorates". The other 16 rows
+above, where the formula alone disagrees, have a reactant that agrees with their
+`itype` and are unchanged.
 
 Any other formula **keeps its own meaning**: formula `7` is a rate of `0.0`, to be
 given by a `chemRateCoeff<N>` function in an
@@ -180,3 +214,4 @@ comparison and JAFF is checked against the KIDA documentation instead:
 | In the 1 K gap between two ranges (e.g. 412–413 K) | the nearest row at its bound, always with the ionpol2 formula (`ode_solver.f90:1248-1256`): in the lower half of the gap (412.5 K included) the ionpol1 row at 412 K. The ranges split where the two formulas meet, so this is only ~1e-5 off | linear interpolation |
 | ionpol2 rows | constants `0.0967`, `10.526` in single precision: error ~1e-8 | constants as written (compared with tolerance 1e-7) |
 | The 21 duplicate rows | counts both rows | keeps one (`duplicate_policy`) |
+| The 9 `Photon` rows with itype 2 ([above](#a-pseudo-reactant-that-contradicts-itype)) | cosmic-ray-induced photon rate, ~1e-26 s⁻¹ | photo rate `α chi exp(−γ av)` |

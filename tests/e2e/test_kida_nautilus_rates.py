@@ -8,8 +8,10 @@ which runs Nautilus's own rate routines on the bundled network.  Each JAFF
 reaction is compared, at every temperature of the table, with the rows of its
 KIDA ID, with ``pytest.approx(rel=1e-12, abs=0)``.
 
-Two kinds of (ID, temperature) are not compared:
+Three kinds of (ID, temperature) are not compared:
 
+- :data:`PHOTON_ITYPE_2`: rows with a ``Photon`` reactant but ``itype`` 2, which
+  JAFF reads as photo reactions and Nautilus as cosmic-ray-induced photon ones.
 - :func:`_nautilus_differs`: Nautilus's result is wrong there and JAFF's is
   checked against the KIDA documentation by its own tests instead
   (``docs/user-guide/designing-networks/formats/kida.md`` lists them).
@@ -42,6 +44,27 @@ NAUTILUS_FLOOR = 1.0e-50
 #: constants 0.0967 and 10.526 in single precision (no ``d0``,
 #: ode_solver.f90:1214-1256), an error of ~1e-8; JAFF uses them as written.
 IONPOL2_REL = 1.0e-7
+
+
+def _photon_rows_of_itype_2() -> set[int]:
+    """KIDA IDs of the rows with a ``Photon`` reactant but ``itype`` 2.
+
+    JAFF reads them as photo reactions (the reactant wins, see ``KidaReaction._itype``);
+    Nautilus computes the cosmic-ray-induced photon law of ``itype`` 2.
+    """
+    ids = set()
+    for line in NETWORK.read_text(encoding="utf-8").splitlines():
+        if line.lstrip().startswith(("!", "#")) or not line.strip():
+            continue
+        fields = line.split()
+        if "Photon" in line[:34].split() and fields[-7] == "2":
+            ids.add(int(fields[-3]))
+
+    return ids
+
+
+#: Rows JAFF reads as photo reactions where Nautilus follows ``itype`` 2.
+PHOTON_ITYPE_2 = _photon_rows_of_itype_2()
 
 
 #: JAFF is wrong for these rows: issue -> (why, the rows it affects).
@@ -172,6 +195,8 @@ def _comparison(jaff_rates) -> dict[str, list[tuple[int, float]]]:
     """Every compared (ID, temperature), by outcome: "agree", an issue or "differ"."""
     outcome: dict[str, list[tuple[int, float]]] = defaultdict(list)
     for kida_id, rates in jaff_rates.items():
+        if kida_id in PHOTON_ITYPE_2:
+            continue
         group = GROUPS[kida_id]
         issue = _open_issue(group)
         for i, t in enumerate(TEMPERATURES):
@@ -224,3 +249,9 @@ def test_every_kida_id_is_a_reaction_or_a_duplicate(network, jaff_rates):
     assert set(jaff_rates) <= set(GROUPS)
     assert set(GROUPS) - set(jaff_rates) == duplicates
     assert len(duplicates) == 21
+
+
+def test_photon_rows_of_itype_2_are_the_nine_known(jaff_rates):
+    """The rows JAFF reads as photo reactions against their ``itype`` (kida.md lists them)."""
+    assert PHOTON_ITYPE_2 == {7587, 7588, 7598, 7599, 7600, 7613, 7615, 7618, 7619}
+    assert PHOTON_ITYPE_2 <= set(jaff_rates)

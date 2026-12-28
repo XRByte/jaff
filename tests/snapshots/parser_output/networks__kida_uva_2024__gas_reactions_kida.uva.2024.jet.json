@@ -149175,8 +149175,7 @@
     8194,
     [
       "HCCP",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "H",
@@ -149184,9 +149183,9 @@
     ],
     null,
     null,
-    "1.9e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "1.9e-09 * chi * exp(-(1.7) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149194,8 +149193,7 @@
     8195,
     [
       "H2CN",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "H",
@@ -149203,9 +149201,9 @@
     ],
     null,
     null,
-    "1.6e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "1.6e-09 * chi * exp(-(2.69) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149375,8 +149373,7 @@
     8205,
     [
       "NH2CN",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "CN",
@@ -149384,9 +149381,9 @@
     ],
     null,
     null,
-    "1.9e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "1.9e-09 * chi * exp(-(1.7) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149394,8 +149391,7 @@
     8206,
     [
       "CH2OH",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "CH2",
@@ -149403,9 +149399,9 @@
     ],
     null,
     null,
-    "1.9e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "1.9e-09 * chi * exp(-(1.7) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149413,8 +149409,7 @@
     8207,
     [
       "CH3O",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "CH3",
@@ -149422,9 +149417,9 @@
     ],
     null,
     null,
-    "1.9e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "1.9e-09 * chi * exp(-(1.7) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149649,8 +149644,7 @@
     8220,
     [
       "CH2CCH2",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "CH2",
@@ -149658,9 +149652,9 @@
     ],
     null,
     null,
-    "2.55e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "2.55e-09 * chi * exp(-(1.7) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149686,8 +149680,7 @@
     8222,
     [
       "CH3CHS",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "CH2",
@@ -149695,9 +149688,9 @@
     ],
     null,
     null,
-    "1.4e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "1.4e-09 * chi * exp(-(2.28) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149741,8 +149734,7 @@
     8225,
     [
       "CH3OCH2",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "H2CO",
@@ -149750,9 +149742,9 @@
     ],
     null,
     null,
-    "1.5e-09 * crate * 2.0 * n_h2 / n_h_nuc",
+    "1.5e-09 * chi * exp(-(1.6) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],
@@ -149760,8 +149752,7 @@
     8226,
     [
       "CH3OCH2",
-      "_PHOTON",
-      "_CRP"
+      "_PHOTON"
     ],
     [
       "CH3CHOH+",
@@ -149769,9 +149760,9 @@
     ],
     null,
     null,
-    "4.6e-10 * crate * 2.0 * n_h2 / n_h_nuc",
+    "4.6e-10 * chi * exp(-(2.28) * av)",
     {
-      "driver": "cosmic_ray_photon",
+      "driver": "uv",
       "mechanism": null
     }
   ],

@@ -72,6 +72,9 @@ class KidaReaction:
         11: ("thermal", "freeze_out"),
     }
 
+    #: Pseudo-reactant -> the ``itype`` it stands for (see :meth:`_itype`).
+    PSEUDO_ITYPE = {"_CR": 1, "_CRP": 2, "_CRPHOT": 2, "_PHOTON": 3}
+
     #: KIDA ``itype`` -> agent pseudo-species or catalyst injected as a reactant
     #: (9, grain-assisted: the ``@GRAIN`` catalyst).
     ITYPE_AGENT = {1: "_CR", 2: "_CRP", 3: "_PHOTON", 9: GRAIN_CATALYST}
@@ -82,7 +85,8 @@ class KidaReaction:
         Extracts reactants, products, rate parameters (``ka``, ``kb``, ``kc``),
         temperature bounds, and formula index from the fixed-width KIDA column
         format.  The rate expression is chosen as Nautilus does (see
-        :meth:`_rate`): by ``itype`` for rows of type 1-3, by the formula index
+        :meth:`_rate`): by ``itype`` for rows of type 1-3 (a contradicting
+        ``CR``/``CRP``/``Photon`` reactant wins, :meth:`_itype`), by the formula index
         (3-5) otherwise.  A ``Tmax`` equal to
         :data:`KIDA_OPEN_TMAX` is returned unchanged;
         :meth:`KidaParser.process` decides whether it is open.
@@ -110,10 +114,11 @@ class KidaReaction:
 
         rr = [r.strip() for r in reactants.split() if r != "+"]
         pp = [p.strip() for p in products.split() if p != "+"]
-        rate = self._rate(itype, formula, ka, kb, kc)
-
         rr = [self.SPECIAL_MAP.get(r, r) for r in rr]
         pp = [self.SPECIAL_MAP.get(p, p) for p in pp]
+
+        itype = self._itype(itype, rr)
+        rate = self._rate(itype, formula, ka, kb, kc)
 
         agent = self.ITYPE_AGENT.get(itype)
         if agent is not None and not (set(rr) & {agent, "_CR", "_CRP", "_CRPHOT"}):
@@ -131,6 +136,32 @@ class KidaReaction:
         }
 
     @staticmethod
+    def _itype(itype: int, reactants: list[str]) -> int:
+        """The ``itype`` of a one-body row, corrected by its pseudo-reactant.
+
+        A ``CR``, ``CRP`` or ``Photon`` reactant says which process a row of
+        ``itype`` 1-3 is (:data:`PSEUDO_ITYPE`); where it contradicts the
+        ``itype``, the reactant wins.  kida.uva.2024 has 9 such rows, ``Photon``
+        reactants of ``itype`` 2 (e.g. ``HCCP + Photon -> H + CCP``, ID 7587):
+        their parameters are a photo rate's (alpha ~1e-9, gamma ~2), each
+        reaction has a separate ``CRP`` row, and UMIST lists the same reactions
+        as photodissociation, so they are read as photo reactions.  Nautilus
+        follows the ``itype`` (a rate of ~1e-26 s^-1), Athena++ rejects the rows
+        and krome-x, like JAFF, follows the reactant.  Any other row keeps its
+        ``itype``.
+        """
+        if itype not in (1, 2, 3):
+            return itype
+
+        implied = {
+            KidaReaction.PSEUDO_ITYPE[r]
+            for r in reactants
+            if r in KidaReaction.PSEUDO_ITYPE
+        }
+
+        return implied.pop() if len(implied) == 1 else itype
+
+    @staticmethod
     def _rate(itype: int, formula: int, ka: float, kb: float, kc: float) -> str:
         """The rate coefficient of a row, as Nautilus 2.1.4 computes it.
 
@@ -138,7 +169,8 @@ class KidaReaction:
         by ``itype`` for cosmic-ray (1), cosmic-ray-induced photon (2) and photo
         (3) rows, and by ``formula`` only for the two-body rows (``itype`` 4-8):
         ``ode_solver.f90`` lines 1090 (1), 1518 (2), 1540 (3) and 1112-1256
-        (formulas 3-5).  The file's formula column disagrees with ``itype`` on
+        (formulas 3-5); *itype* is the row's, corrected by its pseudo-reactant
+        (:meth:`_itype`).  The file's formula column disagrees with ``itype`` on
         some rows (CRP rows with formula 2, photo; Photon rows with formula 1),
         so for KIDA's cosmic-ray and photo formulas (1, 2) ``itype`` wins.  Any
         other formula keeps its meaning: 3-5 are the two-body laws, and 7 (a
