@@ -174,6 +174,6 @@ comparison and JAFF is checked against the KIDA documentation instead:
 | Split ionpol1/ionpol2 reaction below its lowest range (e.g. `HCl + C+` at 5 K) | ionpol2 formula with the ionpol1 row's γ (`ode_solver.f90:1236-1256`): 2.65× too fast for `HCl + C+` | ionpol1 row at its `Tmin` |
 | 9999 K or more outside every range of a split reaction | no row chosen, rate 0 (its distance arrays start at 9999, `ode_solver.f90:1103-1147`) | nearest row at its bound |
 | Above 9999 K, bound "not relevant" | holds the rate at 9999 K | no bound |
-| In the 1 K gap between two ranges | value at the nearest bound | linear interpolation |
+| In the 1 K gap between two ranges (e.g. 412–413 K) | the nearest row at its bound, always with the ionpol2 formula (`ode_solver.f90:1248-1256`): in the lower half of the gap (412.5 K included) the ionpol1 row at 412 K. The ranges split where the two formulas meet, so this is only ~1e-5 off | linear interpolation |
 | ionpol2 rows | constants `0.0967`, `10.526` in single precision: error ~1e-8 | constants as written (compared with tolerance 1e-7) |
 | The 21 duplicate rows | counts both rows | keeps one (`duplicate_policy`) |
